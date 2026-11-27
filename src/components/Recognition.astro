@@ -19,7 +19,7 @@ const firstFig = projects.length + 2;
     {recognition.map((r, i) => {
       const img = images[r.image as keyof typeof images];
       return (
-        <li class="reveal flex flex-col rounded-xl border border-rule bg-surface p-2">
+        <li class="reveal flex flex-col rounded-xl border border-rule bg-surface p-2" style={`transition-delay:${i * 80}ms`}>
           <figure>
             {img ? (
               <a
@@ -28,6 +28,7 @@ const firstFig = projects.length + 2;
                 rel="noopener"
                 class="group block overflow-hidden rounded-sm bg-sunken"
                 aria-label={`Open full size: ${r.alt}`}
+                data-sfx="paper"
               >
                 <Image
                   src={img}

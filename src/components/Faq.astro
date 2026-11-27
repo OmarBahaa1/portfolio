@@ -13,7 +13,7 @@ import { faq, profile } from "../data/site";
       {faq.map((f, i) => (
         <li class={i > 0 ? "border-t border-rule" : ""}>
           <details class="faq group" name="faq">
-            <summary class="flex cursor-pointer list-none items-start gap-4 py-4 transition-colors duration-300 ease-weighted hover:text-accent">
+            <summary data-sfx="paper" class="flex cursor-pointer list-none items-start gap-4 py-4 transition-colors duration-300 ease-weighted hover:text-accent">
               <span class="caption-4 w-8 shrink-0 pt-1 font-mono text-faint">Q{i + 1}</span>
               <span class="title-2 flex-1 text-ink">{f.q}</span>
               <span class="faq-icon mt-1 text-muted"><Icon name="plus" size={18} /></span>

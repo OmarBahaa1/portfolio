@@ -151,6 +151,11 @@
   .js .reveal { transform: none; transition: opacity 700ms var(--ease-weighted); }
 }
 
+/* Sound toggle icon follows html[data-sound], set before first paint */
+.sound-icon-on { display: none; }
+:root[data-sound="on"] .sound-icon-on { display: block; }
+:root[data-sound="on"] .sound-icon-off { display: none; }
+
 /* Placeholder token for facts still to be filled in */
 .ph {
   font-family: var(--font-mono);

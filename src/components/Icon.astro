@@ -14,8 +14,10 @@ import image from "@phosphor-icons/core/regular/image.svg?raw";
 import certificate from "@phosphor-icons/core/regular/certificate.svg?raw";
 import mapPin from "@phosphor-icons/core/regular/map-pin.svg?raw";
 import warning from "@phosphor-icons/core/regular/warning-circle.svg?raw";
+import speakerOn from "@phosphor-icons/core/regular/speaker-simple-high.svg?raw";
+import speakerOff from "@phosphor-icons/core/regular/speaker-simple-slash.svg?raw";
 
-const icons = { arrowUpRight, arrowRight, envelope, github, linkedin, copy, check, sun, moon, plus, image, certificate, mapPin, warning };
+const icons = { arrowUpRight, arrowRight, envelope, github, linkedin, copy, check, sun, moon, plus, image, certificate, mapPin, warning, speakerOn, speakerOff };
 export type IconName = keyof typeof icons;
 
 interface Props { name: IconName; size?: number; class?: string }

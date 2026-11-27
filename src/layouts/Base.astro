@@ -59,6 +59,9 @@ const ogImage = new URL("/og.png", Astro.site);
         var q = new URLSearchParams(location.search).get("theme");
         if (q) t = q;
         if (t === "dark" || t === "light") d.setAttribute("data-theme", t);
+        var s = null;
+        try { s = localStorage.getItem("sound"); } catch (e) {}
+        d.setAttribute("data-sound", s === "on" ? "on" : "off");
       })();
     </script>
   </head>
@@ -70,6 +73,9 @@ const ogImage = new URL("/og.png", Astro.site);
     <slot />
 
     <script>
+      import { initSound } from "../scripts/sound";
+      initSound();
+
       // Scroll reveals: each element rises once, never replays.
       const els = document.querySelectorAll<HTMLElement>(".reveal");
       if ("IntersectionObserver" in window) {

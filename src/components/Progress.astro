@@ -1,0 +1,102 @@
+---
+// Guided journey: a § rail on wide screens, a hairline progress bar elsewhere.
+const items = [
+  { id: "top", n: "0", label: "Abstract" },
+  { id: "work", n: "1", label: "Work" },
+  { id: "stack", n: "2", label: "Stack" },
+  { id: "method", n: "3", label: "Method" },
+  { id: "recognition", n: "4", label: "Recognition" },
+  { id: "faq", n: "5", label: "FAQ" },
+  { id: "contact", n: "6", label: "Contact" },
+];
+---
+<div class="pointer-events-none fixed inset-x-0 top-0 z-[55] h-0.5 xl:hidden" aria-hidden="true">
+  <div data-progress="x" class="h-full origin-left bg-accent" style="transform: scaleX(0)"></div>
+</div>
+
+<nav aria-label="Sections" class="rail fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:block">
+  <div class="rail-panel flex items-stretch gap-3 rounded-xl border border-transparent p-2">
+    <ol class="flex flex-col gap-1">
+      {items.map((it) => (
+        <li>
+          <a
+            href={`#${it.id}`}
+            data-rail={it.id}
+            class="rail-link flex items-center justify-end gap-3 rounded-sm px-1 py-1 font-mono active:translate-y-px"
+          >
+            <span class="rail-label caption-4 uppercase tracking-wider text-muted">{it.label}</span>
+            <span class="rail-num caption-3 w-6 text-right text-faint">§{it.n}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class="relative w-px overflow-hidden bg-rule" aria-hidden="true">
+      <div data-progress="y" class="absolute inset-0 origin-top bg-accent" style="transform: scaleY(0)"></div>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .rail-panel { transition: background-color 300ms var(--ease-weighted), border-color 300ms var(--ease-weighted); }
+  .rail:hover .rail-panel,
+  .rail:focus-within .rail-panel {
+    background: var(--nav-bg);
+    border-color: var(--rule);
+    backdrop-filter: blur(12px);
+  }
+
+  .rail-num { transition: color 300ms var(--ease-weighted); }
+  .rail-link:hover .rail-num { color: var(--ink); }
+  .rail-link[aria-current="true"] .rail-num { color: var(--accent); }
+
+  /* Labels stay out of the margin until asked for, so they never cover the text. */
+  .rail-label {
+    opacity: 0;
+    transform: translateX(8px);
+    transition: opacity 300ms var(--ease-weighted), transform 500ms var(--ease-weighted), color 300ms var(--ease-weighted);
+  }
+  .rail:hover .rail-label,
+  .rail:focus-within .rail-label { opacity: 1; transform: none; }
+  .rail-link:hover .rail-label,
+  .rail-link[aria-current="true"] .rail-label { color: var(--ink); }
+
+  /* With a wide margin there is room to keep the current section named. */
+  @media (min-width: 1536px) {
+    .rail-link[aria-current="true"] .rail-label { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail-label { transform: none; transition: opacity 300ms var(--ease-weighted); }
+  }
+</style>
+
+<script>
+  // Reading progress: one rAF per frame at most, never work on every scroll event.
+  const bars = document.querySelectorAll<HTMLElement>("[data-progress]");
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    bars.forEach((b) => { b.style.transform = b.dataset.progress === "x" ? `scaleX(${p})` : `scaleY(${p})`; });
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue, { passive: true });
+  paint();
+
+  // Current section, read where the eye sits: the middle band of the viewport.
+  const links = document.querySelectorAll<HTMLAnchorElement>("[data-rail]");
+  const sections = [...links]
+    .map((l) => document.getElementById(l.dataset.rail!))
+    .filter((s): s is HTMLElement => !!s);
+  const mark = (id: string) => links.forEach((l) => l.setAttribute("aria-current", String(l.dataset.rail === id)));
+  mark("top");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => { for (const e of entries) if (e.isIntersecting) mark(e.target.id); },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>
