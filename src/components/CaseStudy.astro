@@ -15,7 +15,7 @@ interface Props { project: Project; fig: number; eq: number }
 const { project: p, fig, eq } = Astro.props;
 const roman = ["i", "ii", "iii", "iv", "v", "vi"];
 ---
-<article id={p.id} aria-labelledby={`${p.id}-title`} class="reveal grid gap-8 border-t border-rule pt-8 lg:grid-cols-12 lg:gap-8">
+<article id={p.id} aria-labelledby={`${p.id}-title`} class="reveal grid grid-cols-1 gap-8 border-t border-rule pt-8 lg:grid-cols-12 lg:gap-8">
   <!-- Margin column -->
   <aside class="lg:col-span-3">
     <div class="flex flex-col gap-4 lg:sticky lg:top-24">

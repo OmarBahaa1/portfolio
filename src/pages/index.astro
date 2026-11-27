@@ -3,6 +3,8 @@ import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
 import Progress from "../components/Progress.astro";
 import Hero from "../components/Hero.astro";
+import Trajectory from "../components/Trajectory.astro";
+import AmbientField from "../components/AmbientField.astro";
 import Work from "../components/Work.astro";
 import Tagline from "../components/Tagline.astro";
 import Stack from "../components/Stack.astro";
@@ -37,10 +39,12 @@ const jsonLd = [
 ];
 ---
 <Base jsonLd={jsonLd}>
+  <AmbientField />
   <Nav />
   <Progress />
   <main id="main">
     <Hero />
+    <Trajectory />
     <Work />
     <Tagline />
     <Stack />

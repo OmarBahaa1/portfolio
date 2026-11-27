@@ -14,7 +14,7 @@ const idFor = Object.fromEntries(projects.map((p) => [p.section, p.id]));
 const firstFig = projects.length + 2;
 ---
 <section id="recognition" aria-labelledby="recognition-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
-  <SectionHead n="4" id="recognition-title" kicker="Recognition" title="Programs and challenges behind the work." />
+  <SectionHead n="5" id="recognition-title" kicker="Recognition" title="Programs and challenges behind the work." />
   <ul class="grid gap-6 md:grid-cols-2">
     {recognition.map((r, i) => {
       const img = images[r.image as keyof typeof images];

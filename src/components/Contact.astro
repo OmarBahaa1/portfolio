@@ -6,7 +6,7 @@ import { profile, mailto } from "../data/site";
 <section id="contact" aria-labelledby="contact-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
   <div class="reveal rounded-2xl border border-rule-strong bg-surface p-6 md:p-12">
     <div class="flex items-center gap-3">
-      <span class="caption-3 font-mono text-accent">§6</span>
+      <span class="caption-3 font-mono text-accent">§7</span>
       <span class="caption-4 font-mono uppercase tracking-wider text-faint">Contact</span>
     </div>
     <h2 id="contact-title" class="heading-4 md:heading-2 mt-6 max-w-[680px]">
@@ -28,7 +28,7 @@ import { profile, mailto } from "../data/site";
       <button
         type="button"
         data-copy-email={profile.email}
-        data-sfx="paper"
+        data-sfx="none"
         class="button-sm inline-flex items-center gap-2 rounded-lg border border-rule px-3 py-2 text-ink transition-colors duration-300 ease-weighted hover:bg-sunken active:scale-[0.98]"
       >
         <span data-copy-icon><Icon name="copy" size={16} /></span>
@@ -60,6 +60,7 @@ import { profile, mailto } from "../data/site";
 </section>
 
 <script>
+  import { play } from "../scripts/sound";
   const btn = document.querySelector<HTMLButtonElement>("[data-copy-email]");
   const status = document.querySelector<HTMLElement>("[data-copy-status]");
   btn?.addEventListener("click", async () => {
@@ -67,8 +68,10 @@ import { profile, mailto } from "../data/site";
     try {
       await navigator.clipboard.writeText(email);
       if (status) { status.textContent = "Email address copied to clipboard."; status.style.color = ""; }
+      play("chord");
     } catch {
       if (status) { status.textContent = "Copy failed. Select the address and copy it manually."; status.style.color = "var(--accent)"; }
+      play("paper");
     }
   });
 </script>

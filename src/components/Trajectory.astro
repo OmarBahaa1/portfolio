@@ -1,0 +1,275 @@
+---
+import SectionHead from "./SectionHead.astro";
+import { trajectory } from "../data/site";
+---
+<section id="trajectory" aria-labelledby="trajectory-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24" data-trajectory>
+  <SectionHead n="1" id="trajectory-title" kicker="Trajectory" title="From the premedical track to engineering software.">
+    <p class="body-7 mt-6 max-w-[680px] text-muted">
+      Four milestones, in order. Scroll through them or pick one, and the telemetry card follows.
+    </p>
+  </SectionHead>
+
+  <div class="flex flex-col gap-8 lg:grid lg:grid-cols-12 lg:gap-8">
+    <!-- Tab. 1: telemetry card. Sticky above the list on phones, beside it on desktop. -->
+    <figure class="sticky top-20 z-10 self-start lg:top-28 lg:col-span-5 lg:col-start-8 lg:row-start-1">
+      <div class="rounded-xl border border-rule bg-surface p-2">
+        <div class="rounded-sm border border-rule bg-paper p-4 md:p-6">
+          <div class="flex items-center justify-between">
+            <span class="caption-3 font-mono uppercase tracking-wider text-faint">
+              Milestone <span data-traj-n class="text-accent">01</span> / 04
+            </span>
+            <span class="caption-4 font-mono text-faint">trajectory.log</span>
+          </div>
+
+          <div class="traj-stack mt-4 grid">
+            {trajectory.map((m, i) => (
+              <div class:list={["traj-panel", { "is-active": i === 0 }]} data-panel={i} aria-hidden={i === 0 ? "false" : "true"}>
+                <svg viewBox="0 0 320 120" class="traj-svg block w-full" aria-hidden="true">
+                  <defs>
+                    <marker id={`tj-arrow-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,0 L10,5 L0,10 z" class="tj-fill-accent" />
+                    </marker>
+                  </defs>
+
+                  {m.key === "roots" && (
+                    <g>
+                      <g class="n" style="--k:0">
+                        <circle cx="56" cy="54" r="24" class="tj-box" />
+                        <path d="M56 44 V64 M46 54 H66" class="tj-line" />
+                        <text x="56" y="100" text-anchor="middle" class="tj-label">premed · STEM</text>
+                      </g>
+                      <g class="n" style="--k:1">
+                        <path d="M84 50 C128 12, 192 12, 232 50" class="tj-trace" marker-end={`url(#tj-arrow-${i})`} />
+                        <text x="158" y="22" text-anchor="middle" class="tj-hot">help people</text>
+                      </g>
+                      <g class="n" style="--k:2">
+                        <rect x="236" y="32" width="64" height="44" rx="4" class="tj-box tj-box-hot" />
+                        <text x="268" y="59" text-anchor="middle" class="tj-title">{"</>"}</text>
+                        <text x="268" y="100" text-anchor="middle" class="tj-label">software</text>
+                      </g>
+                    </g>
+                  )}
+
+                  {m.key === "loop" && (
+                    <g>
+                      {[
+                        { x: 12, t: "problem" },
+                        { x: 124, t: "prototype" },
+                        { x: 236, t: "ship" },
+                      ].map((b, k) => (
+                        <g class="n" style={`--k:${k}`}>
+                          <rect x={b.x} y="28" width="72" height="34" rx="4" class={k === 2 ? "tj-box tj-box-hot" : "tj-box"} />
+                          <text x={b.x + 36} y="49" text-anchor="middle" class="tj-title">{b.t}</text>
+                        </g>
+                      ))}
+                      <g class="n" style="--k:3">
+                        <path d="M84 45 H120" class="tj-trace" marker-end={`url(#tj-arrow-${i})`} />
+                        <path d="M196 45 H232" class="tj-trace" marker-end={`url(#tj-arrow-${i})`} />
+                        <path d="M272 62 V86 H48 V66" class="tj-trace tj-dashed" marker-end={`url(#tj-arrow-${i})`} />
+                        <text x="160" y="106" text-anchor="middle" class="tj-label">iterate under pressure</text>
+                      </g>
+                    </g>
+                  )}
+
+                  {m.key === "layers" && (
+                    <g>
+                      {[
+                        { x: 16, y: 84, w: 288, t: "computer science fundamentals" },
+                        { x: 48, y: 50, w: 224, t: "system architecture" },
+                        { x: 80, y: 16, w: 160, t: "AI · web engineering", hot: true },
+                      ].map((b, k) => (
+                        <g class="n" style={`--k:${k}`}>
+                          <rect x={b.x} y={b.y} width={b.w} height="26" rx="4" class={b.hot ? "tj-box tj-box-hot" : "tj-box"} />
+                          <text x="160" y={b.y + 17} text-anchor="middle" class="tj-title">{b.t}</text>
+                        </g>
+                      ))}
+                    </g>
+                  )}
+
+                  {m.key === "next" && (
+                    <g>
+                      <g class="n" style="--k:0">
+                        <circle cx="44" cy="60" r="18" class="tj-box tj-box-hot" />
+                        <text x="44" y="64" text-anchor="middle" class="tj-title">now</text>
+                      </g>
+                      {[
+                        { y: 22, t: "internships" },
+                        { y: 60, t: "junior roles" },
+                        { y: 98, t: "collaborations" },
+                      ].map((b, k) => (
+                        <g class="n" style={`--k:${k + 1}`}>
+                          <path d={`M62 60 C110 60, 130 ${b.y}, 182 ${b.y}`} class="tj-trace tj-dashed" marker-end={`url(#tj-arrow-${i})`} />
+                          <circle cx="192" cy={b.y} r="6" class="tj-box tj-dashed" />
+                          <text x="206" y={b.y + 4} class="tj-label">{b.t}</text>
+                        </g>
+                      ))}
+                    </g>
+                  )}
+                </svg>
+
+                <dl class="mt-4 hidden gap-y-2 border-t border-rule pt-4 sm:grid">
+                  {m.rows.map(([k, v], r) => (
+                    <div class="n flex gap-4" style={`--k:${r + 2}`}>
+                      <dt class="caption-4 w-14 shrink-0 font-mono uppercase tracking-wider text-faint">{k}</dt>
+                      <dd class="caption-1 text-ink">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <figcaption class="caption-2 mt-3 hidden text-muted lg:block">
+        <span class="caption-1 text-ink">Tab. 1.</span> Telemetry for the selected milestone.
+      </figcaption>
+    </figure>
+
+    <!-- Milestones -->
+    <div class="relative lg:col-span-6 lg:row-start-1">
+      <div class="absolute bottom-0 left-3 top-0 w-px overflow-hidden bg-rule" aria-hidden="true">
+        <div data-traj-fill class="absolute inset-0 origin-top bg-accent" style="transform: scaleY(0)"></div>
+      </div>
+      <ol>
+        {trajectory.map((m, i) => (
+          <li class:list={["traj-item relative py-10 pl-12 lg:min-h-[55vh]", { "is-active": i === 0 }]} data-item={i}>
+            <span class="traj-dot absolute left-0 top-11 grid size-6 place-items-center rounded-full border border-rule bg-paper" aria-hidden="true">
+              <span class="traj-dot-core size-2 rounded-full bg-accent"></span>
+            </span>
+            <button
+              type="button"
+              data-step={i}
+              data-sfx="none"
+              aria-current={i === 0 ? "step" : "false"}
+              class="traj-head flex items-baseline gap-3 rounded-sm text-left"
+            >
+              <span class="caption-3 font-mono text-accent">{m.n}</span>
+              <span class="heading-5 md:heading-4 text-ink">{m.title}</span>
+            </button>
+            <p class="body-3 mt-4 max-w-[520px] text-muted">{m.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Panels share one grid cell, so the card keeps the height of the tallest. */
+  .traj-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 500ms var(--ease-weighted), transform 500ms var(--ease-weighted);
+  }
+  .traj-panel.is-active { opacity: 1; transform: none; pointer-events: auto; }
+
+  /* Pieces of each diagram build in one after another */
+  .traj-panel .n {
+    opacity: 0;
+    transform: translateY(6px);
+    transform-box: fill-box;
+    transition: opacity 500ms var(--ease-weighted), transform 500ms var(--ease-weighted);
+  }
+  .traj-panel.is-active .n {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(120ms + var(--k) * 90ms);
+  }
+
+  .traj-svg { font-family: var(--font-mono); overflow: visible; }
+  .tj-box { fill: var(--surface); stroke: var(--ink); stroke-width: 1.25; }
+  .tj-box-hot { stroke: var(--accent); stroke-width: 1.5; }
+  .tj-line { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; }
+  .tj-trace { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+  .tj-dashed { stroke-dasharray: 4 4; }
+  .tj-fill-accent { fill: var(--accent); }
+  .tj-title { fill: var(--ink); font-size: 11px; font-weight: 500; }
+  .tj-label { fill: var(--muted); font-size: 10px; }
+  .tj-hot { fill: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: 0.04em; }
+
+  /* Milestone list */
+  .traj-item { opacity: 0.45; transition: opacity 500ms var(--ease-weighted); }
+  .traj-item.is-active { opacity: 1; }
+  .traj-head:hover .heading-4, .traj-head:hover .heading-5 { color: var(--accent); }
+  .traj-head span { transition: color 300ms var(--ease-weighted); }
+  .traj-dot { transition: border-color 300ms var(--ease-weighted); }
+  .traj-dot-core { transform: scale(0); transition: transform 500ms var(--ease-weighted); }
+  .traj-item.is-past .traj-dot-core { transform: scale(0.6); }
+  .traj-item.is-active .traj-dot { border-color: var(--accent); }
+  .traj-item.is-active .traj-dot-core { transform: scale(1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .traj-panel, .traj-panel .n { transform: none; transition: opacity 300ms var(--ease-weighted); }
+    .traj-panel.is-active .n { transition-delay: 0ms; }
+    .traj-dot-core { transition: none; }
+  }
+</style>
+
+<script>
+  import { play } from "../scripts/sound";
+
+  const root = document.querySelector<HTMLElement>("[data-trajectory]");
+  if (root) {
+    const items = [...root.querySelectorAll<HTMLElement>("[data-item]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-panel]")];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-step]")];
+    const label = root.querySelector<HTMLElement>("[data-traj-n]")!;
+    const fill = root.querySelector<HTMLElement>("[data-traj-fill]")!;
+    const list = fill.parentElement!.parentElement!;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let active = 0;
+    let holdUntil = 0; // ignore scroll updates while a click scrolls the page
+
+    const select = (i: number, fromClick: boolean) => {
+      if (i === active) return;
+      active = i;
+      items.forEach((el, k) => {
+        el.classList.toggle("is-active", k === i);
+        el.classList.toggle("is-past", k < i);
+      });
+      panels.forEach((p, k) => {
+        p.classList.toggle("is-active", k === i);
+        p.setAttribute("aria-hidden", String(k !== i));
+      });
+      buttons.forEach((b, k) => b.setAttribute("aria-current", k === i ? "step" : "false"));
+      label.textContent = String(i + 1).padStart(2, "0");
+      // Each milestone sits at its own place in the stereo field, left to right.
+      play("spatial", { passive: !fromClick, pan: -0.6 + i * 0.4, pitch: 1 + i * 0.06 });
+    };
+
+    buttons.forEach((b, i) =>
+      b.addEventListener("click", () => {
+        holdUntil = performance.now() + 900;
+        select(i, true);
+        items[i].scrollIntoView({ block: "center", behavior: reduce.matches ? "auto" : "smooth" });
+      }),
+    );
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (performance.now() < holdUntil) return;
+          for (const e of entries) if (e.isIntersecting) select(items.indexOf(e.target as HTMLElement), false);
+        },
+        { rootMargin: "-45% 0px -50% 0px" },
+      );
+      items.forEach((el) => io.observe(el));
+    }
+
+    // Scroll-linked rail: fills as the reading line moves through the list.
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const r = list.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.5 - r.top) / r.height));
+      fill.style.transform = `scaleY(${p})`;
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue, { passive: true });
+    paint();
+  }
+</script>

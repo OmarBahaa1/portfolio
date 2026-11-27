@@ -4,7 +4,7 @@ import { stack, focusAreas, projects } from "../data/site";
 const idFor = Object.fromEntries(projects.map((p) => [p.section, p.id]));
 ---
 <section id="stack" aria-labelledby="stack-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
-  <SectionHead n="2" id="stack-title" kicker="Stack" title="Tools I reach for, grouped by layer." />
+  <SectionHead n="3" id="stack-title" kicker="Stack" title="Tools I reach for, grouped by layer." />
 
   <ol class="reveal grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
     {focusAreas.map((f) => (

@@ -2,11 +2,14 @@
 //
 // Sound is off by default. The AudioContext is only created inside a click
 // handler (a user gesture), so browsers' autoplay rules are never tripped.
+// Sounds caused by scrolling pass { passive: true }: they only play once a
+// click has already unlocked audio, and never try to start it themselves.
 //
 // Elements opt into a voice with data-sfx="tick | paper | toggle | none".
 // Links, buttons and <summary> without data-sfx play the default tick.
 
-export type Voice = "tick" | "paper" | "toggle";
+export type Voice = "tick" | "paper" | "toggle" | "spatial" | "detent" | "chord";
+type Opts = { passive?: boolean; pan?: number; pitch?: number };
 
 const KEY = "sound";
 const root = document.documentElement;
@@ -14,7 +17,7 @@ const root = document.documentElement;
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
 let noise: AudioBuffer | null = null;
-let lastAt = 0;
+const lastAt: Partial<Record<Voice, number>> = {};
 
 export const isSoundOn = () => root.dataset.sound === "on";
 
@@ -42,37 +45,48 @@ function unlock(): AudioContext | null {
 }
 
 // Gain envelope: near silence, a fast attack, then an exponential decay.
-function envelope(c: AudioContext, t: number, peak: number, attack: number, decay: number) {
+function envelope(c: AudioContext, t: number, peak: number, attack: number, decay: number, dest: AudioNode = out!) {
   const g = c.createGain();
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(peak, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
-  g.connect(out!);
+  g.connect(dest);
   return g;
 }
 
-function burst(c: AudioContext, t: number, o: { type: BiquadFilterType; freq: number; q: number; peak: number; decay: number }) {
+type Burst = { type: BiquadFilterType; freq: number; q: number; peak: number; decay: number };
+function burst(c: AudioContext, t: number, o: Burst, dest?: AudioNode) {
   const src = c.createBufferSource();
   src.buffer = noise;
   const f = c.createBiquadFilter();
   f.type = o.type;
   f.frequency.value = o.freq;
   f.Q.value = o.q;
-  src.connect(f).connect(envelope(c, t, o.peak, 0.002, o.decay));
+  src.connect(f).connect(envelope(c, t, o.peak, 0.002, o.decay, dest));
   src.start(t, Math.random() * 0.15, o.decay + 0.03);
 }
 
-function tone(c: AudioContext, t: number, o: { type: OscillatorType; from: number; to: number; peak: number; attack: number; decay: number }) {
+type Tone = { type: OscillatorType; from: number; to: number; peak: number; attack: number; decay: number };
+function tone(c: AudioContext, t: number, o: Tone, dest?: AudioNode) {
   const osc = c.createOscillator();
   osc.type = o.type;
   osc.frequency.setValueAtTime(o.from, t);
   osc.frequency.exponentialRampToValueAtTime(o.to, t + o.attack + o.decay);
-  osc.connect(envelope(c, t, o.peak, o.attack, o.decay));
+  osc.connect(envelope(c, t, o.peak, o.attack, o.decay, dest));
   osc.start(t);
   osc.stop(t + o.attack + o.decay + 0.03);
 }
 
-const voices: Record<Voice, (c: AudioContext, t: number) => void> = {
+// A stereo position, falling back to center where StereoPannerNode is missing.
+function panner(c: AudioContext, pan: number): AudioNode {
+  if (!("createStereoPanner" in c)) return out!;
+  const p = c.createStereoPanner();
+  p.pan.value = Math.max(-1, Math.min(1, pan));
+  p.connect(out!);
+  return p;
+}
+
+const voices: Record<Voice, (c: AudioContext, t: number, o: Opts) => void> = {
   // Soft mechanical tick: a narrow band of noise with a tiny pitched body.
   tick(c, t) {
     burst(c, t, { type: "bandpass", freq: 3600, q: 2.4, peak: 0.05, decay: 0.018 });
@@ -91,16 +105,47 @@ const voices: Record<Voice, (c: AudioContext, t: number) => void> = {
     tone(c, t, { type: "sine", from: a, to: b, peak: 0.08, attack: 0.012, decay: 0.22 });
     tone(c, t, { type: "triangle", from: a * 2, to: b * 2, peak: 0.01, attack: 0.012, decay: 0.12 });
   },
+  // Spatial tick: a soft woody tap placed in the stereo field, with a quieter
+  // echo on the opposite side so it reads as a position, not just a click.
+  spatial(c, t, o) {
+    const pan = o.pan ?? 0;
+    const pitch = o.pitch ?? 1;
+    const near = panner(c, pan);
+    const far = panner(c, -pan * 0.6);
+    tone(c, t, { type: "sine", from: 1180 * pitch, to: 820 * pitch, peak: 0.035, attack: 0.002, decay: 0.07 }, near);
+    burst(c, t, { type: "bandpass", freq: 2600 * pitch, q: 3, peak: 0.025, decay: 0.02 }, near);
+    tone(c, t + 0.07, { type: "sine", from: 1180 * pitch, to: 820 * pitch, peak: 0.01, attack: 0.002, decay: 0.08 }, far);
+  },
+  // Slider detent: a very short, dry notch whose pitch follows the value.
+  detent(c, t, o) {
+    const pitch = o.pitch ?? 1;
+    burst(c, t, { type: "bandpass", freq: 4200 * pitch, q: 6, peak: 0.04, decay: 0.008 });
+    tone(c, t, { type: "square", from: 1500 * pitch, to: 1300 * pitch, peak: 0.006, attack: 0.001, decay: 0.012 });
+  },
+  // Warm harmonic chord: a major triad plus octave, gently strummed upward.
+  chord(c, t) {
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+    notes.forEach((f, i) => {
+      const at = t + i * 0.035;
+      tone(c, at, { type: "sine", from: f, to: f, peak: 0.045 - i * 0.007, attack: 0.012, decay: 0.9 });
+      tone(c, at, { type: "triangle", from: f * 2, to: f * 2, peak: 0.006, attack: 0.012, decay: 0.35 });
+    });
+    tone(c, t, { type: "sine", from: 261.63, to: 261.63, peak: 0.03, attack: 0.02, decay: 0.7 }); // C4 body
+  },
 };
 
-export function play(voice: Voice) {
+// Minimum gap per voice, so fast input never stacks into a buzz.
+const gap: Record<Voice, number> = { tick: 40, paper: 40, toggle: 120, spatial: 90, detent: 28, chord: 400 };
+
+export function play(voice: Voice, o: Opts = {}) {
   if (!isSoundOn()) return;
+  if (o.passive && (!ctx || ctx.state !== "running")) return;
   const c = unlock();
   if (!c || !out || !noise) return;
   const now = performance.now();
-  if (now - lastAt < 40) return; // never stack clicks into a buzz
-  lastAt = now;
-  voices[voice](c, c.currentTime + 0.005);
+  if (now - (lastAt[voice] ?? 0) < gap[voice]) return;
+  lastAt[voice] = now;
+  voices[voice](c, c.currentTime + 0.005, o);
 }
 
 export function initSound() {

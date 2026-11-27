@@ -53,7 +53,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "sarlock",
-    section: "1.1",
+    section: "2.1",
     title: "SARlock",
     context: "NASA Space Apps 2026 · Team project",
     year: "2026",
@@ -87,7 +87,7 @@ export const projects: Project[] = [
   },
   {
     id: "asl",
-    section: "1.2",
+    section: "2.2",
     title: "ASL real time translator",
     context: "1st place, IEEE AI & CV Camp",
     year: "2026",
@@ -118,7 +118,7 @@ export const projects: Project[] = [
   },
   {
     id: "bloodbank",
-    section: "1.3",
+    section: "2.3",
     title: "Blood bank management system",
     context: "Full stack · Database design",
     year: "2026",
@@ -150,7 +150,7 @@ export const projects: Project[] = [
   },
   {
     id: "diabetes",
-    section: "1.4",
+    section: "2.4",
     title: "Diabetes prediction app",
     context: "Machine learning · Streamlit",
     year: "2026",
@@ -190,11 +190,11 @@ export const focusAreas = [
 ];
 
 export const stack = [
-  { layer: "Frontend", tools: ["HTML", "CSS", "JavaScript", "Tkinter", "Streamlit"], refs: ["1.1", "1.2", "1.3", "1.4"] },
-  { layer: "Backend and data", tools: ["Python", "Flask", "MySQL 8", "SQL triggers", "Aiven", "h5py", "asf_search", "earthaccess"], refs: ["1.1", "1.3"] },
-  { layer: "AI and ML", tools: ["YOLOv8", "PyTorch", "OpenCV", "scikit-learn", "NumPy", "Roboflow", "Colab"], refs: ["1.2", "1.4"] },
-  { layer: "Docs and writing", tools: ["LaTeX", "Markdown", "ERDs", "JSON contracts"], refs: ["1.1", "1.3"] },
-  { layer: "Workflow", tools: ["Git", "GitHub", "Vercel", "AI assisted development", "LLM workflows"], refs: ["1.1", "1.2", "1.3", "1.4"] },
+  { layer: "Frontend", tools: ["HTML", "CSS", "JavaScript", "Tkinter", "Streamlit"], refs: ["2.1", "2.2", "2.3", "2.4"] },
+  { layer: "Backend and data", tools: ["Python", "Flask", "MySQL 8", "SQL triggers", "Aiven", "h5py", "asf_search", "earthaccess"], refs: ["2.1", "2.3"] },
+  { layer: "AI and ML", tools: ["YOLOv8", "PyTorch", "OpenCV", "scikit-learn", "NumPy", "Roboflow", "Colab"], refs: ["2.2", "2.4"] },
+  { layer: "Docs and writing", tools: ["LaTeX", "Markdown", "ERDs", "JSON contracts"], refs: ["2.1", "2.3"] },
+  { layer: "Workflow", tools: ["Git", "GitHub", "Vercel", "AI assisted development", "LLM workflows"], refs: ["2.1", "2.2", "2.3", "2.4"] },
 ];
 
 export const method = [
@@ -202,19 +202,19 @@ export const method = [
     n: "1",
     title: "Model the problem",
     body: "Write down the schema, the constraints and the data before building any screen. Rules that matter belong where they cannot be skipped.",
-    proof: "§1.3 enforces donor intervals and bag expiry in MySQL triggers, so no client can bypass them.",
+    proof: "§2.3 enforces donor intervals and bag expiry in MySQL triggers, so no client can bypass them.",
   },
   {
     n: "2",
     title: "Build it end to end",
     body: "Ship one thin, working slice through every layer first: data, logic, interface and deployment. Then widen it.",
-    proof: "§1.2 runs from a Roboflow dataset to Colab training to a desktop app anyone can run.",
+    proof: "§2.2 runs from a Roboflow dataset to Colab training to a desktop app anyone can run.",
   },
   {
     n: "3",
     title: "Document and hand off",
     body: "A README that runs, diagrams that match the code and contracts between modules, so a teammate can pick it up tomorrow.",
-    proof: "§1.1 build scripts validate every case file and fail when a source ID is missing or a spoiler leaks.",
+    proof: "§2.1 build scripts validate every case file and fail when a source ID is missing or a spoiler leaks.",
   },
 ];
 
@@ -222,7 +222,7 @@ export const recognition = [
   {
     title: "NASA Space Apps Challenge",
     detail: "Competed in two consecutive editions, shipping an end to end prototype within each 48 hour hackathon. In 2026 I built the data pipeline for SARlock, which turns NISAR L band radar passes into guided stories about surface change.",
-    ref: "1.1",
+    ref: "2.1",
     result: "2× participant" as string | null,
     image: "space-apps",
     alt: "2026 NASA Space Apps Challenge certificate, Galactic Problem Solver, awarded to Omar Bahaa Eldin Elsayed for 14 to 15 November 2026",
@@ -231,7 +231,7 @@ export const recognition = [
   {
     title: "IEEE AI & CV Camp",
     detail: "Ramadan Camp 2026 on artificial intelligence and computer vision, run by the IEEE Benha University Student Branch from 24 February to 17 March 2026. My ASL real time translator took first place in the final project.",
-    ref: "1.2",
+    ref: "2.2",
     result: "1st place winner" as string | null,
     image: "ieee-camp",
     alt: "IEEE BUB Student Branch certificate awarding Omar Bahaa Eldin 1st place in the Ramadan Camp 2026 final project, Artificial Intelligence and Computer Vision",
@@ -277,3 +277,51 @@ export const faq = [
     slot: "contact",
   },
 ];
+
+// §1 Trajectory. Telemetry rows only restate facts already on this page.
+export const trajectory = [
+  {
+    n: "01",
+    key: "roots",
+    title: "STEM and science roots",
+    body: "I started at a STEM high school on the premedical track, drawn to work that directly helps people. Software engineering kept that purpose and added creative freedom: an idea can become something real that people use.",
+    rows: [
+      ["track", "STEM high school, premedical"],
+      ["drive", "Build things that help people"],
+      ["shift", "Medicine → software engineering"],
+    ],
+  },
+  {
+    n: "02",
+    key: "loop",
+    title: "Leadership and hackathons",
+    body: "Competitive hackathons and team builds taught me to lead under pressure, ship working prototypes fast, and turn ambiguous problems into structured solutions.",
+    rows: [
+      ["mode", "Hackathons and team builds"],
+      ["record", "2× NASA Space Apps · 1st place, IEEE AI & CV Camp"],
+      ["habit", "Ambiguity → structure → prototype"],
+    ],
+  },
+  {
+    n: "03",
+    key: "layers",
+    title: "Engineering foundations",
+    body: "I deliberately doubled down on computer science fundamentals, clean system architecture and reliable AI and web engineering, so what I build stands on a foundation meant to scale.",
+    rows: [
+      ["base", "Computer science fundamentals"],
+      ["design", "Clean system architecture"],
+      ["build", "Reliable AI and web engineering"],
+    ],
+  },
+  {
+    n: "04",
+    key: "next",
+    title: "What comes next",
+    body: "Open to internships, junior roles and ambitious collaborations where thoughtful engineering meets human impact.",
+    rows: [
+      ["status", "Open to work"],
+      ["roles", "Internships · junior roles · collaborations"],
+      ["base", `${profile.location} · ${profile.workMode}`],
+    ],
+  },
+] as const;
