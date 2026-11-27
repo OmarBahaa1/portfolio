@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import Icon from "./Icon.astro";
 import Placeholder from "./Placeholder.astro";
 import BloodBankDiagram from "./BloodBankDiagram.astro";
@@ -14,6 +15,16 @@ import sarChange from "../assets/figs/sarlock-change.webp";
 interface Props { project: Project; fig: number; eq: number }
 const { project: p, fig, eq } = Astro.props;
 const roman = ["i", "ii", "iii", "iv", "v", "vi"];
+
+// Live UI captures live in src/assets/figs/ui-<id>.webp. A project gets the
+// UI Preview / figure toggle only when it has a live URL, metadata and the file;
+// otherwise it falls back to the figure alone.
+const uiShots = import.meta.glob<{ default: ImageMetadata }>("../assets/figs/ui-*.webp", { eager: true });
+const uiImg = p.live && p.ui ? uiShots[`../assets/figs/ui-${p.id}.webp`]?.default ?? null : null;
+const host = p.live ? new URL(p.live).host : "";
+// Tall captures (a narrow form, for example) get a narrower frame so the page keeps its rhythm.
+const uiTall = uiImg ? uiImg.height / uiImg.width > 0.8 : false;
+const figLabel = p.figureLabel ?? "Architecture";
 ---
 <article id={p.id} aria-labelledby={`${p.id}-title`} class="reveal grid grid-cols-1 gap-8 border-t border-rule pt-8 lg:grid-cols-12 lg:gap-8">
   <!-- Margin column -->
@@ -68,8 +79,53 @@ const roman = ["i", "ii", "iii", "iv", "v", "vi"];
       <p class="body-3 text-muted"><span class="body-1 text-ink">Solution. </span>{p.solution}</p>
     </div>
 
-    <!-- Figure -->
-    <figure class="reveal">
+    <!-- Figure: live UI preview by default, with the technical figure one click away -->
+    <figure class="reveal" data-figswitch={uiImg ? "" : undefined}>
+      {uiImg && (
+        <div class="mb-3 flex items-center justify-between gap-4">
+          <span class="caption-4 hidden font-mono uppercase tracking-wider text-faint sm:inline">Live capture · Nov 2026</span>
+          <div role="group" aria-label={`${p.title} figure view`} class="ml-auto inline-flex rounded-full border border-rule bg-surface p-0.5">
+            {[["ui", "UI Preview"], ["fig", figLabel]].map(([v, label], i) => (
+              <button
+                type="button"
+                data-view={v}
+                data-sfx="none"
+                aria-pressed={i === 0 ? "true" : "false"}
+                aria-controls={`${p.id}-view-${v}`}
+                class="caption-4 rounded-full px-3 py-1 font-mono text-muted transition-colors duration-300 ease-weighted hover:text-ink aria-pressed:bg-ink aria-pressed:text-paper"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {uiImg && (
+        <div id={`${p.id}-view-ui`} data-panel="ui" class="fig-panel">
+          <div class:list={["browser-frame overflow-hidden rounded-xl border border-rule bg-surface", uiTall && "mx-auto max-w-[620px]"]}>
+            <div class="flex items-center gap-3 border-b border-rule px-3 py-2" aria-hidden="true">
+              <span class="flex gap-1.5">
+                <span class="size-2 rounded-full border border-rule-strong"></span>
+                <span class="size-2 rounded-full border border-rule-strong"></span>
+                <span class="size-2 rounded-full border border-rule-strong"></span>
+              </span>
+              <span class="caption-5 min-w-0 flex-1 truncate rounded-sm bg-sunken px-2 py-0.5 text-center font-mono text-faint">{host}</span>
+              <span class="w-9"></span>
+            </div>
+            <a href={p.live} target="_blank" rel="noopener" class="group block bg-sunken" aria-label={`${p.liveLabel ?? "Open live app"}: ${p.title} (opens in a new tab)`}>
+              <Image
+                src={uiImg}
+                alt={p.ui!.alt}
+                widths={uiTall ? [620, 1240] : [640, 1024, 1600, 2000]}
+                sizes={uiTall ? "(min-width: 768px) 620px, 100vw" : "(min-width: 1024px) 860px, 100vw"}
+                class="w-full transition-opacity duration-500 ease-weighted group-hover:opacity-95"
+                loading="lazy"
+              />
+            </a>
+          </div>
+        </div>
+      )}
+      <div id={`${p.id}-view-fig`} data-panel="fig" class="fig-panel" hidden={uiImg ? true : undefined}>
       <div class="rounded-xl border border-rule bg-surface p-2">
         {p.figure.key === "sarlock" && (
           <div class="grid grid-cols-3 gap-2">
@@ -100,8 +156,11 @@ const roman = ["i", "ii", "iii", "iv", "v", "vi"];
           </div>
         )}
       </div>
-      <figcaption class="caption-2 mt-3 text-muted">
-        <span class="caption-1 text-ink">Fig. {fig}.</span> {p.figure.caption}
+      </div>
+      <figcaption class="caption-2 mt-3 text-muted" aria-live="polite">
+        <span class="caption-1 text-ink">Fig. {fig}.</span>
+        {uiImg && <span data-caption="ui">{p.ui!.caption}</span>}
+        <span data-caption="fig" hidden={uiImg ? true : undefined}>{p.figure.caption}</span>
       </figcaption>
     </figure>
 
@@ -141,3 +200,28 @@ const roman = ["i", "ii", "iii", "iv", "v", "vi"];
     </ul>
   </div>
 </article>
+
+<style>
+  .browser-frame { box-shadow: 0 1px 0 var(--rule), 0 18px 40px -28px color-mix(in oklab, var(--ink) 35%, transparent); }
+  .fig-panel:not([hidden]) { animation: fig-in 420ms var(--ease-weighted) both; }
+  @keyframes fig-in { from { opacity: 0; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .fig-panel:not([hidden]) { animation: none; } }
+</style>
+
+<script>
+  import { play } from "../scripts/sound";
+
+  document.querySelectorAll<HTMLElement>("[data-figswitch]").forEach((fig) => {
+    const buttons = fig.querySelectorAll<HTMLButtonElement>("button[data-view]");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.getAttribute("aria-pressed") === "true") return;
+        const view = btn.dataset.view;
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        fig.querySelectorAll<HTMLElement>("[data-panel]").forEach((el) => (el.hidden = el.dataset.panel !== view));
+        fig.querySelectorAll<HTMLElement>("[data-caption]").forEach((el) => (el.hidden = el.dataset.caption !== view));
+        play("tick");
+      });
+    });
+  });
+</script>

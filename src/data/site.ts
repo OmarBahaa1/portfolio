@@ -45,6 +45,10 @@ export type Project = {
   metrics: Metric[];
   metricNote?: string;
   figure: Figure;
+  /** Second tab of the figure toggle. Defaults to "Architecture". */
+  figureLabel?: string;
+  /** Live UI capture: src/assets/figs/ui-<id>.webp. Without that file (or a live URL) the card shows only the figure. */
+  ui?: { alt: string; caption: string };
   repo: string;
   live: string | null;
   liveLabel?: string;
@@ -80,6 +84,11 @@ export const projects: Project[] = [
       key: "sarlock",
       caption:
         "Chókwè, Mozambique, NISAR L2 GCOV HH at 60 m posting. (a) 5 January 2026. (b) 17 January 2026. (c) Change composite: red is brighter on 5 January, cyan on 17 January, so the flooded Limpopo corridor shows up in red.",
+    },
+    figureLabel: "Radar data",
+    ui: {
+      alt: "SARlock mission map: a 3D globe in a starfield with glowing markers and two mission cards, Limpopo River Valley in Mozambique and the Eastern Kamchatka Highlands in Russia, above a dialogue box from the robot guide Sar",
+      caption: "The live mission map. Each glowing marker opens a guided story built on the radar pairs my pipeline prepares.",
     },
     repo: "https://github.com/7uSsieN58/SARlock",
     live: "https://sarlock.h7asons21.workers.dev/",
@@ -144,6 +153,10 @@ export const projects: Project[] = [
       key: "bloodbank-diagram",
       caption: "Lifecycle of a blood unit as the database enforces it. Each lettered edge is a trigger or the daily event in 03_triggers.sql, and double borders mark final states.",
     },
+    ui: {
+      alt: "Wateen blood bank dashboard in Arabic: totals for available, testing and short blood types and open requests, a shortage alert, a bar chart and cards of available bags per blood type with nearest expiry dates, and the open hospital requests sorted by priority",
+      caption: "The live staff dashboard (demo admin account). Stock, expiry dates and shortage alerts all come from database views and triggers.",
+    },
     repo: "https://github.com/OmarBahaa1/blood-bank-system",
     live: "https://blood-bank-system-ten-eta.vercel.app",
     liveLabel: "Open live app",
@@ -175,6 +188,10 @@ export const projects: Project[] = [
     figure: {
       key: "diabetes-diagram",
       caption: "Training pipeline from Diabetes_Prediction.ipynb and the serving path in the Streamlit app, with the measured accuracy highlighted.",
+    },
+    ui: {
+      alt: "Diabetes Prediction Web App in Streamlit: eight clinical inputs filled with a sample patient, the Diabetes Test Result button, and the verdict The person is diabetic",
+      caption: "The live Streamlit app scoring a sample patient taken from the training data.",
     },
     repo: "https://github.com/OmarBahaa1/diabetes-prediction-app",
     live: "https://diabetes-prediction-app-finvtzkxugsne9k2k3jags.streamlit.app/",
