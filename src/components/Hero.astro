@@ -1,6 +1,8 @@
 ---
+import { Image } from "astro:assets";
 import Icon from "./Icon.astro";
 import { profile, mailto } from "../data/site";
+import avatar from "../assets/figs/omar-avatar.webp";
 
 // Illustrative confidence values for the diagram (not recorded data): all 15 frames clear the 0.65 threshold.
 const frames = [0.71, 0.78, 0.69, 0.83, 0.88, 0.74, 0.91, 0.86, 0.79, 0.93, 0.87, 0.9, 0.84, 0.95, 0.92];
@@ -29,10 +31,30 @@ const frames = [0.71, 0.78, 0.69, 0.83, 0.88, 0.74, 0.91, 0.86, 0.79, 0.93, 0.87
           I build web apps<br /> and AI systems<br /> that are correct<br /> by construction.
         </h1>
 
-        <p class="body-7 mt-6 max-w-[680px] text-muted">
-          I’m Omar Bahaa, a computer science student who takes software from schema to deployed
-          interface and from training data to a live model, with documentation precise enough to hand off.
-        </p>
+        <div class="mt-6 flex max-w-[680px] items-start gap-4 sm:gap-6">
+          <!-- Fig. 0 -->
+          <figure class="w-20 shrink-0 sm:w-28">
+            <div class="rounded-lg border border-rule bg-surface p-1">
+              <Image
+                src={avatar}
+                alt="Portrait of Omar Bahaa"
+                widths={[160, 240, 336]}
+                sizes="(min-width: 640px) 112px, 80px"
+                class="aspect-square w-full rounded-sm border border-rule object-cover"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
+            <figcaption class="caption-5 mt-2 font-mono text-faint">
+              <span class="text-ink">Fig. 0</span> — Omar Bahaa
+            </figcaption>
+          </figure>
+
+          <p class="body-7 text-muted">
+            I’m Omar Bahaa, a computer science student who takes software from schema to deployed
+            interface and from training data to a live model, with documentation precise enough to hand off.
+          </p>
+        </div>
 
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
           <a
