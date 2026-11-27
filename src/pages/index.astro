@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import Work from "../components/Work.astro";
+import Tagline from "../components/Tagline.astro";
+import Stack from "../components/Stack.astro";
+import Method from "../components/Method.astro";
+import Recognition from "../components/Recognition.astro";
+import Faq from "../components/Faq.astro";
+import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.astro";
+import { faq, profile } from "../data/site";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    jobTitle: profile.role,
+    email: `mailto:${profile.email}`,
+    address: { "@type": "PostalAddress", addressCountry: "EG" },
+    sameAs: [profile.github, profile.linkedin],
+    knowsAbout: ["Full stack web development", "Flask", "MySQL", "Computer vision", "YOLOv8", "Machine learning", "LaTeX"],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    // Only answered questions go into the schema; placeholders stay out.
+    mainEntity: faq.filter((f) => f.a).map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+---
+<Base jsonLd={jsonLd}>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <Work />
+    <Tagline />
+    <Stack />
+    <Method />
+    <Recognition />
+    <Faq />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

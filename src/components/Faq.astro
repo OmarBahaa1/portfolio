@@ -1,0 +1,50 @@
+---
+import SectionHead from "./SectionHead.astro";
+import Icon from "./Icon.astro";
+import Placeholder from "./Placeholder.astro";
+import { faq, profile } from "../data/site";
+---
+<section id="faq" aria-labelledby="faq-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
+  <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
+    <div class="lg:col-span-4">
+      <SectionHead n="5" id="faq-title" kicker="FAQ" title="Questions recruiters usually ask." />
+    </div>
+    <ul class="reveal lg:col-span-8 border-y border-rule-strong">
+      {faq.map((f, i) => (
+        <li class={i > 0 ? "border-t border-rule" : ""}>
+          <details class="faq group" name="faq">
+            <summary class="flex cursor-pointer list-none items-start gap-4 py-4 transition-colors duration-300 ease-weighted hover:text-accent">
+              <span class="caption-4 w-8 shrink-0 pt-1 font-mono text-faint">Q{i + 1}</span>
+              <span class="title-2 flex-1 text-ink">{f.q}</span>
+              <span class="faq-icon mt-1 text-muted"><Icon name="plus" size={18} /></span>
+            </summary>
+            <div class="faq-body pb-6 pl-12 pr-8">
+              <p class="body-3 text-muted">
+                {f.a ?? (
+                  f.slot === "availability" ? (
+                    <>I can start {profile.availability ?? <Placeholder label="availability" />}.</>
+                  ) : (
+                    <>Email <a class="text-ink underline decoration-rule underline-offset-4 hover:decoration-accent" href={`mailto:${profile.email}`}>{profile.email}</a> with the role, stack and timeline. I reply within {profile.replyTime ?? <Placeholder label="reply time" />}.</>
+                  )
+                )}
+              </p>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq-icon { transition: transform 500ms var(--ease-weighted); }
+  .faq[open] .faq-icon { transform: rotate(45deg); }
+  .faq[open] .faq-body { animation: faq-in 500ms var(--ease-weighted); }
+  @keyframes faq-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-icon { transition: none; }
+    .faq[open] .faq-body { animation: faq-fade 300ms var(--ease-weighted); }
+    @keyframes faq-fade { from { opacity: 0; } to { opacity: 1; } }
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+// State machine of a Blood_Units row, transcribed from database/03_triggers.sql
+// in OmarBahaa1/blood-bank-system. Every edge is a trigger or the daily event.
+const legend = [
+  { id: "a", text: "trg_units_bi rejects the insert unless the donor exists, is eligible, is 18 to 60 and has waited 90 days (male) or 120 days (female). It sets expiry to collection date + 35 days. trg_units_ai then records the donation and opens a pending lab test." },
+  { id: "b", text: "trg_tests_bu marks the test Passed only when HIV, HBV, HCV and syphilis are all negative. trg_tests_au then releases the bag." },
+  { id: "c", text: "Any positive screen marks the test Failed. trg_tests_au rejects the bag and defers the donor." },
+  { id: "d", text: "trg_ru_bi allows issue only if the bag is available, unexpired and blood type compatible, and the request still needs units. trg_ru_ai marks the bag Used and updates the request." },
+  { id: "e", text: "ev_expire_units runs daily and expires any overdue bag still in quarantine, available or reserved." },
+  { id: "f", text: "trg_units_bu guards every status change. Final states never change, nothing returns to Quarantine, and nothing is released without a passed test." },
+];
+---
+<div class="bb-diagram">
+  <div class="overflow-x-auto rounded-sm bg-paper p-4 md:p-6">
+    <svg viewBox="0 0 760 290" class="block w-full min-w-[640px]" role="img" aria-labelledby="bb-title bb-desc">
+      <title id="bb-title">Blood unit lifecycle enforced by MySQL triggers</title>
+      <desc id="bb-desc">An insert passes the donor checks and enters Quarantine. Quarantine moves to Available when all four screens are negative, or to Rejected on any positive screen. Available moves to Used when a compatible request is filled. Quarantine and Available units expire daily once past their expiry date. Used, Rejected and Expired are final.</desc>
+      <defs>
+        <marker id="bb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" style="fill: var(--ink)" />
+        </marker>
+      </defs>
+
+      <!-- entry: INSERT with guard -->
+      <g>
+        <rect x="20" y="52" width="170" height="96" rx="4" class="bb-box-dashed" />
+        <text x="36" y="78" class="bb-kicker">INSERT</text>
+        <text x="36" y="100" class="bb-title">Blood_Units</text>
+        <text x="36" y="122" class="bb-sub">donor · age · gap</text>
+        <text x="36" y="138" class="bb-sub">expiry = +35 d</text>
+      </g>
+
+      <!-- states -->
+      <g>
+        <rect x="250" y="78" width="120" height="44" rx="22" class="bb-state bb-state-hot" />
+        <text x="310" y="105" text-anchor="middle" class="bb-title">Quarantine</text>
+
+        <rect x="430" y="78" width="120" height="44" rx="22" class="bb-state" />
+        <text x="490" y="105" text-anchor="middle" class="bb-title">Available</text>
+
+        <!-- final states: double border -->
+        <rect x="610" y="78" width="130" height="44" rx="22" class="bb-state" />
+        <rect x="614" y="82" width="122" height="36" rx="18" class="bb-state-inner" />
+        <text x="675" y="105" text-anchor="middle" class="bb-title">Used</text>
+
+        <rect x="250" y="222" width="120" height="44" rx="22" class="bb-state" />
+        <rect x="254" y="226" width="112" height="36" rx="18" class="bb-state-inner" />
+        <text x="310" y="249" text-anchor="middle" class="bb-title">Rejected</text>
+
+        <rect x="520" y="222" width="120" height="44" rx="22" class="bb-state" />
+        <rect x="524" y="226" width="112" height="36" rx="18" class="bb-state-inner" />
+        <text x="580" y="249" text-anchor="middle" class="bb-title">Expired</text>
+      </g>
+
+      <!-- edges -->
+      <g class="bb-edge">
+        <path d="M190 100 H246" marker-end="url(#bb-arrow)" />
+        <path d="M370 100 H426" marker-end="url(#bb-arrow)" />
+        <path d="M550 100 H606" marker-end="url(#bb-arrow)" />
+        <path d="M310 122 V218" marker-end="url(#bb-arrow)" />
+        <path d="M350 122 V172 H580 V218" marker-end="url(#bb-arrow)" class="bb-edge-dashed" />
+        <path d="M490 122 V172" class="bb-edge-dashed" />
+      </g>
+
+      <!-- edge labels -->
+      <g>
+        <circle cx="218" cy="84" r="10" class="bb-tag" /><text x="218" y="88" text-anchor="middle" class="bb-tag-text">a</text>
+        <circle cx="398" cy="84" r="10" class="bb-tag" /><text x="398" y="88" text-anchor="middle" class="bb-tag-text">b</text>
+        <circle cx="578" cy="84" r="10" class="bb-tag" /><text x="578" y="88" text-anchor="middle" class="bb-tag-text">d</text>
+        <circle cx="296" cy="172" r="10" class="bb-tag" /><text x="296" y="176" text-anchor="middle" class="bb-tag-text">c</text>
+        <circle cx="660" cy="172" r="10" class="bb-tag" /><text x="660" y="176" text-anchor="middle" class="bb-tag-text">e</text>
+        <text x="604" y="176" class="bb-sub">daily</text>
+      </g>
+
+      <!-- guard note -->
+      <text x="740" y="40" text-anchor="end" class="bb-sub">(f) trg_units_bu guards every transition</text>
+      <text x="740" y="24" text-anchor="end" class="bb-kicker">BLOOD_UNITS.STATUS</text>
+    </svg>
+  </div>
+
+  <ol class="mt-4 grid gap-x-8 gap-y-3 px-2 md:grid-cols-2">
+    {legend.map((l) => (
+      <li class="flex gap-3">
+        <span class="caption-4 w-6 shrink-0 pt-0.5 font-mono text-accent">({l.id})</span>
+        <p class="caption-2 text-muted">{l.text}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .bb-diagram :global(svg) { font-family: var(--font-mono); }
+  .bb-title { fill: var(--ink); font-size: 13px; font-weight: 500; }
+  .bb-sub { fill: var(--muted); font-size: 11px; }
+  .bb-kicker { fill: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }
+  .bb-box-dashed { fill: var(--surface); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; }
+  .bb-state { fill: var(--surface); stroke: var(--ink); stroke-width: 1.25; }
+  .bb-state-hot { stroke: var(--accent); stroke-width: 1.5; }
+  .bb-state-inner { fill: none; stroke: var(--ink); stroke-width: 0.75; }
+  .bb-edge path { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+  .bb-edge .bb-edge-dashed { stroke-dasharray: 5 4; }
+  .bb-tag { fill: var(--paper); stroke: var(--accent); stroke-width: 1.25; }
+  .bb-tag-text { fill: var(--accent); font-size: 11px; font-weight: 600; }
+</style>

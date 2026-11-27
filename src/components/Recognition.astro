@@ -1,0 +1,66 @@
+---
+import { Image } from "astro:assets";
+import SectionHead from "./SectionHead.astro";
+import Icon from "./Icon.astro";
+import Placeholder from "./Placeholder.astro";
+import { recognition, projects } from "../data/site";
+
+import certSpaceApps from "../assets/figs/cert-space-apps.webp";
+import certIeeeCamp from "../assets/figs/cert-ieee-camp.webp";
+
+const images = { "space-apps": certSpaceApps, "ieee-camp": certIeeeCamp } as const;
+const idFor = Object.fromEntries(projects.map((p) => [p.section, p.id]));
+// Figures 1 to 5 are used by the hero and the four case studies.
+const firstFig = projects.length + 2;
+---
+<section id="recognition" aria-labelledby="recognition-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
+  <SectionHead n="4" id="recognition-title" kicker="Recognition" title="Programs and challenges behind the work." />
+  <ul class="grid gap-6 md:grid-cols-2">
+    {recognition.map((r, i) => {
+      const img = images[r.image as keyof typeof images];
+      return (
+        <li class="reveal flex flex-col rounded-xl border border-rule bg-surface p-2">
+          <figure>
+            {img ? (
+              <a
+                href={img.src}
+                target="_blank"
+                rel="noopener"
+                class="group block overflow-hidden rounded-sm bg-sunken"
+                aria-label={`Open full size: ${r.alt}`}
+              >
+                <Image
+                  src={img}
+                  alt={r.alt}
+                  widths={[480, 800, img.width]}
+                  sizes="(min-width: 768px) 540px, 100vw"
+                  class="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-weighted group-hover:scale-[1.02]"
+                  loading="lazy"
+                />
+              </a>
+            ) : (
+              <div class="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-sm border border-dashed border-rule bg-sunken px-4 text-center">
+                <span class="text-faint"><Icon name="certificate" size={32} /></span>
+                <span class="caption-1 text-muted">Certificate coming soon</span>
+              </div>
+            )}
+            <figcaption class="caption-2 px-2 pt-3 text-muted">
+              <span class="caption-1 text-ink">Fig. {firstFig + i}.</span> {r.caption}
+            </figcaption>
+          </figure>
+          <div class="px-2 pb-4 pt-4">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="title-1 text-ink">{r.title}</h3>
+              <a href={`#${idFor[r.ref]}`} class="caption-4 shrink-0 pt-1 font-mono text-accent hover:underline">§{r.ref}</a>
+            </div>
+            <p class="caption-3 mt-3 inline-flex items-center gap-2 rounded-sm bg-sunken px-2 py-1 font-mono uppercase tracking-wider text-ink">
+              <span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>
+              {r.result ?? <Placeholder label="result" />}
+            </p>
+            <p class="body-6 mt-3 text-muted">{r.detail}</p>
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+</section>

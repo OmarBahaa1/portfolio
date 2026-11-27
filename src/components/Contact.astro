@@ -1,0 +1,73 @@
+---
+import Icon from "./Icon.astro";
+import Placeholder from "./Placeholder.astro";
+import { profile, mailto } from "../data/site";
+---
+<section id="contact" aria-labelledby="contact-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
+  <div class="reveal rounded-2xl border border-rule-strong bg-surface p-6 md:p-12">
+    <div class="flex items-center gap-3">
+      <span class="caption-3 font-mono text-accent">§6</span>
+      <span class="caption-4 font-mono uppercase tracking-wider text-faint">Contact</span>
+    </div>
+    <h2 id="contact-title" class="heading-4 md:heading-2 mt-6 max-w-[680px]">
+      Have a role or a project <br class="hidden md:block" />that needs both ends built?
+    </h2>
+    <p class="body-7 mt-6 max-w-[680px] text-muted">
+      Send a short note with the role, the stack and the timeline. I am happy to walk through any repo on a call.
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center gap-4">
+      <a
+        href={mailto}
+        class="button-md group inline-flex items-center gap-2 rounded-lg bg-ink px-3 py-2 text-paper transition-transform duration-500 ease-weighted hover:-translate-y-0.5 active:translate-y-px"
+      >
+        <Icon name="envelope" size={18} />
+        Email me about a role
+        <span class="transition-transform duration-500 ease-weighted group-hover:translate-x-0.5"><Icon name="arrowRight" size={16} /></span>
+      </a>
+      <button
+        type="button"
+        data-copy-email={profile.email}
+        class="button-sm inline-flex items-center gap-2 rounded-lg border border-rule px-3 py-2 text-ink transition-colors duration-300 ease-weighted hover:bg-sunken active:scale-[0.98]"
+      >
+        <span data-copy-icon><Icon name="copy" size={16} /></span>
+        <span data-copy-label class="font-mono">{profile.email}</span>
+      </button>
+      {profile.cv && (
+        <a href={profile.cv} download class="button-sm inline-flex items-center gap-2 rounded-lg border border-rule px-3 py-2 text-ink transition-colors duration-300 ease-weighted hover:bg-sunken active:scale-[0.98]">
+          Download CV (PDF)
+        </a>
+      )}
+    </div>
+    <p data-copy-status role="status" aria-live="polite" class="caption-2 mt-3 min-h-5 text-muted"></p>
+
+    <dl class="mt-8 grid gap-6 border-t border-rule pt-6 sm:grid-cols-3">
+      <div>
+        <dt class="caption-4 font-mono uppercase tracking-wider text-faint">Based in</dt>
+        <dd class="body-5 mt-1 text-ink">{profile.location} · {profile.workMode}</dd>
+      </div>
+      <div>
+        <dt class="caption-4 font-mono uppercase tracking-wider text-faint">Availability</dt>
+        <dd class="body-5 mt-1 text-ink">{profile.availability ?? <Placeholder label="availability" />}</dd>
+      </div>
+      <div>
+        <dt class="caption-4 font-mono uppercase tracking-wider text-faint">Reply time</dt>
+        <dd class="body-5 mt-1 text-ink">{profile.replyTime ?? <Placeholder label="reply time" />}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>("[data-copy-email]");
+  const status = document.querySelector<HTMLElement>("[data-copy-status]");
+  btn?.addEventListener("click", async () => {
+    const email = btn.dataset.copyEmail ?? "";
+    try {
+      await navigator.clipboard.writeText(email);
+      if (status) { status.textContent = "Email address copied to clipboard."; status.style.color = ""; }
+    } catch {
+      if (status) { status.textContent = "Copy failed. Select the address and copy it manually."; status.style.color = "var(--accent)"; }
+    }
+  });
+</script>

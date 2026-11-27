@@ -1,0 +1,141 @@
+---
+import Icon from "./Icon.astro";
+import { profile, mailto } from "../data/site";
+
+// Illustrative confidence values for the diagram (not recorded data): all 15 frames clear the 0.65 threshold.
+const frames = [0.71, 0.78, 0.69, 0.83, 0.88, 0.74, 0.91, 0.86, 0.79, 0.93, 0.87, 0.9, 0.84, 0.95, 0.92];
+---
+<section id="top" aria-labelledby="hero-title" class="relative">
+  <div class="mx-auto max-w-6xl px-4 pb-12 pt-24 md:px-8 md:pb-16 md:pt-24">
+    <!-- Paper header line -->
+    <div class="mt-8 flex items-center justify-between gap-4 border-y border-rule py-2 md:mt-16">
+      <span class="caption-4 font-mono uppercase tracking-wider text-faint">
+        <span class="text-accent">§0</span> Abstract
+      </span>
+      <span class="caption-4 font-mono uppercase tracking-wider text-faint">Rev. 2026.11</span>
+    </div>
+
+    <div class="mt-12 grid gap-12 md:mt-16 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-7">
+        <p class="caption-1 inline-flex items-center gap-2 text-muted">
+          <span class="relative flex size-2" aria-hidden="true">
+            <span class="status-ping absolute inline-flex size-full rounded-full bg-accent"></span>
+            <span class="relative inline-flex size-2 rounded-full bg-accent"></span>
+          </span>
+          {profile.status}
+        </p>
+
+        <h1 id="hero-title" class="heading-3 sm:heading-2 xl:heading-1 hero-ink mt-6 max-w-[680px] pb-2">
+          I build web apps<br /> and AI systems<br /> that are correct<br /> by construction.
+        </h1>
+
+        <p class="body-7 mt-6 max-w-[680px] text-muted">
+          I’m Omar Bahaa, a computer science student who takes software from schema to deployed
+          interface and from training data to a live model, with documentation precise enough to hand off.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a
+            href={mailto}
+            class="button-md group inline-flex items-center gap-2 rounded-lg bg-ink px-3 py-2 text-paper transition-transform duration-500 ease-weighted hover:-translate-y-0.5 active:translate-y-px"
+          >
+            <Icon name="envelope" size={18} />
+            Email me about a role
+            <span class="transition-transform duration-500 ease-weighted group-hover:translate-x-0.5"><Icon name="arrowRight" size={16} /></span>
+          </a>
+          <span class="caption-2 inline-flex items-center gap-2 text-faint">
+            <Icon name="mapPin" size={16} /> {profile.location} · {profile.workMode}
+          </span>
+        </div>
+
+        <ul class="caption-4 mt-12 flex flex-wrap gap-x-4 gap-y-2 font-mono text-muted" aria-label="Highlights">
+          <li><span class="text-ink">96.2%</span> mAP₅₀ on a custom YOLOv8 model</li>
+          <li aria-hidden="true" class="text-rule">/</li>
+          <li><span class="text-ink">1st place</span>, IEEE AI &amp; CV Camp</li>
+          <li aria-hidden="true" class="text-rule">/</li>
+          <li><span class="text-ink">2×</span> NASA Space Apps</li>
+        </ul>
+      </div>
+
+      <!-- Fig. 1 -->
+      <figure class="lg:col-span-5 lg:pt-2">
+        <div class="rounded-xl border border-rule bg-surface p-2">
+          <div class="rounded-sm border border-rule bg-paper p-4 md:p-6">
+            <div class="flex items-center justify-between">
+              <span class="caption-3 font-mono uppercase tracking-wider text-faint">Rule 1 · Debounce</span>
+              <span class="caption-4 font-mono text-faint">translator.py</span>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between gap-4 font-mono">
+              <p class="body-5 sm:title-2 text-ink">
+                lock(ℓ) ⟺ conf<sub class="caption-5">t</sub>(ℓ) &gt; 0.65,
+                <span class="whitespace-nowrap">∀t ∈ [t₀, t₀+14]</span>
+              </p>
+              <span class="caption-2 text-faint">(1)</span>
+            </div>
+
+            <!-- confidence trace -->
+            <div class="relative mt-8" role="img" aria-label="Bar chart of 15 webcam frames, each with confidence above the 0.65 threshold, ending in the letter A locking in.">
+              <div class="relative flex h-32 items-end gap-1">
+                <div class="threshold absolute inset-x-0 z-10 border-t border-dashed border-accent" style="bottom: 65%"></div>
+                {frames.map((c, i) => (
+                  <span
+                    class="frame-bar block h-full flex-1 origin-bottom rounded-xs bg-ink"
+                    style={`--c:${c}; --i:${i}`}
+                  ></span>
+                ))}
+              </div>
+              <div class="mt-2 flex justify-between caption-5 font-mono text-faint">
+                <span>t₀</span><span class="inline-flex items-center gap-2 text-accent"><span class="inline-block w-4 border-t border-dashed border-accent"></span>τ = 0.65</span><span>t₀+14</span>
+              </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between rounded-md bg-sunken px-3 py-2">
+              <span class="caption-4 font-mono text-muted">15 / 15 frames above τ</span>
+              <span class="lock-badge caption-3 inline-flex items-center gap-2 font-mono text-ink">
+                <Icon name="check" size={14} /> locked: A
+              </span>
+            </div>
+          </div>
+        </div>
+        <figcaption class="caption-2 mt-3 text-muted">
+          <span class="caption-1 text-ink">Fig. 1.</span> The debounce rule that stops letter flicker in the
+          <a href="#asl" class="underline decoration-rule underline-offset-4 transition-colors duration-300 ease-weighted hover:decoration-accent">ASL translator (§1.2)</a>. Bar heights are illustrative.
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .frame-bar {
+    transform: scaleY(var(--c));
+    opacity: 0.85;
+  }
+  .js .frame-bar {
+    transform: scaleY(0);
+    animation: bar-in 700ms var(--ease-weighted) forwards;
+    animation-delay: calc(300ms + var(--i) * 70ms);
+  }
+  @keyframes bar-in {
+    to { transform: scaleY(var(--c)); }
+  }
+  .js .lock-badge {
+    opacity: 0;
+    animation: fade-in 500ms var(--ease-weighted) forwards;
+    animation-delay: 1500ms;
+  }
+  @keyframes fade-in { to { opacity: 1; } }
+
+  .status-ping { animation: ping 2400ms var(--ease-weighted) infinite; }
+  @keyframes ping {
+    0% { transform: scale(1); opacity: 0.6; }
+    70%, 100% { transform: scale(2.4); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .frame-bar { animation: none; transform: scaleY(var(--c)); }
+    .js .lock-badge { animation: none; opacity: 1; }
+    .status-ping { animation: none; opacity: 0; }
+  }
+</style>

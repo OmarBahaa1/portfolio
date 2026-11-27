@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import { profile } from "../data/site";
+---
+<Base title="Privacy and terms · Omar Bahaa" description="Privacy note and terms of use for the portfolio of Omar Bahaa." noindex>
+  <Nav home={false} />
+  <main id="main" class="mx-auto max-w-6xl px-4 pb-24 pt-24 md:px-8">
+    <div class="mt-16 max-w-[680px]">
+      <a href="/" class="caption-1 text-muted hover:text-ink">← Back to home</a>
+      <h1 class="heading-3 md:heading-2 mt-8">Privacy and terms</h1>
+      <p class="caption-2 mt-4 text-faint">Last updated 27 November 2026</p>
+
+      <section id="privacy" class="mt-12">
+        <h2 class="heading-6"><span class="font-mono text-accent">§1</span> Privacy</h2>
+        <div class="mt-4 flex flex-col gap-4 body-3 text-muted">
+          <p>This site sets no cookies and runs no analytics or tracking scripts, so there is no consent banner.</p>
+          <p>Your theme choice (light or dark) is saved in your own browser’s local storage and never leaves your device.</p>
+          <p>The hosting provider may keep standard server logs, such as IP address and request time, for security and reliability.</p>
+          <p>If you email me, I use your message only to reply. To have it deleted, write to <a class="text-ink underline underline-offset-4" href={`mailto:${profile.email}`}>{profile.email}</a>.</p>
+        </div>
+      </section>
+
+      <section id="terms" class="mt-12">
+        <h2 class="heading-6"><span class="font-mono text-accent">§2</span> Terms</h2>
+        <div class="mt-4 flex flex-col gap-4 body-3 text-muted">
+          <p>The text and design of this site are © 2026 {profile.name}. Project code is covered by the license in each GitHub repository.</p>
+          <p>Project descriptions and metrics are reported as measured in each repository. Medical prediction projects are learning projects and are not medical advice.</p>
+          <p>External links lead to third party sites I do not control.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <Footer home={false} />
+</Base>

@@ -1,0 +1,143 @@
+---
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import Placeholder from "./Placeholder.astro";
+import BloodBankDiagram from "./BloodBankDiagram.astro";
+import DiabetesDiagram from "./DiabetesDiagram.astro";
+import type { Project } from "../data/site";
+
+import aslShot from "../assets/figs/asl-translator.webp";
+import sarBefore from "../assets/figs/sarlock-before.webp";
+import sarAfter from "../assets/figs/sarlock-after.webp";
+import sarChange from "../assets/figs/sarlock-change.webp";
+
+interface Props { project: Project; fig: number; eq: number }
+const { project: p, fig, eq } = Astro.props;
+const roman = ["i", "ii", "iii", "iv", "v", "vi"];
+---
+<article id={p.id} aria-labelledby={`${p.id}-title`} class="reveal grid gap-8 border-t border-rule pt-8 lg:grid-cols-12 lg:gap-8">
+  <!-- Margin column -->
+  <aside class="lg:col-span-3">
+    <div class="flex flex-col gap-4 lg:sticky lg:top-24">
+      <span class="heading-5 font-mono text-accent">§{p.section}</span>
+      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-1">
+        <div>
+          <dt class="caption-4 font-mono uppercase tracking-wider text-faint">Context</dt>
+          <dd class="caption-1 mt-1 text-ink">{p.context}</dd>
+        </div>
+        <div>
+          <dt class="caption-4 font-mono uppercase tracking-wider text-faint">My role</dt>
+          <dd class="caption-1 mt-1 text-ink">{p.role ?? <Placeholder label="your role" />}</dd>
+        </div>
+      </dl>
+      <div class="flex flex-wrap gap-2">
+        <a
+          href={p.repo}
+          target="_blank"
+          rel="noopener"
+          class="button-sm inline-flex items-center gap-2 rounded-md border border-rule bg-surface px-3 py-2 text-ink transition-transform duration-500 ease-weighted hover:-translate-y-0.5 active:translate-y-px"
+        >
+          <Icon name="github" size={16} /> View code
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+        {p.live ? (
+          <a
+            href={p.live}
+            target="_blank"
+            rel="noopener"
+            class="button-sm inline-flex items-center gap-2 rounded-md bg-ink px-3 py-2 text-paper transition-transform duration-500 ease-weighted hover:-translate-y-0.5 active:translate-y-px"
+          >
+            {p.liveLabel ?? "Open live app"} <Icon name="arrowUpRight" size={16} />
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        ) : p.liveLabel ? (
+          <span class="button-sm inline-flex flex-col items-start gap-1 rounded-md border border-dashed border-rule px-3 py-2 text-faint" aria-disabled="true">
+            {p.liveLabel} <Placeholder label="demo link" />
+          </span>
+        ) : null}
+      </div>
+    </div>
+  </aside>
+
+  <!-- Body -->
+  <div class="flex flex-col gap-8 lg:col-span-9">
+    <h3 id={`${p.id}-title`} class="heading-4 md:heading-3">{p.title}</h3>
+
+    <div class="grid gap-6 md:grid-cols-2 md:gap-8">
+      <p class="body-3 text-muted"><span class="body-1 text-ink">Problem. </span>{p.problem}</p>
+      <p class="body-3 text-muted"><span class="body-1 text-ink">Solution. </span>{p.solution}</p>
+    </div>
+
+    <!-- Figure -->
+    <figure>
+      <div class="rounded-xl border border-rule bg-surface p-2">
+        {p.figure.key === "sarlock" && (
+          <div class="grid grid-cols-3 gap-2">
+            {[
+              { src: sarBefore, l: "a", alt: "NISAR HH radar image of the Limpopo valley near Chókwè, Mozambique, on 5 January 2026" },
+              { src: sarAfter, l: "b", alt: "The same area on 17 January 2026, with a dark corridor along the river" },
+              { src: sarChange, l: "c", alt: "Red and cyan change composite where the flooded river corridor and fields appear in red" },
+            ].map((im) => (
+              <div class="relative overflow-hidden rounded-sm bg-sunken">
+                <Image src={im.src} alt={im.alt} widths={[250, 500]} sizes="(min-width: 1024px) 280px, 33vw" class="aspect-square w-full object-cover" loading="lazy" />
+                <span class="caption-3 absolute left-2 top-2 rounded-xs bg-paper px-1 font-mono text-ink">({im.l})</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {p.figure.key === "asl" && (
+          <div class="overflow-hidden rounded-sm bg-sunken">
+            <Image src={aslShot} alt="ASL translator window: webcam feed with a detected hand sign and bounding box beside the translated text panel" widths={[640, 1024, 1600]} sizes="(min-width: 1024px) 860px, 100vw" class="w-full" loading="lazy" />
+          </div>
+        )}
+        {p.figure.key === "bloodbank-diagram" && <BloodBankDiagram />}
+        {p.figure.key === "diabetes-diagram" && <DiabetesDiagram />}
+        {p.figure.key === null && (
+          <div class="flex aspect-[16/9] md:aspect-[21/9] flex-col items-center justify-center gap-3 rounded-sm border border-dashed border-rule bg-sunken px-4 text-center">
+            <span class="text-faint"><Icon name="image" size={32} /></span>
+            <span class="caption-1 text-muted">Screenshot coming soon</span>
+            <span class="caption-5 font-mono text-faint">src/assets/figs/{p.figure.slot}</span>
+          </div>
+        )}
+      </div>
+      <figcaption class="caption-2 mt-3 text-muted">
+        <span class="caption-1 text-ink">Fig. {fig}.</span> {p.figure.caption}
+      </figcaption>
+    </figure>
+
+    <!-- Features -->
+    <ol class="grid gap-x-8 gap-y-6 md:grid-cols-2">
+      {p.features.map((f, i) => (
+        <li class="flex gap-3">
+          <span class="caption-4 w-8 shrink-0 pt-0.5 font-mono text-faint">({roman[i]})</span>
+          <p class="body-6 text-muted"><span class="body-4 text-ink">{f.title}. </span>{f.detail}</p>
+        </li>
+      ))}
+    </ol>
+
+    <!-- Metrics as a typeset equation block -->
+    <div class="rounded-lg border border-rule bg-surface px-4 py-4 md:px-6">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex flex-wrap gap-x-8 gap-y-4 font-mono">
+          {p.metrics.map((m) => (
+            <div>
+              <p class="title-2 num text-ink">
+                {m.symbol} = {m.value ?? <Placeholder label={m.symbol} />}
+              </p>
+              <p class="caption-5 mt-1 text-faint">{m.label}</p>
+            </div>
+          ))}
+        </div>
+        <span class="caption-2 font-mono text-faint">({eq})</span>
+      </div>
+      {p.metricNote && <p class="caption-2 mt-4 border-t border-rule pt-3 text-muted">{p.metricNote}</p>}
+    </div>
+
+    <!-- Stack -->
+    <ul class="flex flex-wrap gap-2" aria-label={`${p.title} tech stack`}>
+      {p.stack.map((s) => (
+        <li class="caption-4 rounded-sm border border-rule px-2 py-1 font-mono text-muted">{s}</li>
+      ))}
+    </ul>
+  </div>
+</article>

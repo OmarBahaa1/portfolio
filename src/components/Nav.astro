@@ -1,0 +1,185 @@
+---
+import Icon from "./Icon.astro";
+import { mailto } from "../data/site";
+
+interface Props { home?: boolean }
+const { home = true } = Astro.props;
+const base = home ? "" : "/";
+const links = [
+  { href: `${base}#work`, id: "work", label: "Work" },
+  { href: `${base}#stack`, id: "stack", label: "Stack" },
+  { href: `${base}#method`, id: "method", label: "Method" },
+  { href: `${base}#faq`, id: "faq", label: "FAQ" },
+];
+---
+<nav
+  aria-label="Primary"
+  class="fixed inset-x-0 top-3 z-50 flex justify-center px-4"
+>
+  <div
+    class="flex items-center gap-1 rounded-full border border-rule bg-[var(--nav-bg)] p-1 backdrop-blur-md"
+  >
+    <a
+      href={home ? "#top" : "/"}
+      class="title-4 flex items-center gap-2 rounded-full px-3 py-2 transition-colors duration-300 ease-weighted hover:bg-sunken active:scale-[0.98]"
+      aria-label="Omar Bahaa, back to top"
+    >
+      <span class="font-mono text-accent">§</span>
+      <span>Omar Bahaa</span>
+    </a>
+
+    <ul class="hidden items-center gap-1 md:flex">
+      {links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            data-nav={l.id}
+            class="nav-link title-4 block rounded-full px-3 py-2 text-muted transition-colors duration-300 ease-weighted hover:bg-sunken hover:text-ink active:scale-[0.98] aria-[current=true]:bg-sunken aria-[current=true]:text-ink"
+          >{l.label}</a>
+        </li>
+      ))}
+    </ul>
+
+    <button
+      type="button"
+      data-theme-toggle
+      class="grid size-10 place-items-center rounded-full text-muted transition-colors duration-300 ease-weighted hover:bg-sunken hover:text-ink active:scale-[0.98]"
+      aria-label="Switch to dark theme"
+    >
+      <span class="theme-icon-light dark:hidden"><Icon name="moon" size={18} /></span>
+      <span class="theme-icon-dark hidden dark:block"><Icon name="sun" size={18} /></span>
+    </button>
+
+    <a
+      href={mailto}
+      class="button-sm hidden items-center gap-2 rounded-full bg-ink px-3 py-2 text-paper transition-transform duration-300 ease-weighted hover:-translate-y-0.5 active:scale-[0.98] md:flex"
+    >
+      Email me
+    </a>
+
+    <button
+      type="button"
+      data-menu-toggle
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open menu"
+      class="menu-toggle grid size-10 place-items-center rounded-full transition-colors duration-300 ease-weighted hover:bg-sunken active:scale-[0.98] md:hidden"
+    >
+      <span class="relative block h-3 w-4" aria-hidden="true">
+        <span class="bar bar-top absolute inset-x-0 top-0 h-0.5 rounded-full bg-ink"></span>
+        <span class="bar bar-bot absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-ink"></span>
+      </span>
+    </button>
+  </div>
+</nav>
+
+<div
+  id="mobile-menu"
+  class="mobile-menu fixed inset-0 z-40 flex flex-col bg-[var(--panel-bg)] px-4 pb-8 pt-24 backdrop-blur-xl md:hidden"
+  hidden
+>
+  <ul class="flex flex-col gap-2">
+    {links.map((l, i) => (
+      <li class="menu-item" style={`--i:${i}`}>
+        <a
+          href={l.href}
+          data-nav={l.id}
+          class="heading-4 flex items-baseline gap-3 border-b border-rule py-3 transition-colors duration-300 ease-weighted hover:text-accent aria-[current=true]:text-accent"
+        >
+          <span class="caption-4 font-mono text-faint">§{i + 1}</span>
+          {l.label}
+        </a>
+      </li>
+    ))}
+    <li class="menu-item mt-8" style={`--i:${links.length}`}>
+      <a
+        href={mailto}
+        class="button-md flex items-center justify-center gap-2 rounded-lg bg-ink px-3 py-3 text-paper active:scale-[0.98]"
+      >
+        <Icon name="envelope" size={18} /> Email me about a role
+      </a>
+    </li>
+  </ul>
+</div>
+
+<style>
+  .bar {
+    transition: transform 500ms var(--ease-weighted);
+    transform-origin: center;
+  }
+  .menu-toggle[aria-expanded="true"] .bar-top { transform: translateY(5px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] .bar-bot { transform: translateY(-5px) rotate(-45deg); }
+
+  .mobile-menu { opacity: 0; transition: opacity 300ms var(--ease-weighted); }
+  .mobile-menu.is-open { opacity: 1; }
+  .menu-item {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 500ms var(--ease-weighted), transform 500ms var(--ease-weighted);
+    /* 60ms steps, capped so the whole sequence stays within 400ms */
+    transition-delay: min(calc(var(--i) * 60ms), 400ms);
+  }
+  .mobile-menu.is-open .menu-item { opacity: 1; transform: none; }
+
+  /* Booktabs-style rule inside the menu list is a divider, not a card border */
+  @media (prefers-reduced-motion: reduce) {
+    .bar, .menu-item { transition: opacity 300ms var(--ease-weighted); }
+    .menu-item { transform: none; }
+  }
+</style>
+
+<script>
+  // Theme toggle with persisted choice
+  const root = document.documentElement;
+  const themeBtn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  const syncLabel = () => {
+    const dark = root.dataset.theme === "dark";
+    themeBtn?.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  };
+  syncLabel();
+  themeBtn?.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch {}
+    syncLabel();
+  });
+
+  // Mobile menu
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.getElementById("mobile-menu");
+  const setOpen = (open: boolean) => {
+    if (!toggle || !menu) return;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open) {
+      menu.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add("is-open")));
+    } else {
+      menu.classList.remove("is-open");
+      setTimeout(() => { if (toggle.getAttribute("aria-expanded") === "false") menu.hidden = true; }, 300);
+    }
+  };
+  toggle?.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+  menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+  window.matchMedia("(min-width: 768px)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
+
+  // Current section indicator
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>("[data-nav]");
+  const sections = ["work", "stack", "method", "faq"]
+    .map((id) => document.getElementById(id))
+    .filter((s): s is HTMLElement => !!s);
+  if (sections.length && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          navLinks.forEach((l) => l.setAttribute("aria-current", String(l.dataset.nav === e.target.id)));
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>

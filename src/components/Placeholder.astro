@@ -1,0 +1,6 @@
+---
+// Visible marker for a fact that still has to come from Omar. Never invent the value.
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<span class="ph" title="To be filled in src/data/site.ts">{`{{${label}}}`}</span>

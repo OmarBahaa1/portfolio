@@ -1,0 +1,19 @@
+---
+import SectionHead from "./SectionHead.astro";
+import { method } from "../data/site";
+---
+<section id="method" aria-labelledby="method-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
+  <SectionHead n="3" id="method-title" kicker="Method" title="How a project moves from idea to handoff." />
+  <ol class="grid gap-6 md:grid-cols-3">
+    {method.map((m, i) => (
+      <li class="reveal flex flex-col rounded-xl border border-rule bg-surface p-6" style={`transition-delay:${i * 80}ms`}>
+        <span class="caption-4 font-mono uppercase tracking-wider text-faint">Step {m.n}</span>
+        <h3 class="heading-6 mt-4 text-ink">{m.title}</h3>
+        <p class="body-6 mt-3 text-muted">{m.body}</p>
+        <p class="caption-2 mt-6 rounded-md bg-sunken px-3 py-2 text-muted">
+          <span class="caption-1 text-ink">In practice. </span>{m.proof}
+        </p>
+      </li>
+    ))}
+  </ol>
+</section>

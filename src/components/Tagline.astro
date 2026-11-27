@@ -1,0 +1,66 @@
+---
+// B11 tagline reveal: words light up one at a time as they cross a trigger line.
+const lines = [
+  "I treat every project",
+  "like a paper.",
+  "State the problem.",
+  "Prove the solution.",
+  "Document what ships.",
+];
+---
+<section aria-label="Approach" class="mx-auto max-w-6xl px-4 py-24 md:px-8">
+  <p class="tagline heading-4 md:heading-2 xl:heading-1 max-w-[680px]" data-tagline>
+    {lines.map((line, li) => (
+      <>
+        {line.split(" ").map((w) => <span class="tw">{w} </span>)}
+        {li < lines.length - 1 && <br />}
+      </>
+    ))}
+  </p>
+  <p class="caption-4 mt-8 font-mono text-faint">(★) The working rule behind every section on this page.</p>
+</section>
+
+<style>
+  .tw { opacity: 1; }
+  .js .tw {
+    opacity: 0.3;
+    transition: opacity 500ms var(--ease-weighted);
+  }
+  .js .tw.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .js .tw { opacity: 1; transition: none; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-tagline]");
+  const words = root ? Array.from(root.querySelectorAll<HTMLElement>(".tw")) : [];
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) {
+    words.forEach((w) => w.classList.add("on"));
+  } else if (root && words.length) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const trigger = window.innerHeight * 0.62;
+      for (const w of words) {
+        const r = w.getBoundingClientRect();
+        // reading order: a word activates once its line is above the trigger
+        // and its horizontal position has been "reached" proportionally
+        const lineProgress = (trigger - r.top) / (window.innerHeight * 0.18);
+        const xProgress = (r.left - root.getBoundingClientRect().left) / Math.max(root.offsetWidth, 1);
+        w.classList.toggle("on", lineProgress > xProgress);
+      }
+    };
+    const onScroll = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    };
+    // only listen while the section is near the viewport
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { window.addEventListener("scroll", onScroll, { passive: true }); update(); }
+      else window.removeEventListener("scroll", onScroll);
+    }, { rootMargin: "20% 0px" });
+    io.observe(root);
+    window.addEventListener("resize", onScroll, { passive: true });
+  }
+</script>

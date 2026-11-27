@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import Icon from "../components/Icon.astro";
+---
+<Base title="Reference not found · Omar Bahaa" noindex>
+  <Nav home={false} />
+  <main id="main" class="mx-auto flex min-h-[80dvh] max-w-6xl flex-col justify-center px-4 py-24 md:px-8">
+    <div class="flex items-center gap-3 border-t border-rule-strong pt-3">
+      <span class="caption-3 font-mono text-accent">Error 404</span>
+      <span class="caption-4 font-mono uppercase tracking-wider text-faint">Undefined reference</span>
+    </div>
+    <h1 class="heading-3 md:heading-1 hero-ink mt-8 max-w-[680px] pb-2">Reference not found.</h1>
+    <p class="body-7 mt-6 max-w-[680px] text-muted">
+      This page cites a section that does not exist. LaTeX would print <span class="font-mono text-ink">??</span> here.
+      The work itself is one click away.
+    </p>
+    <div class="mt-8">
+      <a href="/" class="button-md inline-flex items-center gap-2 rounded-lg bg-ink px-3 py-2 text-paper transition-transform duration-500 ease-weighted hover:-translate-y-0.5 active:translate-y-px">
+        Back to the portfolio <Icon name="arrowRight" size={16} />
+      </a>
+    </div>
+  </main>
+  <Footer home={false} />
+</Base>

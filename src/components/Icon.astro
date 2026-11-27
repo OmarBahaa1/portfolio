@@ -1,0 +1,28 @@
+---
+// Phosphor icons (regular weight), inlined as SVG.
+import arrowUpRight from "@phosphor-icons/core/regular/arrow-up-right.svg?raw";
+import arrowRight from "@phosphor-icons/core/regular/arrow-right.svg?raw";
+import envelope from "@phosphor-icons/core/regular/envelope-simple.svg?raw";
+import github from "@phosphor-icons/core/regular/github-logo.svg?raw";
+import linkedin from "@phosphor-icons/core/regular/linkedin-logo.svg?raw";
+import copy from "@phosphor-icons/core/regular/copy.svg?raw";
+import check from "@phosphor-icons/core/regular/check.svg?raw";
+import sun from "@phosphor-icons/core/regular/sun.svg?raw";
+import moon from "@phosphor-icons/core/regular/moon.svg?raw";
+import plus from "@phosphor-icons/core/regular/plus.svg?raw";
+import image from "@phosphor-icons/core/regular/image.svg?raw";
+import certificate from "@phosphor-icons/core/regular/certificate.svg?raw";
+import mapPin from "@phosphor-icons/core/regular/map-pin.svg?raw";
+import warning from "@phosphor-icons/core/regular/warning-circle.svg?raw";
+
+const icons = { arrowUpRight, arrowRight, envelope, github, linkedin, copy, check, sun, moon, plus, image, certificate, mapPin, warning };
+export type IconName = keyof typeof icons;
+
+interface Props { name: IconName; size?: number; class?: string }
+const { name, size = 16, class: className = "" } = Astro.props;
+const svg = icons[name].replace(
+  "<svg ",
+  `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false" class="${className}" `,
+);
+---
+<Fragment set:html={svg} />
