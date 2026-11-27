@@ -1,0 +1,187 @@
+---
+import SectionHead from "./SectionHead.astro";
+import { offClock } from "../data/site";
+---
+<section id="off-clock" aria-labelledby="off-clock-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24" data-offclock>
+  <SectionHead n="A" id="off-clock-title" kicker="Appendix · Off-clock" title="What keeps me sharp away from the keyboard." />
+
+  <ul class="grid gap-6 md:grid-cols-3">
+    {offClock.map((h, i) => (
+      <li class="hobby reveal relative flex flex-col rounded-xl border border-rule bg-surface p-2" style={`transition-delay:${i * 80}ms`} data-hobby={i}>
+        <div class="rounded-sm border border-rule bg-paper p-4">
+          <div class="flex items-center justify-between gap-4">
+            <span class="caption-3 inline-flex items-center gap-2 font-mono uppercase tracking-wider text-faint">
+              {h.motif === "queue" && <span class="rec-dot size-2 rounded-full bg-accent" aria-hidden="true"></span>}
+              {h.code}
+            </span>
+            <span class="caption-4 font-mono text-faint">0{i + 1}</span>
+          </div>
+
+          <svg viewBox="0 0 240 120" class="motif mt-4 block w-full" aria-hidden="true">
+            {h.motif === "pitch" && (
+              <g>
+                <g class="base">
+                  <rect x="8" y="8" width="224" height="104" rx="2" />
+                  <path d="M120 8 V112" />
+                  <circle cx="120" cy="60" r="16" />
+                  <rect x="8" y="34" width="28" height="52" />
+                  <rect x="204" y="34" width="28" height="52" />
+                </g>
+                <g class="dots">
+                  <circle cx="60" cy="40" r="3" />
+                  <circle cx="72" cy="86" r="3" />
+                  <circle cx="150" cy="30" r="3" />
+                  <circle cx="166" cy="82" r="3" />
+                </g>
+                <g class="hi" style="--k:0">
+                  <path d="M60 40 L150 30 L216 60" class="trace dashed" />
+                  <rect x="230" y="48" width="4" height="24" class="fill-accent" />
+                </g>
+                <circle cx="60" cy="40" r="4" class="ball fill-accent" />
+              </g>
+            )}
+
+            {h.motif === "sketch" && (
+              <g>
+                <g class="base">
+                  <path d="M16 68 H224" class="dashed" />
+                  <path d="M116 8 V112" class="dashed" />
+                  <circle cx="116" cy="68" r="40" class="dashed" />
+                </g>
+                <g class="hi" style="--k:0">
+                  <rect x="92" y="44" width="48" height="48" class="ink" />
+                </g>
+                <g class="hi" style="--k:1">
+                  <path d="M108 28 H156 V76 M92 44 L108 28 M140 44 L156 28 M140 92 L156 76" class="ink" />
+                </g>
+                <g class="hi" style="--k:2">
+                  <path d="M92 104 V112 M140 104 V112 M92 108 H140" class="trace" />
+                  <text x="116" y="102" text-anchor="middle" class="label-accent">48</text>
+                  <text x="176" y="40" class="label">1:1</text>
+                </g>
+              </g>
+            )}
+
+            {h.motif === "queue" && (
+              <g>
+                <text x="12" y="28" class="label-ink">&gt; queue.publish()</text>
+                <rect x="140" y="19" width="6" height="11" class="cursor fill-accent" />
+                <rect x="12" y="52" width="216" height="16" rx="2" class="base" />
+                {Array.from({ length: 12 }, (_, s) => (
+                  <rect x={16 + s * 17.5} y="56" width="14" height="8" rx="1" class={s < 4 ? "seg hi" : "seg"} style={`--k:${s}`} />
+                ))}
+                <text x="12" y="96" class="label">ep.01  ep.02  ep.03</text>
+                <text x="228" y="96" text-anchor="end" class="label-accent hi" style="--k:4">queued</text>
+              </g>
+            )}
+          </svg>
+        </div>
+
+        <div class="px-2 pb-4 pt-4">
+          <p class="caption-3 font-mono uppercase tracking-wider text-accent">{h.tag}</p>
+          <h3 id={`hobby-${i}-title`} class="title-1 mt-2 text-ink">{h.title}</h3>
+          <p id={`hobby-${i}-body`} class="body-6 mt-2 text-muted">{h.body}</p>
+        </div>
+
+        <!-- Whole-card toggle: hover highlights, click or tap pins the highlight -->
+        <button
+          type="button"
+          class="absolute inset-0 rounded-xl"
+          aria-pressed="false"
+          aria-labelledby={`hobby-${i}-title`}
+          aria-describedby={`hobby-${i}-body`}
+          data-sfx="paper"
+        ></button>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .hobby {
+    transition:
+      opacity 700ms var(--ease-weighted),
+      transform 500ms var(--ease-weighted),
+      border-color 300ms var(--ease-weighted);
+  }
+  .hobby:hover, .hobby:focus-within, .hobby.is-on { border-color: var(--rule-strong); }
+  .hobby.is-in:hover { transform: translateY(-2px); }
+  .hobby:active { transform: translateY(1px); }
+
+  .motif { font-family: var(--font-mono); overflow: visible; }
+  .motif .base, .motif .base * { fill: none; stroke: var(--rule); stroke-width: 1.25; }
+  .motif .dots circle { fill: var(--faint); }
+  .motif .dashed { stroke-dasharray: 4 4; }
+  .motif .trace { fill: none; stroke: var(--accent); stroke-width: 1.25; }
+  .motif .ink { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+  .motif .fill-accent { fill: var(--accent); }
+  .motif .label { fill: var(--faint); font-size: 10px; }
+  .motif .label-ink { fill: var(--ink); font-size: 11px; font-weight: 500; }
+  .motif .label-accent { fill: var(--accent); font-size: 10px; font-weight: 600; }
+  .motif .seg { fill: var(--sunken); }
+  .motif .seg.hi { fill: var(--accent); }
+
+  /* Highlight: motif pieces arrive in order, using opacity and transform only */
+  .motif .hi {
+    opacity: 0;
+    transform: translateY(4px);
+    transform-box: fill-box;
+    transition: opacity 500ms var(--ease-weighted), transform 500ms var(--ease-weighted);
+  }
+  .hobby:hover .hi, .hobby:focus-within .hi, .hobby.is-on .hi {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--k) * 70ms);
+  }
+
+  /* Football: the ball runs the passing line into the goal mouth */
+  .motif .ball { opacity: 0; transition: opacity 300ms var(--ease-weighted); }
+  .hobby:hover .ball, .hobby:focus-within .ball, .hobby.is-on .ball {
+    opacity: 1;
+    animation: pass 1400ms var(--ease-weighted) forwards;
+  }
+  @keyframes pass {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(90px, -10px); }
+    100% { transform: translate(168px, 20px); }
+  }
+
+  /* Content creation: a recording light and a terminal cursor */
+  .motif .cursor { opacity: 0; }
+  .hobby:hover .cursor, .hobby:focus-within .cursor, .hobby.is-on .cursor { animation: blink 1000ms steps(1) infinite; }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .rec-dot { animation: rec 2400ms var(--ease-weighted) infinite; }
+  @keyframes rec { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hobby.is-in:hover, .hobby:active { transform: none; }
+    .motif .hi { transform: none; transition: opacity 300ms var(--ease-weighted); }
+    .hobby:hover .hi, .hobby:focus-within .hi, .hobby.is-on .hi { transition-delay: 0ms; }
+    .hobby:hover .ball, .hobby:focus-within .ball, .hobby.is-on .ball { animation: none; transform: translate(168px, 20px); }
+    .hobby:hover .cursor, .hobby:focus-within .cursor, .hobby.is-on .cursor { animation: none; opacity: 1; }
+    .rec-dot { animation: none; }
+  }
+</style>
+
+<script>
+  import { play } from "../scripts/sound";
+
+  document.querySelectorAll<HTMLElement>("[data-hobby]").forEach((card) => {
+    const i = Number(card.dataset.hobby);
+    const btn = card.querySelector<HTMLButtonElement>("button")!;
+    // Hover: a soft spatial tick, placed left, center or right like the cards.
+    // Passive, so hovering never starts audio before the visitor has clicked.
+    card.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") play("spatial", { passive: true, pan: (i - 1) * 0.5, pitch: 1.1 + i * 0.05 });
+    });
+    // The reveal stagger delay should not also delay the hover lift later.
+    card.addEventListener("transitionend", (e) => {
+      if (e.propertyName === "opacity" && card.classList.contains("is-in")) card.style.transitionDelay = "0ms";
+    });
+    btn.addEventListener("click", () => {
+      const on = !card.classList.contains("is-on");
+      card.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+  });
+</script>

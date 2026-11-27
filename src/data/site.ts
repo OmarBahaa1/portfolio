@@ -325,3 +325,28 @@ export const trajectory = [
     ],
   },
 ] as const;
+
+// §A Appendix · Off-clock
+export const offClock = [
+  {
+    code: "TEAM_PLAY",
+    motif: "pitch",
+    title: "Football",
+    tag: "Pitch & Tempo",
+    body: "Nothing resets my focus faster than a competitive match—it keeps my instincts sharp on teamwork, quick decisions, and reading the field under pressure.",
+  },
+  {
+    code: "VISUAL_NOTES",
+    motif: "sketch",
+    title: "Sketching",
+    tag: "Freehand & Form",
+    body: "Casual sketching on paper to unwind and train my eye for proportion, visual clarity, and structure before translating ideas into interfaces.",
+  },
+  {
+    code: "STATUS: QUEUED",
+    motif: "queue",
+    title: "Content Creation",
+    tag: "Launching Soon",
+    body: "Preparing to share my learning journey publicly—breaking down software engineering, AI concepts, and hackathon lessons for fellow students.",
+  },
+] as const;
