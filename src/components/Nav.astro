@@ -34,6 +34,7 @@ const links = [
           <a
             href={l.href}
             data-nav={l.id}
+            data-sfx="page"
             class="nav-link title-4 block rounded-full px-3 py-2 text-muted transition-colors duration-300 ease-weighted hover:bg-sunken hover:text-ink active:scale-[0.98] aria-[current=true]:bg-sunken aria-[current=true]:text-ink"
           >{l.label}</a>
         </li>
@@ -98,6 +99,7 @@ const links = [
         <a
           href={l.href}
           data-nav={l.id}
+          data-sfx="page"
           class="heading-4 flex items-baseline gap-3 border-b border-rule py-3 transition-colors duration-300 ease-weighted hover:text-accent aria-[current=true]:text-accent"
         >
           <span class="caption-4 font-mono text-faint">§{l.n}</span>
@@ -191,21 +193,22 @@ const links = [
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
   window.matchMedia("(min-width: 768px)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
 
-  // Current section indicator
+  // Current section indicator. Every folio is watched, so reading a folio that
+  // has no nav link (Trajectory, Credentials...) clears the highlight instead of
+  // leaving the last linked one lit.
   const navLinks = document.querySelectorAll<HTMLAnchorElement>("[data-nav]");
-  const sections = ["work", "stack", "method", "faq"]
-    .map((id) => document.getElementById(id))
-    .filter((s): s is HTMLElement => !!s);
-  if (sections.length && "IntersectionObserver" in window) {
+  const folios = document.querySelectorAll<HTMLElement>("[data-folio]");
+  if (folios.length && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
-          navLinks.forEach((l) => l.setAttribute("aria-current", String(l.dataset.nav === e.target.id)));
+          const id = (e.target as HTMLElement).dataset.folio;
+          navLinks.forEach((l) => l.setAttribute("aria-current", String(l.dataset.nav === id)));
         }
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    sections.forEach((s) => io.observe(s));
+    folios.forEach((f) => io.observe(f));
   }
 </script>

@@ -1,12 +1,64 @@
 ---
-interface Props { n: string; title: string; id: string; kicker?: string }
-const { n, title, id, kicker } = Astro.props;
+// Section heading. An optional margin note sits in the right margin beside the
+// heading on wide screens, and falls back to a footnote under it elsewhere.
+interface Props { n: string; title: string; id: string; kicker?: string; note?: string; noteN?: number }
+const { n, title, id, kicker, note, noteN } = Astro.props;
 ---
-<header class="reveal mb-12 md:mb-16">
+<header class="reveal relative mb-12 md:mb-16">
   <div class="flex items-center gap-3 border-t border-rule-strong pt-3">
     <span class="caption-3 font-mono text-accent">§{n}</span>
     <span class="caption-4 font-mono uppercase tracking-wider text-faint">{kicker ?? title}</span>
   </div>
-  <h2 id={id} class="heading-4 md:heading-2 mt-6 max-w-[680px]">{title}</h2>
+  <h2 id={id} class="heading-4 md:heading-2 mt-6 max-w-[680px]">
+    {title}{note && <sup class="sn-ref" aria-hidden="true">{noteN}</sup>}
+  </h2>
   <slot />
+  {note && (
+    <aside class="sidenote" aria-label={`Note ${noteN}`}>
+      <span class="sn-num" aria-hidden="true">{noteN}</span>
+      <p>{note}</p>
+    </aside>
+  )}
 </header>
+
+<style>
+  .sn-ref {
+    margin-left: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--accent);
+    vertical-align: super;
+  }
+  .sidenote {
+    display: flex;
+    gap: 8px;
+    max-width: 680px;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .sn-num {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  /* Wide screens: the note moves into the margin beside the heading. */
+  @media (min-width: 1280px) {
+    .sidenote {
+      position: absolute;
+      top: 56px;
+      right: 0;
+      width: 224px;
+      margin-top: 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

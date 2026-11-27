@@ -218,26 +218,97 @@ export const method = [
   },
 ];
 
-export const recognition = [
+// §5 Credentials, activities and honors. "image" names a file in src/assets/figs
+// (without .webp). When that file is missing, the card and the certificate folio
+// show an archive stub instead, so adding the scan later needs no code change.
+export type Credential = {
+  kind: "Honor" | "Credential" | "Activity";
+  title: string;
+  issuer: string | null;
+  period: string | null;
+  result: string | null;
+  detail: string;
+  ref: string | null;
+  image: string;
+  alt: string;
+  caption: string;
+};
+
+export const recognition: Credential[] = [
   {
+    kind: "Honor",
+    title: "IEEE AI & CV Camp",
+    issuer: "IEEE Benha University Student Branch",
+    period: "24 February to 17 March 2026",
+    result: "1st place winner",
+    detail: "Ramadan Camp 2026 on artificial intelligence and computer vision. My ASL real time translator took first place in the final project.",
+    ref: "2.2",
+    image: "cert-ieee-camp",
+    alt: "IEEE BUB Student Branch certificate awarding Omar Bahaa Eldin 1st place in the Ramadan Camp 2026 final project, Artificial Intelligence and Computer Vision",
+    caption: "1st place certificate, IEEE BUB Ramadan Camp 2026.",
+  },
+  {
+    kind: "Honor",
     title: "NASA Space Apps Challenge",
-    detail: "Competed in two consecutive editions, shipping an end to end prototype within each 48 hour hackathon. In 2026 I built the data pipeline for SARlock, which turns NISAR L band radar passes into guided stories about surface change.",
+    issuer: null,
+    period: "Two consecutive editions",
+    result: "2× participant",
+    detail: "Shipped an end to end prototype within each 48 hour hackathon. In 2026 I built the data pipeline for SARlock, which turns NISAR L band radar passes into guided stories about surface change.",
     ref: "2.1",
-    result: "2× participant" as string | null,
-    image: "space-apps",
+    image: "cert-space-apps",
     alt: "2026 NASA Space Apps Challenge certificate, Galactic Problem Solver, awarded to Omar Bahaa Eldin Elsayed for 14 to 15 November 2026",
     caption: "Galactic Problem Solver certificate, 14 to 15 November 2026.",
   },
   {
-    title: "IEEE AI & CV Camp",
-    detail: "Ramadan Camp 2026 on artificial intelligence and computer vision, run by the IEEE Benha University Student Branch from 24 February to 17 March 2026. My ASL real time translator took first place in the final project.",
-    ref: "2.2",
-    result: "1st place winner" as string | null,
-    image: "ieee-camp",
-    alt: "IEEE BUB Student Branch certificate awarding Omar Bahaa Eldin 1st place in the Ramadan Camp 2026 final project, Artificial Intelligence and Computer Vision",
-    caption: "1st place certificate, IEEE BUB Ramadan Camp 2026.",
+    kind: "Honor",
+    title: "Science Fiction Story Competition",
+    issuer: null,
+    period: null,
+    result: "5th place winner",
+    detail: "Awarded 5th place for original science fiction storytelling, combining world building, narrative structure and speculative technology.",
+    ref: null,
+    image: "scifi-cert",
+    alt: "Certificate awarding Omar Bahaa 5th place in the Science Fiction Story Competition",
+    caption: "5th place certificate, Science Fiction Story Competition.",
+  },
+  {
+    kind: "Credential",
+    title: "Machine Learning Summer Training",
+    issuer: "National Telecommunication Institute (NTI) & ITIDA",
+    period: "19 July to 13 August 2026",
+    result: "90% score · 120 hours",
+    detail: "Completed 120 training hours (90 technical hours and 30 freelancing hours) with a 90% score. Student ID 302821.",
+    ref: null,
+    image: "nti-ml-cert",
+    alt: "ITIDA and NTI certificate of training granted to Omar Bahaa Eldin Elsayed Elmorsy for the Machine Learning summer training course, 19 July to 13 August 2026: 120 hours, 90 technical and 30 freelancing, with a score of 90 percent",
+    caption: "Certificate of training, ITIDA and NTI, summer 2026.",
+  },
+  {
+    kind: "Activity",
+    title: "IEEE BUB SB, Robotics & Arduino Committee",
+    issuer: "IEEE Benha University Student Branch (IEEE BUB SB)",
+    period: null,
+    result: "Active committee member",
+    detail: "Hands on hardware prototyping, embedded Arduino builds, and active contribution across the season’s technical workshops and team sprints.",
+    ref: null,
+    image: "ieee-bub-robotics-cert",
+    alt: "IEEE BUB SB Robotics and Arduino Committee membership certificate",
+    caption: "IEEE BUB SB Robotics & Arduino Committee certificate.",
   },
 ];
+
+// Folios: each major section is printed as one sheet of the monograph.
+export const folios = [
+  { id: "top", n: "01", sec: "0", label: "Abstract" },
+  { id: "trajectory", n: "02", sec: "1", label: "Trajectory" },
+  { id: "work", n: "03", sec: "2", label: "Work" },
+  { id: "stack", n: "04", sec: "3", label: "Stack" },
+  { id: "method", n: "05", sec: "4", label: "Method" },
+  { id: "recognition", n: "06", sec: "5", label: "Credentials" },
+  { id: "faq", n: "07", sec: "6", label: "FAQ" },
+  { id: "off-clock", n: "08", sec: "A", label: "Off-clock" },
+  { id: "contact", n: "09", sec: "7", label: "Contact" },
+] as const;
 
 export const faq = [
   {

@@ -5,10 +5,10 @@
 // Sounds caused by scrolling pass { passive: true }: they only play once a
 // click has already unlocked audio, and never try to start it themselves.
 //
-// Elements opt into a voice with data-sfx="tick | paper | toggle | none".
+// Elements opt into a voice with data-sfx="tick | paper | toggle | page | none".
 // Links, buttons and <summary> without data-sfx play the default tick.
 
-export type Voice = "tick" | "paper" | "toggle" | "spatial" | "detent" | "chord";
+export type Voice = "tick" | "paper" | "toggle" | "spatial" | "detent" | "chord" | "page";
 type Opts = { passive?: boolean; pan?: number; pitch?: number };
 
 const KEY = "sound";
@@ -86,7 +86,31 @@ function panner(c: AudioContext, pan: number): AudioNode {
   return p;
 }
 
+// Page turn: a band of noise whose filter sweeps upward as the sheet lifts and
+// slides, then a short crisp tick as the edge settles.
+function pageTurn(c: AudioContext, t: number) {
+  const src = c.createBufferSource();
+  src.buffer = noise;
+  const bp = c.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 0.9;
+  bp.frequency.setValueAtTime(700, t);
+  bp.frequency.exponentialRampToValueAtTime(3400, t + 0.2);
+  const hp = c.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 400;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.045, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.02, t + 0.14);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+  src.connect(bp).connect(hp).connect(g).connect(out!);
+  src.start(t, Math.random() * 0.05, 0.3);
+  burst(c, t + 0.21, { type: "highpass", freq: 3000, q: 0.8, peak: 0.03, decay: 0.025 });
+}
+
 const voices: Record<Voice, (c: AudioContext, t: number, o: Opts) => void> = {
+  page(c, t) { pageTurn(c, t); },
   // Soft mechanical tick: a narrow band of noise with a tiny pitched body.
   tick(c, t) {
     burst(c, t, { type: "bandpass", freq: 3600, q: 2.4, peak: 0.05, decay: 0.018 });
@@ -135,7 +159,7 @@ const voices: Record<Voice, (c: AudioContext, t: number, o: Opts) => void> = {
 };
 
 // Minimum gap per voice, so fast input never stacks into a buzz.
-const gap: Record<Voice, number> = { tick: 40, paper: 40, toggle: 120, spatial: 90, detent: 28, chord: 400 };
+const gap: Record<Voice, number> = { tick: 40, paper: 40, toggle: 120, spatial: 90, detent: 28, chord: 400, page: 160 };
 
 export function play(voice: Voice, o: Opts = {}) {
   if (!isSoundOn()) return;
@@ -155,6 +179,6 @@ export function initSound() {
     const el = e.target.closest<HTMLElement>("[data-sfx], a[href], button, summary");
     if (!el) return;
     const v = el.dataset.sfx ?? "tick";
-    if (v === "tick" || v === "paper" || v === "toggle") play(v);
+    if (v === "tick" || v === "paper" || v === "toggle" || v === "page") play(v);
   });
 }

@@ -94,6 +94,46 @@ const ogImage = new URL("/og.png", Astro.site);
       } else {
         els.forEach((el) => el.classList.add("is-in"));
       }
+
+      // Folio sheets settle in as their top edge enters the page. Threshold 0,
+      // because a long sheet on a phone may never be 12% visible at once.
+      const sheets = document.querySelectorAll<HTMLElement>(".folio-sheet:not(.is-static)");
+      if ("IntersectionObserver" in window) {
+        const sio = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-in");
+                sio.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -12% 0px", threshold: 0 },
+        );
+        sheets.forEach((s) => sio.observe(s));
+      } else {
+        sheets.forEach((s) => s.classList.add("is-in"));
+      }
+
+      // Jumping to a section settles its sheet again once the scroll lands.
+      document.addEventListener("click", (e) => {
+        const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="#"]') : null;
+        if (!a || a.pathname !== location.pathname) return;
+        const target = a.hash.length > 1 ? document.getElementById(decodeURIComponent(a.hash.slice(1))) : null;
+        const sheet = target?.closest<HTMLElement>(".folio-sheet");
+        if (!sheet) return;
+        const settle = () => {
+          sheet.classList.remove("is-settling");
+          void sheet.offsetWidth; // restart the animation
+          sheet.classList.add("is-settling");
+        };
+        if ("onscrollend" in window) {
+          // No scroll happens when already in place, so stop waiting after a moment.
+          const stop = new AbortController();
+          window.addEventListener("scrollend", () => { stop.abort(); settle(); }, { once: true, signal: stop.signal });
+          window.setTimeout(() => stop.abort(), 1500);
+        } else window.setTimeout(settle, 600);
+      });
     </script>
   </body>
 </html>

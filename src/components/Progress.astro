@@ -1,33 +1,39 @@
 ---
-// Guided journey: a § rail on wide screens, a hairline progress bar elsewhere.
-const items = [
-  { id: "top", n: "0", label: "Abstract" },
-  { id: "trajectory", n: "1", label: "Trajectory" },
-  { id: "work", n: "2", label: "Work" },
-  { id: "stack", n: "3", label: "Stack" },
-  { id: "method", n: "4", label: "Method" },
-  { id: "recognition", n: "5", label: "Recognition" },
-  { id: "faq", n: "6", label: "FAQ" },
-  { id: "off-clock", n: "A", label: "Off-clock" },
-  { id: "contact", n: "7", label: "Contact" },
-];
+// Guided journey: a bookmark ribbon naming the current folio, a § rail on
+// wide screens, and a hairline progress bar on smaller ones.
+import { folios } from "../data/site";
 ---
 <div class="pointer-events-none fixed inset-x-0 top-0 z-[55] h-0.5 xl:hidden" aria-hidden="true">
   <div data-progress="x" class="h-full origin-left bg-accent" style="transform: scaleX(0)"></div>
 </div>
 
+<!-- Bookmark ribbon: hangs from the top edge and follows the current folio -->
+<div class="pointer-events-none fixed left-3 top-0 z-[45] flex items-start gap-3 md:left-6" aria-hidden="true">
+  <div data-ribbon class="ribbon flex w-8 flex-col items-center bg-accent pb-5 pt-3 text-accent-ink">
+    <span class="caption-5 font-mono opacity-80">fol.</span>
+    <span data-ribbon-n class="caption-3 font-mono">01</span>
+  </div>
+  <span
+    data-ribbon-label
+    class="ribbon-label caption-4 mt-4 hidden rounded-full border border-rule bg-[var(--nav-bg)] px-3 py-1 font-mono uppercase tracking-wider text-muted backdrop-blur-md xl:inline-block"
+  >Folio 01 — Abstract</span>
+</div>
+
 <nav aria-label="Sections" class="rail fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:block">
   <div class="rail-panel flex items-stretch gap-3 rounded-xl border border-transparent p-2">
     <ol class="flex flex-col gap-1">
-      {items.map((it) => (
+      {folios.map((f) => (
         <li>
           <a
-            href={`#${it.id}`}
-            data-rail={it.id}
+            href={`#${f.id}`}
+            data-rail={f.id}
+            data-n={f.n}
+            data-label={f.label}
+            data-sfx="page"
             class="rail-link flex items-center justify-end gap-3 rounded-sm px-1 py-1 font-mono active:translate-y-px"
           >
-            <span class="rail-label caption-4 uppercase tracking-wider text-muted">{it.label}</span>
-            <span class="rail-num caption-3 w-6 text-right text-faint">§{it.n}</span>
+            <span class="rail-label caption-4 uppercase tracking-wider text-muted">{f.label}</span>
+            <span class="rail-num caption-3 w-6 text-right text-faint">§{f.sec}</span>
           </a>
         </li>
       ))}
@@ -39,6 +45,24 @@ const items = [
 </nav>
 
 <style>
+  /* A silk bookmark: square top, notched tail */
+  .ribbon {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.08);
+  }
+  .ribbon.is-dropping { animation: ribbon-drop 700ms var(--ease-weighted); }
+  @keyframes ribbon-drop {
+    0% { transform: translateY(-12px); }
+    60% { transform: translateY(2px); }
+    100% { transform: none; }
+  }
+  .ribbon-label {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 300ms var(--ease-weighted), transform 500ms var(--ease-weighted);
+  }
+  .ribbon-label.is-shown { opacity: 1; transform: none; }
+
   .rail-panel { transition: background-color 300ms var(--ease-weighted), border-color 300ms var(--ease-weighted); }
   .rail:hover .rail-panel,
   .rail:focus-within .rail-panel {
@@ -68,11 +92,14 @@ const items = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rail-label { transform: none; transition: opacity 300ms var(--ease-weighted); }
+    .rail-label, .ribbon-label { transform: none; transition: opacity 300ms var(--ease-weighted); }
+    .ribbon.is-dropping { animation: none; }
   }
 </style>
 
 <script>
+  import { play } from "../scripts/sound";
+
   // Reading progress: one rAF per frame at most, never work on every scroll event.
   const bars = document.querySelectorAll<HTMLElement>("[data-progress]");
   let queued = false;
@@ -87,18 +114,40 @@ const items = [
   window.addEventListener("resize", queue, { passive: true });
   paint();
 
-  // Current section, read where the eye sits: the middle band of the viewport.
-  const links = document.querySelectorAll<HTMLAnchorElement>("[data-rail]");
-  const sections = [...links]
-    .map((l) => document.getElementById(l.dataset.rail!))
-    .filter((s): s is HTMLElement => !!s);
-  const mark = (id: string) => links.forEach((l) => l.setAttribute("aria-current", String(l.dataset.rail === id)));
-  mark("top");
+  // Current folio, read where the eye sits: the middle band of the viewport.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-rail]")];
+  const ribbon = document.querySelector<HTMLElement>("[data-ribbon]")!;
+  const ribbonN = document.querySelector<HTMLElement>("[data-ribbon-n]")!;
+  const label = document.querySelector<HTMLElement>("[data-ribbon-label]")!;
+  let current = "top";
+  let hideLabel = 0;
+
+  const mark = (id: string) => {
+    if (id === current) return;
+    current = id;
+    const link = links.find((l) => l.dataset.rail === id);
+    links.forEach((l) => l.setAttribute("aria-current", String(l === link)));
+    if (!link) return;
+    ribbonN.textContent = link.dataset.n ?? "";
+    label.textContent = `Folio ${link.dataset.n} — ${link.dataset.label}`;
+    ribbon.classList.remove("is-dropping");
+    void ribbon.offsetWidth; // restart the drop
+    ribbon.classList.add("is-dropping");
+    label.classList.add("is-shown");
+    window.clearTimeout(hideLabel);
+    hideLabel = window.setTimeout(() => label.classList.remove("is-shown"), 1800);
+    // Turning to a new chapter rustles a page. Passive: scrolling never starts audio.
+    play("page", { passive: true });
+  };
+  links.find((l) => l.dataset.rail === "top")?.setAttribute("aria-current", "true");
+
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(
-      (entries) => { for (const e of entries) if (e.isIntersecting) mark(e.target.id); },
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) mark((e.target as HTMLElement).dataset.folio!);
+      },
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    sections.forEach((s) => io.observe(s));
+    document.querySelectorAll<HTMLElement>("[data-folio]").forEach((f) => io.observe(f));
   }
 </script>

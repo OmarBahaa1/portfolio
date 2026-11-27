@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
 import Progress from "../components/Progress.astro";
+import Folio from "../components/Folio.astro";
 import Hero from "../components/Hero.astro";
 import Trajectory from "../components/Trajectory.astro";
 import AmbientField from "../components/AmbientField.astro";
@@ -44,16 +45,17 @@ const jsonLd = [
   <Nav />
   <Progress />
   <main id="main">
-    <Hero />
-    <Trajectory />
-    <Work />
+    <Folio id="top" first aside="Rev. 2026.11"><Hero /></Folio>
+    <Folio id="trajectory"><Trajectory /></Folio>
+    <Folio id="work"><Work /></Folio>
+    <!-- Interleaf: the tagline sits between sheets, printed on the desk -->
     <Tagline />
-    <Stack />
-    <Method />
-    <Recognition />
-    <Faq />
-    <OffClock />
-    <Contact />
+    <Folio id="stack"><Stack /></Folio>
+    <Folio id="method"><Method /></Folio>
+    <Folio id="recognition"><Recognition /></Folio>
+    <Folio id="faq"><Faq /></Folio>
+    <Folio id="off-clock"><OffClock /></Folio>
+    <Folio id="contact"><Contact /></Folio>
   </main>
   <Footer />
 </Base>

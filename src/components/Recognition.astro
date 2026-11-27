@@ -1,67 +1,270 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import SectionHead from "./SectionHead.astro";
 import Icon from "./Icon.astro";
-import Placeholder from "./Placeholder.astro";
 import { recognition, projects } from "../data/site";
 
-import certSpaceApps from "../assets/figs/cert-space-apps.webp";
-import certIeeeCamp from "../assets/figs/cert-ieee-camp.webp";
+// Any scan in src/assets/figs can back a card. A card whose file is missing
+// renders an archive stub, so a scan added later is picked up on the next build.
+const scans = import.meta.glob<{ default: ImageMetadata }>("../assets/figs/*.webp", { eager: true });
+const scanFor = (name: string) => scans[`../assets/figs/${name}.webp`]?.default ?? null;
 
-const images = { "space-apps": certSpaceApps, "ieee-camp": certIeeeCamp } as const;
 const idFor = Object.fromEntries(projects.map((p) => [p.section, p.id]));
-// Figures 1 to 5 are used by the hero and the four case studies.
+// Figures 0 to 5 are used by the hero and the four case studies.
 const firstFig = projects.length + 2;
+
+const items = await Promise.all(
+  recognition.map(async (r, i) => {
+    const img = scanFor(r.image);
+    const full = img ? await getImage({ src: img, width: Math.min(1600, img.width), format: "webp" }) : null;
+    return { ...r, img, fig: firstFig + i, full: full ? { src: full.src, w: full.attributes.width, h: full.attributes.height } : null };
+  }),
+);
+
+const dialogData = items.map((r) => ({
+  title: r.title,
+  meta: [r.issuer, r.period].filter(Boolean).join(" · "),
+  result: r.result,
+  fig: r.fig,
+  alt: r.alt,
+  caption: r.caption,
+  full: r.full,
+}));
 ---
 <section id="recognition" aria-labelledby="recognition-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
-  <SectionHead n="5" id="recognition-title" kicker="Recognition" title="Programs and challenges behind the work." />
-  <ul class="grid gap-6 md:grid-cols-2">
-    {recognition.map((r, i) => {
-      const img = images[r.image as keyof typeof images];
-      return (
-        <li class="reveal flex flex-col rounded-xl border border-rule bg-surface p-2" style={`transition-delay:${i * 80}ms`}>
-          <figure>
-            {img ? (
-              <a
-                href={img.src}
-                target="_blank"
-                rel="noopener"
-                class="group block overflow-hidden rounded-sm bg-sunken"
-                aria-label={`Open full size: ${r.alt}`}
-                data-sfx="paper"
-              >
-                <Image
-                  src={img}
-                  alt={r.alt}
-                  widths={[480, 800, img.width]}
-                  sizes="(min-width: 768px) 540px, 100vw"
-                  class="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-weighted group-hover:scale-[1.02]"
-                  loading="lazy"
-                />
-              </a>
-            ) : (
-              <div class="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-sm border border-dashed border-rule bg-sunken px-4 text-center">
-                <span class="text-faint"><Icon name="certificate" size={32} /></span>
-                <span class="caption-1 text-muted">Certificate coming soon</span>
-              </div>
+  <SectionHead
+    n="5"
+    id="recognition-title"
+    kicker="Credentials"
+    title="Credentials, activities and honors."
+    noteN={5}
+    note="Select a card to open its certificate as a folio. Scans still being digitized appear as archive stubs."
+  />
+
+  <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {items.map((r, i) => (
+      <li class="reveal flex flex-col rounded-xl border border-rule bg-surface p-2" style={`transition-delay:${(i % 3) * 80}ms`}>
+        <figure>
+          {r.img && r.full ? (
+            <a
+              href={r.full.src}
+              target="_blank"
+              rel="noopener"
+              data-cert={i}
+              data-sfx="none"
+              class="group block overflow-hidden rounded-sm bg-sunken"
+              aria-label={`Open certificate: ${r.title}`}
+            >
+              <Image
+                src={r.img}
+                alt={r.alt}
+                widths={[400, 720]}
+                sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
+                class="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-weighted group-hover:scale-[1.02]"
+                loading="lazy"
+              />
+            </a>
+          ) : (
+            <button
+              type="button"
+              data-cert={i}
+              data-sfx="none"
+              class="stub group flex aspect-[4/3] w-full flex-col justify-between rounded-sm border border-dashed border-rule bg-paper p-4 text-left transition-colors duration-300 ease-weighted hover:border-faint"
+              aria-label={`Open archive record: ${r.title}`}
+            >
+              <span class="caption-5 flex justify-between font-mono uppercase tracking-wider text-faint">
+                <span>Document archive</span><span>Fig. {r.fig}</span>
+              </span>
+              <span class="flex flex-col items-center gap-2 text-center">
+                <span class="text-faint transition-transform duration-500 ease-weighted group-hover:-translate-y-0.5"><Icon name="certificate" size={28} /></span>
+                <span class="caption-3 font-mono uppercase tracking-wider text-accent">Pending upload</span>
+              </span>
+              <span class="caption-5 flex justify-between font-mono text-faint">
+                <span>Scan pending</span><span>Open record ↗</span>
+              </span>
+            </button>
+          )}
+          <figcaption class="caption-2 px-2 pt-3 text-muted">
+            <span class="caption-1 text-ink">Fig. {r.fig}.</span> {r.caption}
+          </figcaption>
+        </figure>
+        <div class="flex flex-1 flex-col px-2 pb-4 pt-4">
+          <div class="flex items-start justify-between gap-4">
+            <span class="caption-4 font-mono uppercase tracking-wider text-faint">{r.kind}</span>
+            {r.ref && (
+              <a href={`#${idFor[r.ref]}`} class="caption-4 shrink-0 font-mono text-accent hover:underline">§{r.ref}</a>
             )}
-            <figcaption class="caption-2 px-2 pt-3 text-muted">
-              <span class="caption-1 text-ink">Fig. {firstFig + i}.</span> {r.caption}
-            </figcaption>
-          </figure>
-          <div class="px-2 pb-4 pt-4">
-            <div class="flex items-start justify-between gap-4">
-              <h3 class="title-1 text-ink">{r.title}</h3>
-              <a href={`#${idFor[r.ref]}`} class="caption-4 shrink-0 pt-1 font-mono text-accent hover:underline">§{r.ref}</a>
-            </div>
-            <p class="caption-3 mt-3 inline-flex items-center gap-2 rounded-sm bg-sunken px-2 py-1 font-mono uppercase tracking-wider text-ink">
-              <span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>
-              {r.result ?? <Placeholder label="result" />}
-            </p>
-            <p class="body-6 mt-3 text-muted">{r.detail}</p>
           </div>
-        </li>
-      );
-    })}
+          <h3 class="title-1 mt-2 text-ink">{r.title}</h3>
+          {(r.issuer || r.period) && (
+            <p class="caption-2 mt-1 text-muted">{[r.issuer, r.period].filter(Boolean).join(" · ")}</p>
+          )}
+          {r.result && (
+            <p class="caption-3 mt-3 inline-flex items-center gap-2 self-start rounded-sm bg-sunken px-2 py-1 font-mono uppercase tracking-wider text-ink">
+              <span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>
+              {r.result}
+            </p>
+          )}
+          <p class="body-6 mt-3 text-muted">{r.detail}</p>
+        </div>
+      </li>
+    ))}
   </ul>
+
+  <!-- Certificate folio -->
+  <dialog id="cert-dialog" class="cert-dialog" aria-labelledby="cert-title">
+    <div class="cert-folio rounded-xl border border-rule bg-surface p-2">
+      <div class="rounded-sm border border-rule bg-paper">
+        <header class="flex items-center justify-between gap-4 border-b border-rule px-4 py-2">
+          <span class="caption-4 font-mono uppercase tracking-wider text-faint">
+            <span data-cd-fig class="text-accent">Fig.</span> · Certificate folio
+          </span>
+          <button
+            type="button"
+            data-cd-close
+            data-sfx="none"
+            class="grid size-10 place-items-center rounded-md text-muted transition-colors duration-300 ease-weighted hover:bg-sunken hover:text-ink active:scale-[0.98]"
+            aria-label="Close certificate"
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </header>
+        <div class="p-4 md:p-6">
+          <div data-cd-media class="grid place-items-center overflow-hidden rounded-sm bg-sunken"></div>
+          <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h3 id="cert-title" data-cd-title class="title-1 text-ink"></h3>
+            <p data-cd-result class="caption-3 font-mono uppercase tracking-wider text-accent"></p>
+          </div>
+          <p data-cd-meta class="caption-2 mt-1 text-muted"></p>
+          <a
+            data-cd-open
+            target="_blank"
+            rel="noopener"
+            class="caption-1 mt-4 inline-flex items-center gap-2 text-ink underline decoration-rule underline-offset-4 transition-colors duration-300 ease-weighted hover:decoration-accent"
+          >
+            Open full size <Icon name="external" size={14} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="cert-stub">
+    <div class="flex aspect-[4/3] w-full max-h-[64vh] flex-col justify-between border border-dashed border-rule bg-paper p-6 md:p-12">
+      <div class="caption-4 flex justify-between font-mono uppercase tracking-wider text-faint">
+        <span>Document archive</span><span>Pending upload</span>
+      </div>
+      <div class="flex flex-col items-center gap-3 text-center">
+        <span class="text-faint"><Icon name="certificate" size={40} /></span>
+        <p class="title-2 max-w-[440px] text-ink" data-stub-title></p>
+        <p class="caption-5 font-mono uppercase tracking-wider text-faint">The original scan will be filed here</p>
+      </div>
+      <div class="caption-5 flex justify-between font-mono text-faint">
+        <span data-stub-ref></span><span>Status: pending</span>
+      </div>
+    </div>
+  </template>
+
+  <script type="application/json" id="cert-data" set:html={JSON.stringify(dialogData)} />
 </section>
+
+<style>
+  .cert-dialog {
+    width: min(960px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .cert-dialog::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(4px); }
+  .cert-dialog[open]::backdrop { animation: backdrop-in 300ms var(--ease-weighted); }
+  .cert-dialog[open] .cert-folio {
+    transform-origin: 0 50%;
+    animation: folio-open 700ms var(--ease-weighted);
+  }
+  .cert-dialog.is-closing .cert-folio { animation: folio-close 260ms var(--ease-weighted) forwards; }
+  .cert-dialog.is-closing::backdrop { animation: backdrop-out 260ms var(--ease-weighted) forwards; }
+  .cert-folio { max-height: calc(100dvh - 32px); overflow: auto; }
+  :global(.cert-dialog [data-cd-media] img) { max-height: 64vh; width: auto; max-width: 100%; object-fit: contain; }
+
+  /* A folio swinging open from its left edge */
+  @keyframes folio-open {
+    from { opacity: 0; transform: perspective(1400px) rotateY(-16deg) translateX(-24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes folio-close { to { opacity: 0; transform: perspective(1400px) rotateY(10deg) translateX(16px); } }
+  @keyframes backdrop-in { from { opacity: 0; } }
+  @keyframes backdrop-out { to { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cert-dialog[open] .cert-folio { animation: backdrop-in 300ms var(--ease-weighted); }
+    .cert-dialog.is-closing .cert-folio { animation: backdrop-out 200ms var(--ease-weighted) forwards; }
+  }
+</style>
+
+<script>
+  import { play } from "../scripts/sound";
+
+  type Cert = { title: string; meta: string; result: string | null; fig: number; alt: string; caption: string; full: { src: string; w: number; h: number } | null };
+  const dialog = document.getElementById("cert-dialog") as HTMLDialogElement | null;
+  const data: Cert[] = JSON.parse(document.getElementById("cert-data")?.textContent ?? "[]");
+  const stub = document.getElementById("cert-stub") as HTMLTemplateElement | null;
+
+  if (dialog && stub && typeof dialog.showModal === "function") {
+    const q = <T extends HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
+    const media = q("[data-cd-media]");
+    const open = q<HTMLAnchorElement>("[data-cd-open]");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const show = (c: Cert) => {
+      q("[data-cd-fig]").textContent = `Fig. ${c.fig}`;
+      q("[data-cd-title]").textContent = c.title;
+      q("[data-cd-result]").textContent = c.result ?? "";
+      q("[data-cd-meta]").textContent = c.meta;
+      media.replaceChildren();
+      if (c.full) {
+        const img = new Image(c.full.w, c.full.h);
+        img.src = c.full.src;
+        img.alt = c.alt;
+        img.decoding = "async";
+        media.append(img);
+        open.href = c.full.src;
+        open.hidden = false;
+      } else {
+        const node = stub.content.cloneNode(true) as DocumentFragment;
+        node.querySelector("[data-stub-title]")!.textContent = c.caption.replace(/\.$/, "");
+        node.querySelector("[data-stub-ref]")!.textContent = `Ref. Fig. ${c.fig}`;
+        media.append(node);
+        open.hidden = true;
+      }
+      dialog.classList.remove("is-closing");
+      dialog.showModal();
+      play("page");
+    };
+
+    let closing = 0;
+    const close = () => {
+      if (!dialog.open || dialog.classList.contains("is-closing")) return;
+      play("tick");
+      if (reduce.matches) { dialog.close(); return; }
+      dialog.classList.add("is-closing");
+      window.clearTimeout(closing);
+      closing = window.setTimeout(() => { dialog.close(); dialog.classList.remove("is-closing"); }, 260);
+    };
+
+    document.querySelectorAll<HTMLElement>("[data-cert]").forEach((el) =>
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        show(data[Number(el.dataset.cert)]);
+      }),
+    );
+    q("[data-cd-close]").addEventListener("click", close);
+    dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+    // A click on the backdrop lands on the dialog element itself.
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) close(); });
+  }
+</script>

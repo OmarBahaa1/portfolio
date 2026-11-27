@@ -6,17 +6,18 @@ import { profile } from "../data/site";
 ---
 <Base title="Privacy and terms · Omar Bahaa" description="Privacy note and terms of use for the portfolio of Omar Bahaa." noindex>
   <Nav home={false} />
-  <main id="main" class="mx-auto max-w-6xl px-4 pb-24 pt-24 md:px-8">
-    <div class="mt-16 max-w-[680px]">
+  <main id="main" class="px-3 pb-24 pt-20 md:px-6 md:pt-24">
+    <article class="folio-sheet is-static relative mx-auto max-w-6xl rounded-sm border border-rule px-4 py-12 md:px-8 md:py-16">
+    <div class="max-w-[680px]">
       <a href="/" class="caption-1 text-muted hover:text-ink">← Back to home</a>
       <h1 class="heading-3 md:heading-2 mt-8">Privacy and terms</h1>
-      <p class="caption-2 mt-4 text-faint">Last updated 27 November 2026</p>
+      <p class="caption-2 mt-4 text-faint">Last updated 28 November 2026</p>
 
       <section id="privacy" class="mt-12">
         <h2 class="heading-6"><span class="font-mono text-accent">§1</span> Privacy</h2>
         <div class="mt-4 flex flex-col gap-4 body-3 text-muted">
           <p>This site sets no cookies and runs no analytics or tracking scripts, so there is no consent banner.</p>
-          <p>Your theme choice (light or dark) is saved in your own browser’s local storage and never leaves your device.</p>
+          <p>Your theme choice (light or dark) and your sound setting (on or off) are saved in your own browser’s local storage and never leave your device.</p>
           <p>The hosting provider may keep standard server logs, such as IP address and request time, for security and reliability.</p>
           <p>If you email me, I use your message only to reply. To have it deleted, write to <a class="text-ink underline underline-offset-4" href={`mailto:${profile.email}`}>{profile.email}</a>.</p>
         </div>
@@ -31,6 +32,7 @@ import { profile } from "../data/site";
         </div>
       </section>
     </div>
+    </article>
   </main>
   <Footer home={false} />
 </Base>
