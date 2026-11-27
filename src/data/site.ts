@@ -262,14 +262,14 @@ export const recognition: Credential[] = [
   {
     kind: "Honor",
     title: "Science Fiction Story Competition",
-    issuer: null,
+    issuer: "Benha University, Student Scientific Activities",
     period: null,
     result: "5th place winner",
     detail: "Awarded 5th place for original science fiction storytelling, combining world building, narrative structure and speculative technology.",
     ref: null,
     image: "scifi-cert",
-    alt: "Certificate awarding Omar Bahaa 5th place in the Science Fiction Story Competition",
-    caption: "5th place certificate, Science Fiction Story Competition.",
+    alt: "Benha University certificate of appreciation, in Arabic, awarded to student Omar Bahaa Eldin Elsayed of the Faculty of Computers and Artificial Intelligence for 5th place in the Science Fiction Story Competition, Scientific Activity",
+    caption: "Certificate of appreciation for 5th place, Benha University.",
   },
   {
     kind: "Credential",
