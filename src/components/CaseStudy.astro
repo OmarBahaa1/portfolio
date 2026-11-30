@@ -12,8 +12,8 @@ import sarBefore from "../assets/figs/sarlock-before.webp";
 import sarAfter from "../assets/figs/sarlock-after.webp";
 import sarChange from "../assets/figs/sarlock-change.webp";
 
-interface Props { project: Project; fig: number; eq: number }
-const { project: p, fig, eq } = Astro.props;
+interface Props { project: Project; fig: number; eq: number; index?: number }
+const { project: p, fig, eq, index = fig - 2 } = Astro.props;
 const roman = ["i", "ii", "iii", "iv", "v", "vi"];
 
 // Live UI captures live in src/assets/figs/ui-<id>.webp. A project gets the
@@ -79,10 +79,22 @@ const figLabel = p.figureLabel ?? "Architecture";
       <p class="body-3 text-muted"><span class="body-1 text-ink">Solution. </span>{p.solution}</p>
     </div>
 
-    <!-- Figure: live UI preview by default, with the technical figure one click away -->
-    <figure class="reveal" data-figswitch={uiImg ? "" : undefined}>
+    <!-- Figure: live UI preview by default, with the technical figure one click away.
+         A Lens Stack (src/scripts/tilt.ts): on inspect the sheet (0px), figure (24px),
+         title/meta (40px) and index tag (56px) separate, inside a CV reticle. -->
+    <div class="reveal">
+    <figure
+      data-tilt="lens"
+      data-tilt-sector="fieldwork"
+      data-tilt-index={index}
+      data-figswitch={uiImg ? "" : undefined}
+    >
+      <span class="lens-shadow" aria-hidden="true"></span>
+      <span class="lens-sheet" data-depth="0" aria-hidden="true"></span>
+      <span class="lens-tag caption-4 font-mono" data-depth="56" aria-hidden="true">§{p.section}</span>
+      {["tl", "tr", "bl", "br"].map((c) => <span class="lens-bracket" data-c={c} aria-hidden="true"></span>)}
       {uiImg && (
-        <div class="mb-3 flex items-center justify-between gap-4">
+        <div data-depth="40" class="mb-3 flex items-center justify-between gap-4">
           <span class="caption-4 hidden font-mono uppercase tracking-wider text-faint sm:inline">Live capture · Nov 2026</span>
           <div role="group" aria-label={`${p.title} figure view`} class="ml-auto inline-flex rounded-full border border-rule bg-surface p-0.5">
             {[["ui", "UI Preview"], ["fig", figLabel]].map(([v, label], i) => (
@@ -100,6 +112,7 @@ const figLabel = p.figureLabel ?? "Architecture";
           </div>
         </div>
       )}
+      <div data-depth="24">
       {uiImg && (
         <div id={`${p.id}-view-ui`} data-panel="ui" class="fig-panel">
           <div class:list={["browser-frame overflow-hidden rounded-xl border border-rule bg-surface", uiTall && "mx-auto max-w-[620px]"]}>
@@ -157,12 +170,15 @@ const figLabel = p.figureLabel ?? "Architecture";
         )}
       </div>
       </div>
-      <figcaption class="caption-2 mt-3 text-muted" aria-live="polite">
+      <span class="lens-sheen" aria-hidden="true"></span>
+      </div>
+      <figcaption data-depth="40" class="caption-2 mt-3 text-muted" aria-live="polite">
         <span class="caption-1 text-ink">Fig. {fig}.</span>
         {uiImg && <span data-caption="ui">{p.ui!.caption}</span>}
         <span data-caption="fig" hidden={uiImg ? true : undefined}>{p.figure.caption}</span>
       </figcaption>
     </figure>
+    </div>
 
     <!-- Features -->
     <ol class="reveal grid gap-x-8 gap-y-6 md:grid-cols-2">
@@ -210,6 +226,9 @@ const figLabel = p.figureLabel ?? "Architecture";
 
 <script>
   import { play } from "../scripts/sound";
+  import { initTilt } from "../scripts/tilt";
+
+  initTilt();
 
   document.querySelectorAll<HTMLElement>("[data-figswitch]").forEach((fig) => {
     const buttons = fig.querySelectorAll<HTMLButtonElement>("button[data-view]");

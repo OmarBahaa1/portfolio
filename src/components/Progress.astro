@@ -2,7 +2,8 @@
 // Mission telemetry HUD.
 // - Wide screens: a printed telemetry card on the right: current sector,
 //   live camera Z, a waypoint radar + clickable sector list, EXPLORED %, SFX.
-// - Medium screens: a one-line telemetry strip at the bottom left.
+// - Medium screens (md → lg): a one-line telemetry strip at the bottom left.
+//   Hidden from lg up so it never overlaps the desktop layout.
 // - Small screens: the hairline progress bar.
 // The folio bookmark ribbon (top left) is kept on every size.
 import { folios } from "../data/site";
@@ -89,8 +90,8 @@ const blips = SECTORS.map((s, i) => {
   </div>
 </aside>
 
-<!-- Telemetry strip (md → 1536px) -->
-<p class="hud-strip caption-5 num pointer-events-none fixed bottom-3 left-3 z-40 hidden rounded-sm border border-rule px-2 py-1 font-mono uppercase text-muted md:block min-[1536px]:hidden" aria-hidden="true">
+<!-- Telemetry strip (md → lg only) -->
+<p class="hud-strip caption-5 num pointer-events-none fixed bottom-3 left-3 z-40 hidden rounded-sm border border-rule px-2 py-1 font-mono uppercase text-muted md:block lg:hidden" aria-hidden="true">
   <span class="text-accent">S<span data-hud-id>01</span></span> <span data-hud-label>{SECTORS[0].label}</span> · Z <span data-hud-z>+40.0</span> · <span data-hud-explored>0%</span>
 </p>
 

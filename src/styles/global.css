@@ -28,6 +28,8 @@
   --sheet-shadow: rgb(17 17 17 / 0.28);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --grain-opacity: 0.09;
+  /* Lens Stack sheen: light on paper, never a glow */
+  --lens-sheen: rgb(255 255 255 / 0.2);
   color-scheme: light;
 }
 
@@ -50,6 +52,7 @@
   --sheet-shadow: rgb(0 0 0 / 0.8);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --grain-opacity: 0.07;
+  --lens-sheen: rgb(255 255 255 / 0.05);
   color-scheme: dark;
 }
 
@@ -158,6 +161,101 @@
 
 @media (prefers-reduced-motion: reduce) {
   .js .reveal { transform: none; transition: opacity 700ms var(--ease-weighted); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Lens Stack (src/scripts/tilt.ts): a figure lifts into layered depth */
+/* ------------------------------------------------------------------ */
+/* The controller writes --rx/--ry/--lift/--nx/--ny; everything below is
+   transform + opacity. Without JS, or with a coarse pointer, or under reduced
+   motion, .lens-live is never set and the figure stays flat. */
+[data-tilt="lens"] { position: relative; }
+[data-depth="0"] { --d: 0px; }
+[data-depth="24"] { --d: 24px; }
+[data-depth="40"] { --d: 40px; }
+[data-depth="56"] { --d: 56px; }
+.lens-live {
+  --rx: 0deg; --ry: 0deg; --lift: 0; --nx: 0; --ny: 0;
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry));
+}
+.lens-live > [data-depth] { transform: translateZ(calc(var(--d) * var(--lift))); }
+/* In-flow layers are positioned so they paint above the absolute sheet (DOM order) */
+[data-tilt="lens"] > [data-depth]:not(.lens-sheet, .lens-tag) { position: relative; }
+
+/* Sheet (0px): the paper the figure is printed on, shown while inspected */
+.lens-shadow,
+.lens-sheet {
+  position: absolute;
+  inset: -10px;
+  border-radius: 16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms var(--ease-weighted);
+}
+.lens-sheet { border: 1px solid var(--rule); background: var(--paper); }
+/* The shadow falls away from the light: it slides opposite the cursor */
+.lens-shadow {
+  inset: 4% 3% -6px;
+  box-shadow: 0 28px 44px -24px var(--sheet-shadow);
+  transform: translate3d(calc(var(--nx, 0) * -14px), calc(var(--ny, 0) * -10px + 8px), 0);
+}
+.is-engaged > .lens-sheet { opacity: 1; }
+.lens-live.is-engaged > .lens-shadow { opacity: calc(var(--lift) * 1); }
+
+/* Specular: a soft patch of light on the print, following the cursor */
+.lens-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  pointer-events: none;
+  opacity: 0;
+}
+.lens-sheen::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(closest-side, var(--lens-sheen), transparent);
+  transform: translate3d(calc(var(--nx, 0) * 28%), calc(var(--ny, 0) * -28%), 0);
+}
+.lens-live.is-engaged .lens-sheen { opacity: var(--lift); }
+
+/* Index tag (56px): the section number, floating highest */
+.lens-tag {
+  position: absolute;
+  top: -22px;
+  left: 14px;
+  z-index: 1;
+  padding: 1px 6px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-weighted);
+}
+.is-engaged > .lens-tag { opacity: 1; }
+
+/* Corner reticle: CV bounding-box brackets that snap in on inspect */
+.lens-bracket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms linear, transform 280ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.lens-bracket[data-c="tl"] { top: -16px; left: -16px; border-top-width: 1.5px; border-left-width: 1.5px; transform: translate(-10px, -10px); }
+.lens-bracket[data-c="tr"] { top: -16px; right: -16px; border-top-width: 1.5px; border-right-width: 1.5px; transform: translate(10px, -10px); }
+.lens-bracket[data-c="bl"] { bottom: -16px; left: -16px; border-bottom-width: 1.5px; border-left-width: 1.5px; transform: translate(-10px, 10px); }
+.lens-bracket[data-c="br"] { bottom: -16px; right: -16px; border-bottom-width: 1.5px; border-right-width: 1.5px; transform: translate(10px, 10px); }
+.is-engaged > .lens-bracket { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lens-bracket { transform: none !important; transition: opacity 200ms linear; }
 }
 
 /* Sound toggle icon follows html[data-sound], set before first paint */

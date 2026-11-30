@@ -674,13 +674,16 @@ export async function bootWorld(cv: HTMLCanvasElement) {
 
   // Sector 03 reacts to the page: hovered cards light an artifact, diagram
   // interaction surges the conduit. Other parts can send `world:pulse` too.
+  // Lens Stack cards (src/scripts/tilt.ts) announce themselves with explicit
+  // `world:pulse` events (hover and keyboard focus), so they are skipped here.
+  const LENS = '[data-tilt="lens"]';
   const workFigures = () => [...document.querySelectorAll<HTMLElement>('[data-folio="work"] figure, [data-folio="work"] [data-tilt]')];
   let lastFigure: Element | null = null;
   document.addEventListener("pointerover", (e) => {
     if (e.pointerType !== "mouse" || !(e.target instanceof Element)) return;
     if (sectorOfFolio(e.target.closest<HTMLElement>("[data-folio]")?.dataset.folio) !== 2) return;
     const fig = e.target.closest("figure, [data-tilt]");
-    if (fig && fig !== lastFigure) {
+    if (fig && fig !== lastFigure && !fig.closest(LENS)) {
       lastFigure = fig;
       const i = workFigures().indexOf(fig as HTMLElement);
       if (i >= 0) { pulse.artifact = i % artifacts.length; sfx.relay(); }
@@ -688,13 +691,15 @@ export async function bootWorld(cv: HTMLCanvasElement) {
     if (e.target.closest("svg")) pulse.conduit = 1;
   });
   document.addEventListener("pointerout", (e) => {
+    const from = e.target instanceof Element ? e.target.closest("figure, [data-tilt]") : null;
+    if (!from || from.closest(LENS)) return;   // only leaving a non-lens figure clears it
     if (!(e.relatedTarget instanceof Element) || !e.relatedTarget.closest("figure, [data-tilt]")) { lastFigure = null; pulse.artifact = -1; }
   });
   document.addEventListener("world:pulse", (e) => {
     const d = (e as CustomEvent<{ sector: string; index?: number; kind?: string }>).detail;
     if (d?.sector === "fieldwork") {
       if (d.kind === "conduit") pulse.conduit = 1;
-      else if (typeof d.index === "number") pulse.artifact = d.index % artifacts.length;
+      else if (typeof d.index === "number") pulse.artifact = d.index < 0 ? -1 : d.index % artifacts.length;
     }
     kick();
   });
