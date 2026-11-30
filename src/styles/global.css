@@ -26,6 +26,9 @@
   /* Monograph: the desk under the sheets, and the grain printed into them */
   --desk: #ebe7dc;
   --sheet-shadow: rgb(17 17 17 / 0.28);
+  /* Frosted folio sheets: how much paper, and how much frost, over the mission world */
+  --sheet-alpha: 60%;
+  --sheet-blur: 1.5px;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --grain-opacity: 0.09;
   /* Lens Stack sheen: light on paper, never a glow */
@@ -280,10 +283,19 @@
 /* Clip sideways only: a tilted sheet projects wider than its box, and must not
    widen the page. Clip (not hidden) keeps sticky children working. */
 .folio { overflow-x: clip; }
+/* 1200–1535px: the telemetry HUD rail is up but the desk margin is narrow, so
+   the folios step left to keep the rail clear of the sheets. */
+@media (min-width: 1200px) and (max-width: 1535px) {
+  .folio { padding-right: 200px; }
+}
 .folio-sheet {
   isolation: isolate;
-  /* Thin paper: the mission world reads through faintly, copy stays at full contrast */
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  /* Frosted paper: the mission world and station gates glide visibly behind
+     the sheet; the frost keeps copy at full contrast over moving ink. */
+  background: color-mix(in srgb, var(--paper) var(--sheet-alpha), transparent);
+  -webkit-backdrop-filter: blur(var(--sheet-blur));
+  backdrop-filter: blur(var(--sheet-blur));
+  border-color: var(--rule);
   /* A stack of sheets shows at the bottom right edge */
   box-shadow:
     0 18px 36px -28px var(--sheet-shadow),
@@ -302,6 +314,17 @@
       10px 10px 0 0 var(--rule);
   }
 }
+/* Open folio (the hero's launch bay): no paper, no frost, no stack: the
+   content floats in the 3D world. Small cards carry their own backing. */
+.folio-sheet.is-open {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.folio-sheet.is-open::before { display: none; }
+
 /* Paper grain, printed under the content and over the sheet color */
 .folio-sheet::before {
   content: "";

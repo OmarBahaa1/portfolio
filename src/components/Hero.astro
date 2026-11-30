@@ -31,7 +31,7 @@ const scanObjects = [
   <div class="relative mx-auto max-w-6xl px-4 pb-12 pt-10 md:px-8 md:pb-16 md:pt-16">
 
     <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
-      <div class="lg:col-span-7">
+      <div class="hero-copy lg:col-span-7">
         <p class="caption-3 flex max-w-[680px] items-center gap-3 font-mono uppercase tracking-wider text-muted">
           <span class="relative flex size-2 shrink-0" aria-hidden="true">
             <span class="status-ping absolute inline-flex size-full rounded-full bg-accent"></span>
@@ -46,18 +46,29 @@ const scanObjects = [
         </h1>
 
         <div class="mt-8 flex max-w-[680px] items-start gap-4 sm:gap-6">
-          <!-- Fig. 0 -->
-          <figure class="w-20 shrink-0 sm:w-28">
-            <div class="rounded-lg border border-rule bg-surface p-1">
-              <Image
-                src={avatar}
-                alt="Portrait of Omar Bahaa"
-                widths={[160, 240, 336]}
-                sizes="(min-width: 640px) 112px, 80px"
-                class="aspect-square w-full rounded-sm border border-rule object-cover"
-                loading="eager"
-                fetchpriority="high"
-              />
+          <!-- Fig. 0: a biometric target frame around the full-colour portrait;
+               hovering (or a tap) locks the brackets on. -->
+          <figure class="bio-figure w-[108px] shrink-0 sm:w-36" data-bio>
+            <div class="bio-stage">
+              <div class="bio-frame" data-bio-frame>
+                <span class="bio-tag bio-tag-top font-mono" aria-hidden="true">SUBJECT: OMAR BAHAA</span>
+                <div class="bio-photo">
+                  <Image
+                    src={avatar}
+                    alt="Portrait of Omar Bahaa"
+                    widths={[160, 240, 336]}
+                    sizes="(min-width: 640px) 144px, 108px"
+                    class="bio-img aspect-square w-full object-cover"
+                    loading="eager"
+                    fetchpriority="high"
+                  />
+                  <span class="bio-cross" aria-hidden="true"></span>
+                  <span class="bio-scan" aria-hidden="true"></span>
+                  <span class="bio-c tl" aria-hidden="true"></span><span class="bio-c tr" aria-hidden="true"></span><span class="bio-c bl" aria-hidden="true"></span><span class="bio-c br" aria-hidden="true"></span>
+                </div>
+                <span class="bio-tag bio-tag-row font-mono" aria-hidden="true">ROLE: SYS/AI ENG</span>
+                <span class="bio-tag bio-tag-row bio-status font-mono" aria-hidden="true"><span class="bio-dot"></span>STATUS: ONLINE</span>
+              </div>
             </div>
             <figcaption class="caption-5 mt-2 font-mono text-faint">
               <span class="text-ink">Fig. 0</span> — Omar Bahaa
@@ -80,6 +91,12 @@ const scanObjects = [
             Email me about a role
             <span class="cta-arrow inline-flex"><Icon name="arrowRight" size={16} /></span>
           </a>
+          <!-- Mission controls: a plain anchor without JS; with JS, craft thrust
+               glides to Sector 02. PULSE SCAN re-fires the LiDAR sweep. -->
+          <span class="flex flex-wrap items-center gap-2 font-mono">
+            <a href="#trajectory" data-launch data-sfx="none" class="mission-btn caption-4 rounded-sm border border-rule-strong px-2.5 py-2 uppercase">[ LAUNCH MISSION ↓ ]</a>
+            <button type="button" data-pulse-scan data-sfx="none" class="mission-btn mission-pulse caption-4 rounded-sm border border-rule px-2.5 py-2 uppercase" hidden>[ PULSE SCAN ]</button>
+          </span>
           <span class="caption-2 inline-flex items-center gap-2 text-faint">
             <Icon name="mapPin" size={16} /> {profile.location} · {profile.workMode}
           </span>
@@ -161,7 +178,7 @@ const scanObjects = [
                 <button
                   type="button"
                   data-noise
-                  data-sfx="paper"
+                  data-sfx="relay"
                   class="sim-btn button-xsm inline-flex items-center gap-1 rounded-md border border-rule bg-surface px-2 py-1 text-ink transition-colors duration-300 ease-weighted hover:bg-sunken active:scale-[0.98]"
                 >
                   <Icon name="waveform" size={14} /> Simulate noise
@@ -303,22 +320,27 @@ const scanObjects = [
   /* Spatial depth                                                    */
   /* ---------------------------------------------------------------- */
 
-  /* Let the 3D field read through the hero sheet only. Kept high enough
-     that body copy stays at full contrast. */
-  :global(.folio-sheet:has(#hero-title)) {
-    background: color-mix(in srgb, var(--paper) 82%, transparent);
+  /* Open-air launch bay: the hero has no sheet (Folio `open`), so the copy
+     floats over the LiDAR bay. Small type gets a hairline desk-coloured halo,
+     like type on a printed map; the gradient headline is large enough without
+     one (a shadow would also paint over its clipped ink). */
+  .hero-copy :is(p, figcaption, .caption-2) {
+    text-shadow: 1px 0 var(--desk), -1px 0 var(--desk), 0 1px var(--desk), 0 -1px var(--desk);
   }
-  /* Desktop: the copy column stays near-opaque; the sheet thins toward the
-     right so the Depth Scan reads through around Fig. 1. */
-  @media (min-width: 1024px) {
-    :global(.folio-sheet:has(#hero-title)) {
-      background: linear-gradient(90deg,
-        color-mix(in srgb, var(--paper) 90%, transparent) 0%,
-        color-mix(in srgb, var(--paper) 90%, transparent) 40%,
-        color-mix(in srgb, var(--paper) 50%, transparent) 47%,
-        color-mix(in srgb, var(--paper) 50%, transparent) 100%);
-    }
+  .hero-copy :is(.glass-ledger, .glass-ledger *) { text-shadow: none; }
+
+  /* Mission controls: printed brackets; red only while live. */
+  .mission-btn {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    text-shadow: none;
+    transition: background-color 200ms var(--ease-weighted), color 200ms var(--ease-weighted), border-color 200ms var(--ease-weighted);
   }
+  .mission-btn:hover { background: var(--sunken); }
+  .mission-btn:focus-visible { outline-offset: 3px; }
+  .mission-btn.is-live { color: var(--accent); border-color: var(--accent); }
+  .mission-pulse { color: var(--muted); }
+  .mission-pulse:hover { color: var(--accent); }
 
   /* ---------------------------------------------------------------- */
   /* Depth Scan overlay: projected 2D bounding boxes + cursor reticle  */
@@ -335,7 +357,7 @@ const scanObjects = [
     transition: opacity 400ms var(--ease-weighted), color 250ms var(--ease-weighted);
     will-change: transform;
   }
-  .scan-box[data-state="scan"] { opacity: 0.55; }
+  .scan-box[data-state="scan"] { opacity: 0.85; }
   .scan-box[data-state="lock"],
   .scan-box[data-state="focus"] { opacity: 1; }
   .scan-box[data-state="focus"] { color: var(--accent); }
@@ -345,7 +367,7 @@ const scanObjects = [
     content: "";
     position: absolute;
     inset: 0;
-    border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+    border: 1px dashed color-mix(in srgb, var(--ink) 65%, transparent);
     border-radius: 2px;
     opacity: 0;
     transition: opacity 300ms var(--ease-weighted);
@@ -360,10 +382,11 @@ const scanObjects = [
     border: 0 solid currentColor;
     transition: transform 500ms var(--ease-weighted);
   }
-  .scan-c.tl { left: 0; top: 0; border-top-width: 1.5px; border-left-width: 1.5px; transform: translate(-6px, -6px); }
-  .scan-c.tr { right: 0; top: 0; border-top-width: 1.5px; border-right-width: 1.5px; transform: translate(6px, -6px); }
-  .scan-c.bl { left: 0; bottom: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; transform: translate(-6px, 6px); }
-  .scan-c.br { right: 0; bottom: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; transform: translate(6px, 6px); }
+  .scan-c.tl { left: 0; top: 0; border-top-width: 2px; border-left-width: 2px; transform: translate(-6px, -6px); }
+  .scan-c.tr { right: 0; top: 0; border-top-width: 2px; border-right-width: 2px; transform: translate(6px, -6px); }
+  .scan-c.bl { left: 0; bottom: 0; border-bottom-width: 2px; border-left-width: 2px; transform: translate(-6px, 6px); }
+  .scan-c.br { right: 0; bottom: 0; border-bottom-width: 2px; border-right-width: 2px; transform: translate(6px, 6px); }
+  .scan-c { width: 14px; height: 14px; }
   .scan-box[data-state="lock"] .scan-c,
   .scan-box[data-state="focus"] .scan-c { transform: none; }
 
@@ -377,7 +400,8 @@ const scanObjects = [
     border-radius: 2px;
     white-space: nowrap;
     color: var(--muted);
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--rule);
     transition: color 250ms var(--ease-weighted), background-color 250ms var(--ease-weighted);
   }
   .scan-box[data-v="bottom"] .scan-tag { bottom: auto; top: 100%; margin: 6px 0 0; }
@@ -417,8 +441,8 @@ const scanObjects = [
   .glass-ledger,
   .glass-frame {
     position: relative;
-    background: color-mix(in srgb, var(--surface) 62%, transparent);
-    border: 1px solid color-mix(in srgb, var(--rule) 90%, transparent);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    border: 1px solid var(--rule);
     -webkit-backdrop-filter: blur(10px) saturate(1.1);
     backdrop-filter: blur(10px) saturate(1.1);
     box-shadow:
@@ -475,6 +499,133 @@ const scanObjects = [
     will-change: transform;
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Fig. 0 — Biometric CV target frame                               */
+  /* ---------------------------------------------------------------- */
+  .bio-stage { perspective: 700px; }
+  .bio-frame {
+    --rx: 0deg;
+    --ry: 0deg;
+    position: relative;
+    display: grid;
+    gap: 4px;
+    padding: 4px 4px 5px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    will-change: transform;
+  }
+  .bio-photo {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--paper);
+    transform: translateZ(6px);
+  }
+  .bio-photo :global(.bio-img) { display: block; }
+  /* Centre crosshair: four hairline ticks around the subject's face */
+  .bio-cross {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 22%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background:
+      linear-gradient(var(--ink), var(--ink)) 50% 0 / 1px 22% no-repeat,
+      linear-gradient(var(--ink), var(--ink)) 50% 100% / 1px 22% no-repeat,
+      linear-gradient(var(--ink), var(--ink)) 0 50% / 22% 1px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) 100% 50% / 22% 1px no-repeat;
+    opacity: 0.55;
+    transition: opacity 400ms var(--ease-weighted);
+  }
+  /* Scanline: a red hairline (live) sweeping down; no tint over the photo. */
+  .bio-scan {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 18%;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 80%, transparent);
+    transform: translateY(-110%);
+    animation: bio-sweep 3600ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @keyframes bio-sweep {
+    0% { transform: translateY(-110%); opacity: 0; }
+    10% { opacity: 1; }
+    62% { transform: translateY(560%); opacity: 1; }
+    70%, 100% { transform: translateY(560%); opacity: 0; }
+  }
+  /* Reticle brackets: snap in from outside on load, tighten and go live on hover. */
+  .bio-c {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 0 solid var(--ink);
+    transition: transform 450ms var(--ease-weighted);
+    animation: bio-lock 900ms var(--ease-weighted) 400ms both;
+  }
+  .bio-c::after {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    border: inherit;
+    border-color: var(--accent);
+    opacity: 0;
+    transition: opacity 300ms var(--ease-weighted);
+  }
+  .bio-c.tl { left: 4px; top: 4px; border-top-width: 1.5px; border-left-width: 1.5px; --o: -7px -7px; }
+  .bio-c.tr { right: 4px; top: 4px; border-top-width: 1.5px; border-right-width: 1.5px; --o: 7px -7px; }
+  .bio-c.bl { left: 4px; bottom: 4px; border-bottom-width: 1.5px; border-left-width: 1.5px; --o: -7px 7px; }
+  .bio-c.br { right: 4px; bottom: 4px; border-bottom-width: 1.5px; border-right-width: 1.5px; --o: 7px 7px; }
+  @keyframes bio-lock {
+    from { translate: var(--o); opacity: 0; }
+    to { translate: 0 0; opacity: 1; }
+  }
+  /* Telemetry micro-tags */
+  .bio-tag {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    line-height: 12px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    color: var(--muted);
+    text-shadow: none;
+    transform: translateZ(14px);
+  }
+  .bio-tag-top { color: var(--ink); padding-bottom: 3px; border-bottom: 1px solid var(--rule); }
+  .bio-tag-row + .bio-tag-row { margin-top: -3px; }
+  .bio-dot {
+    flex-shrink: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: var(--accent);
+    animation: bio-blink 2400ms steps(1, end) infinite;
+  }
+  @keyframes bio-blink { 0%, 70% { opacity: 1; } 71%, 100% { opacity: 0.25; } }
+  .bio-status { color: var(--ink); }
+
+  /* Locked on (hover / focus within the hero portrait) */
+  .bio-figure.is-locked .bio-cross { opacity: 0; }
+  .bio-figure.is-locked .bio-c.tl { transform: translate(5px, 5px); }
+  .bio-figure.is-locked .bio-c.tr { transform: translate(-5px, 5px); }
+  .bio-figure.is-locked .bio-c.bl { transform: translate(5px, -5px); }
+  .bio-figure.is-locked .bio-c.br { transform: translate(-5px, -5px); }
+  .bio-figure.is-locked .bio-c::after { opacity: 1; }
+  @media (hover: hover) {
+    .bio-figure:hover .bio-cross { opacity: 0; }
+    .bio-figure:hover .bio-c::after { opacity: 1; }
+    .bio-figure:hover .bio-c.tl { transform: translate(5px, 5px); }
+    .bio-figure:hover .bio-c.tr { transform: translate(-5px, 5px); }
+    .bio-figure:hover .bio-c.bl { transform: translate(5px, -5px); }
+    .bio-figure:hover .bio-c.br { transform: translate(-5px, -5px); }
+  }
+
   .status-ping { animation: ping 2400ms var(--ease-weighted) infinite; }
   @keyframes ping {
     0% { transform: scale(1); opacity: 0.6; }
@@ -493,11 +644,44 @@ const scanObjects = [
     .ledger-fig, .ledger-label { transform: none; }
     .fig-depth { transform: none; }
     .scan-overlay, .scan-box, .scan-box::before, .scan-c, .scan-tag, .scan-reticle { transition: none; }
+    .mission-btn { transition: none; }
+    .bio-frame { transform: none; }
+    .bio-scan { animation: none; opacity: 0; }
+    .bio-c { animation: none; }
+    .bio-dot { animation: none; }
+    .bio-c, .bio-c::after, .bio-cross { transition: none; }
   }
 </style>
 
 <script>
   import { play } from "../scripts/sound";
+  import { sfx } from "../scripts/sfx";
+  import { step } from "../scripts/pilot";
+
+  // Mission launch bay: LAUNCH MISSION engages craft thrust (autopilot glide)
+  // to Sector 02; PULSE SCAN re-fires the LiDAR sweep across the objects.
+  {
+    const launch = document.querySelector<HTMLAnchorElement>("[data-launch]");
+    const pulse = document.querySelector<HTMLButtonElement>("[data-pulse-scan]");
+    launch?.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      sfx.thrust(1);
+      launch.classList.add("is-live");
+      window.setTimeout(() => launch.classList.remove("is-live"), 1200);
+      step(1);
+    });
+    if (pulse) {
+      pulse.hidden = false;   // it needs JS (and the 3D world) to do anything
+      pulse.addEventListener("click", () => {
+        sfx.scan();
+        pulse.classList.add("is-live");
+        window.setTimeout(() => pulse.classList.remove("is-live"), 900);
+        document.dispatchEvent(new CustomEvent("scan:pulse"));
+        document.dispatchEvent(new CustomEvent("dossier:inspect", { detail: { sector: "scan" } }));
+      });
+    }
+  }
 
   // Depth Scan overlay. AmbientField publishes the projected 2D bounds of each
   // point-cloud object every frame (`scan:frame`); this pins the HTML boxes to
@@ -587,7 +771,7 @@ const scanObjects = [
         px = e.clientX;
         py = e.clientY;
         // Over Fig. 1, the ledger or a control, the cursor belongs to that, not the scan.
-        blocked = !!(e.target as Element).closest(".fig-depth, .glass-ledger, a, button, input, label");
+        blocked = !!(e.target as Element).closest(".fig-depth, .glass-ledger, .bio-figure, a, button, input, label");
       });
       hero.addEventListener("pointerleave", () => { px = py = -1e4; });
     }
@@ -632,6 +816,50 @@ const scanObjects = [
         kick();
       });
       hero.addEventListener("pointerleave", () => { tx = ty = 0; litT = 0; kick(); });
+    }
+  }
+
+  // Fig. 0 biometric frame: tilts toward the cursor (tags float on a raised
+  // plane), locks on hover or tap, and counts as inspecting Sector 01.
+  {
+    const bio = document.querySelector<HTMLElement>("[data-bio]");
+    const frame = bio?.querySelector<HTMLElement>("[data-bio-frame]");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (bio && frame) {
+      const MAX = 12; // deg
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0, seen = false;
+      const tick = () => {
+        x += (tx - x) * 0.14;
+        y += (ty - y) * 0.14;
+        frame.style.setProperty("--rx", `${(-y * MAX).toFixed(2)}deg`);
+        frame.style.setProperty("--ry", `${(x * MAX).toFixed(2)}deg`);
+        raf = Math.abs(tx - x) < 0.001 && Math.abs(ty - y) < 0.001 ? 0 : requestAnimationFrame(tick);
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+      const acquire = () => {
+        if (seen) return;
+        seen = true;
+        document.dispatchEvent(new CustomEvent("dossier:inspect", { detail: { sector: "scan", item: "subject" } }));
+      };
+      bio.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        sfx.relay();
+        acquire();
+      });
+      bio.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse" || reduce.matches) return;
+        const r = frame.getBoundingClientRect();
+        tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+        ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+        kick();
+      });
+      bio.addEventListener("pointerleave", () => { tx = ty = 0; kick(); });
+      // Touch: a tap toggles the lock (hover never fires there).
+      bio.addEventListener("pointerup", (e) => {
+        if (e.pointerType === "mouse") return;
+        const on = bio.classList.toggle("is-locked");
+        if (on) { sfx.relay(false); acquire(); }
+      });
     }
   }
 

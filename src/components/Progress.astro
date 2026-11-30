@@ -1,7 +1,9 @@
 ---
 // Mission telemetry HUD.
 // - Wide screens: a printed telemetry card on the right: current sector,
-//   live camera Z, a waypoint radar + clickable sector list, EXPLORED %, SFX.
+//   live camera Z, craft velocity and distance to the next station, a waypoint
+//   radar + clickable sector list, the station dock (radar lock, thrusters,
+//   SCAN STATION), EXPLORED %, SFX.
 // - Medium screens (md → lg): a one-line telemetry strip at the bottom left.
 //   Hidden from lg up so it never overlaps the desktop layout.
 // - Small screens: the hairline progress bar.
@@ -32,13 +34,14 @@ const blips = SECTORS.map((s, i) => {
   >Folio 01 — Abstract</span>
 </div>
 
-<!-- Telemetry card (≥1536px, where the desk margin can hold it) -->
-<aside data-hud class="hud fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 min-[1536px]:block" aria-label="Mission telemetry">
+<!-- Telemetry card (≥1200px; below 1536px the folios make room for it, see global.css) -->
+<aside data-hud class="hud fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 min-[1200px]:block" aria-label="Mission telemetry">
   <div class="hud-card w-[172px] rounded-lg border border-rule p-3 font-mono">
     <div class="caption-5 flex items-center justify-between uppercase tracking-wider text-faint">
       <span>Telemetry</span>
       <span class="flex items-center gap-1.5"><span class="hud-live" aria-hidden="true"></span>Live</span>
     </div>
+    <p class="hud-hint caption-5 mt-1.5 uppercase tracking-wider" aria-hidden="true">▸ Scroll or W/S to pilot</p>
 
     <div class="mt-2 border-t border-rule pt-2" aria-live="polite">
       <p class="caption-5 uppercase tracking-wider text-faint">Sector</p>
@@ -46,6 +49,12 @@ const blips = SECTORS.map((s, i) => {
     </div>
     <p class="caption-5 num mt-1 flex justify-between text-faint" aria-hidden="true">
       <span>Z-DEPTH</span><span data-hud-z class="text-ink">+40.0</span>
+    </p>
+    <p class="caption-5 num flex justify-between text-faint" aria-hidden="true">
+      <span>VEL</span><span class="text-ink"><span data-hud-vel>0.0</span> m/s</span>
+    </p>
+    <p class="caption-5 num flex justify-between text-faint" aria-hidden="true">
+      <span>NEXT STN</span><span data-hud-next class="text-ink">02 · 140m</span>
     </p>
 
     <svg class="hud-radar mt-3 block w-full" viewBox="-52 -52 104 104" aria-hidden="true">
@@ -76,6 +85,20 @@ const blips = SECTORS.map((s, i) => {
       ))}
     </ol>
 
+    <div class="hud-dock mt-3 border-t border-rule pt-2">
+      <p class="caption-5 flex justify-between uppercase tracking-wider text-faint">
+        <span>Radar</span><span data-hud-lock class="hud-lock">No lock</span>
+      </p>
+      <div class="mt-1.5 grid grid-cols-2 gap-1" role="group" aria-label="Thrusters: hold to thrust, tap to step one station">
+        <button type="button" data-thrust="-1" data-sfx="none" aria-label="Reverse thrust (hold), or previous station (tap)" class="hud-btn caption-4 rounded-sm border border-rule px-1 py-1 uppercase">[ ▲ REV ]</button>
+        <button type="button" data-thrust="1" data-sfx="none" aria-label="Forward thrust (hold), or next station (tap)" class="hud-btn caption-4 rounded-sm border border-rule px-1 py-1 uppercase">[ ▼ FWD ]</button>
+      </div>
+      <button type="button" data-scan-station data-sfx="none" disabled class="hud-btn hud-scan caption-4 mt-1 w-full rounded-sm border border-rule px-2 py-1 uppercase">
+        [ SCAN STATION ]
+      </button>
+      <p class="caption-5 mt-1 uppercase tracking-wider text-faint" aria-hidden="true">Hold · thrust &nbsp;/&nbsp; tap · next stn</p>
+    </div>
+
     <div class="mt-3 border-t border-rule pt-2">
       <p class="caption-5 flex justify-between uppercase tracking-wider text-faint">
         <span data-hud-explored-label>Explored</span><span data-hud-explored class="num text-ink">0%</span>
@@ -92,7 +115,7 @@ const blips = SECTORS.map((s, i) => {
 
 <!-- Telemetry strip (md → lg only) -->
 <p class="hud-strip caption-5 num pointer-events-none fixed bottom-3 left-3 z-40 hidden rounded-sm border border-rule px-2 py-1 font-mono uppercase text-muted md:block lg:hidden" aria-hidden="true">
-  <span class="text-accent">S<span data-hud-id>01</span></span> <span data-hud-label>{SECTORS[0].label}</span> · Z <span data-hud-z>+40.0</span> · <span data-hud-explored>0%</span>
+  <span class="text-accent">S<span data-hud-id>01</span></span> <span data-hud-label>{SECTORS[0].label}</span> · Z <span data-hud-z>+40.0</span> · VEL <span data-hud-vel>0.0</span> · NXT <span data-hud-next>02 · 140m</span> · <span data-hud-explored>0%</span>
 </p>
 
 <style>
@@ -158,6 +181,18 @@ const blips = SECTORS.map((s, i) => {
   .hud.is-decoded .hud-decoded { display: block; animation: decoded-in 900ms var(--ease-weighted); }
   @keyframes decoded-in { from { opacity: 0; letter-spacing: 0.3em; } to { opacity: 1; } }
 
+  .hud-btn { color: var(--muted); transition: background-color 200ms var(--ease-weighted), color 200ms var(--ease-weighted), border-color 200ms var(--ease-weighted); }
+  .hud-btn:hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+  .hud-btn.is-firing { color: var(--accent); border-color: var(--accent); }
+  .hud-btn:disabled { color: var(--faint); cursor: default; }
+  .hud-lock { color: var(--faint); }
+  .hud-hint { color: var(--accent); }
+  .hud-hint.is-flown { color: var(--faint); }
+  .hud-dock.is-locked .hud-lock { color: var(--accent); }
+  .hud-dock.is-locked .hud-scan:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+  .hud-dock.is-locked .hud-lock::before { content: "■ "; }
+  .hud-dock.is-scanning .hud-scan { animation: hud-blink 400ms steps(2, jump-none) 3; }
+
   .hud-sfx { color: var(--muted); transition: background-color 200ms var(--ease-weighted), color 200ms var(--ease-weighted); }
   .hud-sfx:hover { background: var(--sunken); color: var(--ink); }
 
@@ -166,16 +201,18 @@ const blips = SECTORS.map((s, i) => {
     .ribbon.is-dropping { animation: none; }
     .radar-sweep, .hud-live { animation: none; }
     .hud.is-decoded .hud-decoded { animation: none; }
+    .hud-dock.is-scanning .hud-scan { animation: none; }
   }
 </style>
 
 <script>
-  import { play } from "../scripts/sound";
   import { sfx } from "../scripts/sfx";
-  import { onMission, startMission } from "../scripts/mission";
-  import { SECTORS } from "../scripts/sectors";
+  import { onMission, startMission, getState } from "../scripts/mission";
+  import { SECTORS, dockZ, nextStation, stationAt } from "../scripts/sectors";
+  import { startPilot } from "../scripts/pilot";
 
   startMission();
+  startPilot();
 
   // ---- Hairline reading progress (small screens) ---------------------------
   const bars = document.querySelectorAll<HTMLElement>("[data-progress]");
@@ -205,21 +242,89 @@ const blips = SECTORS.map((s, i) => {
   const fmtZ = (z: number) => `${z < 0 ? "−" : "+"}${Math.abs(z).toFixed(1)}`;
   const setText = (els: HTMLElement[], v: string) => els.forEach((el) => { if (el.textContent !== v) el.textContent = v; });
 
+  // ---- Flight: Z, velocity, next station, radar lock ----------------------
   // Z shows the camera's actual (eased) depth when the 3D world is running,
-  // and the mission's target depth when it is not.
+  // and the mission's target depth when it is not. Velocity and station data
+  // come from that one Z stream (sectors.ts holds the station maths).
+  const vels = all("[data-hud-vel]");
+  const nexts = all("[data-hud-next]");
+  const dock = document.querySelector<HTMLElement>(".hud-dock");
+  const lockEl = document.querySelector<HTMLElement>("[data-hud-lock]");
+  const scanBtn = document.querySelector<HTMLButtonElement>("[data-scan-station]");
+  const thrusters = all("[data-thrust]");
+
   let worldZ = false;
+  let z = NaN, zAt = 0, vel = 0, still = 0;
+  let lock = -2;
+  const paintVel = () => setText(vels, `${vel < -0.05 ? "−" : ""}${Math.abs(vel).toFixed(1)}`);
+  const paintDock = () => {
+    if (lock === -2) return;
+    const scanned = lock >= 0 && getState().inspected[lock];
+    dock?.classList.toggle("is-locked", lock >= 0);
+    if (lockEl) lockEl.textContent = lock < 0 ? "No lock" : `${scanned ? "Scanned" : "Lock"} · Stn ${SECTORS[lock].id}`;
+    if (scanBtn) {
+      scanBtn.disabled = lock < 0 || scanned;
+      scanBtn.textContent = lock >= 0 && scanned ? `[ STN ${SECTORS[lock].id} ■ SCANNED ]` : "[ SCAN STATION ]";
+    }
+  };
+  const fly = (nz: number) => {
+    const now = performance.now();
+    if (Number.isFinite(z) && now > zAt) {
+      const v = -(nz - z) / ((now - zAt) / 1000);   // forward (toward −Z) is positive
+      vel += (v - vel) * 0.5;
+    }
+    z = nz;
+    zAt = now;
+    setText(zs, fmtZ(nz));
+    paintVel();
+    window.clearTimeout(still);
+    still = window.setTimeout(() => { vel = 0; paintVel(); }, 220);
+    const nx = nextStation(nz);
+    setText(nexts, nx < 0 ? "— END" : `${SECTORS[nx].id} · ${Math.round(nz - dockZ(nx))}m`);
+    const l = stationAt(nz);
+    if (l !== lock) {
+      // Entering a station's hold zone: radar lock. Passive, so scrolling never starts audio.
+      if (l >= 0 && lock !== -2) sfx.lock();
+      lock = l;
+      paintDock();
+    }
+  };
   document.addEventListener("world:camera", (e) => {
     worldZ = true;
-    setText(zs, fmtZ((e as CustomEvent<{ z: number }>).detail.z));
+    fly((e as CustomEvent<{ z: number }>).detail.z);
   });
 
-  let lastSector = -1;
+  scanBtn?.addEventListener("click", () => {
+    if (lock < 0) return;
+    const sector = lock;
+    sfx.scan();
+    document.dispatchEvent(new CustomEvent("station:scan", { detail: { sector } }));
+    document.dispatchEvent(new CustomEvent("dossier:inspect", { detail: { sector } }));
+    dock?.classList.remove("is-scanning");
+    void dock?.offsetWidth;
+    dock?.classList.add("is-scanning");
+  });
+  // The pilot hint is red until the craft first moves, then settles to print.
+  const hint = document.querySelector<HTMLElement>(".hud-hint");
+  const flown = () => hint?.classList.add("is-flown");
+  window.addEventListener("scroll", flown, { once: true, passive: true });
+  document.addEventListener("pilot:thrust", (e) => {
+    const dir = (e as CustomEvent<{ dir: number }>).detail.dir;
+    thrusters.forEach((t) => t.classList.toggle("is-firing", dir !== 0 && Number(t.dataset.thrust) === dir));
+    // Engaging thrust (a key or a held thruster) spools the engine up.
+    if (dir !== 0) sfx.thrust(dir, true);
+  });
+
   let wasDecoded: boolean | null = null;
+  let lastSector = -1;
   onMission((s) => {
+    // Crossing into a new sector: a light transit burn. Passive: scrolling never starts audio.
+    if (lastSector >= 0 && s.sector !== lastSector) sfx.transit(s.sector > lastSector ? 1 : -1);
+    lastSector = s.sector;
     const sec = SECTORS[s.sector];
     setText(ids, sec.id);
     setText(labels, sec.label);
-    if (!worldZ) setText(zs, fmtZ(s.z));
+    if (!worldZ) fly(s.z);
     setText(explored, `${s.explored}%`);
     if (bar) bar.style.transform = `scaleX(${s.explored / 100})`;
     blips.forEach((b, i) => {
@@ -232,8 +337,7 @@ const blips = SECTORS.map((s, i) => {
       w.classList.toggle("is-visited", s.visited[i]);
       w.classList.toggle("is-inspected", s.inspected[i]);
     });
-    if (lastSector !== -1 && s.sector !== lastSector) sfx.relay();
-    lastSector = s.sector;
+    paintDock();
     hud?.classList.toggle("is-decoded", s.decoded);
     if (wasDecoded === false && s.decoded) {
       // The decode moment is announced once; on later visits the state just shows.
@@ -265,8 +369,6 @@ const blips = SECTORS.map((s, i) => {
     label.classList.add("is-shown");
     window.clearTimeout(hideLabel);
     hideLabel = window.setTimeout(() => label.classList.remove("is-shown"), 1800);
-    // Turning to a new chapter rustles a page. Passive: scrolling never starts audio.
-    play("page", { passive: true });
   };
 
   if ("IntersectionObserver" in window) {

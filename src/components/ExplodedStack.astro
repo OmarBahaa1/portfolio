@@ -1,0 +1,207 @@
+---
+// 3D exploded diagram shell (BloodBankDiagram, DiabetesDiagram).
+//
+// One model drives both views:
+// - 3D (src/scripts/exploded.ts): every layer is a physical plate in a Three.js
+//   scene the visitor can orbit (drag) and zoom (click, then wheel / pinch),
+//   with DOM labels so node names stay sharp. INJECT PACKET runs red packets
+//   through the layers; RESET CAMERA returns to the default view.
+// - FLAT: the same nodes, edges and notes printed as one SVG figure. It is the
+//   figure without JS or WebGL, and a toggle away when the 3D view is up.
+import type { Model } from "../scripts/exploded";
+
+interface Props {
+  id: string;
+  title: string;
+  desc: string;
+  model: Model;
+}
+const { id, title, desc, model } = Astro.props;
+const { w, h, layers, nodes, edges, notes, rules = [] } = model;
+
+const path = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${x} ${y}`).join(" L")}`;
+---
+<div class="xp" data-exploded data-mode="flat" data-model={JSON.stringify(model)}>
+  <div data-controls hidden class="xp-controls mb-3 flex flex-wrap items-center gap-2 font-mono">
+    <button type="button" data-inject class="xp-btn xp-3d-only xp-inject caption-4 rounded-sm border border-rule px-2 py-1 uppercase">
+      [ INJECT PACKET ]
+    </button>
+    <button type="button" data-reset class="xp-btn xp-3d-only caption-4 rounded-sm border border-rule px-2 py-1 uppercase">
+      [ RESET CAMERA ]
+    </button>
+    <button type="button" data-mode-toggle aria-pressed="false" class="xp-btn caption-4 rounded-sm border border-rule px-2 py-1 uppercase">
+      [ VIEW: <span class="xp-v-3d">3D</span> ⇄ <span class="xp-v-flat">FLAT</span> ]
+    </button>
+    <ol class="xp-3d-only flex flex-wrap gap-1 md:ml-auto">
+      {layers.map((l, i) => (
+        <li>
+          <button type="button" data-layer={i} class="xp-chip caption-5 rounded-sm px-1.5 py-0.5 uppercase tracking-wider">
+            <span class="xp-chip-id">L{i + 1}</span> {l}
+          </button>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="xp-frame overflow-hidden rounded-sm bg-paper" role="img" aria-labelledby={`${id}-title`} aria-describedby={`${id}-desc`}>
+    <!-- FLAT: the printed figure -->
+    <div class="xp-flat overflow-x-auto p-4 md:p-6">
+      <svg class="min-w-[640px]" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
+        <defs>
+          <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill: var(--ink)" />
+          </marker>
+        </defs>
+        {rules.map((r) => <line x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} class="xp-s-rule" />)}
+        {nodes.map((nd) => {
+          const pill = nd.shape === "pill";
+          const rx = pill ? nd.h / 2 : 4;
+          const tx = nd.tx === undefined ? nd.x + nd.w / 2 : nd.x + nd.tx;
+          return (
+            <g>
+              <rect x={nd.x} y={nd.y} width={nd.w} height={nd.h} rx={rx} class:list={["xp-s-node", nd.dashed && "is-dashed", nd.hot && "is-hot"]} />
+              {nd.final && <rect x={nd.x + 4} y={nd.y + 4} width={nd.w - 8} height={nd.h - 8} rx={pill ? (nd.h - 8) / 2 : 2} class="xp-s-inner" />}
+              {nd.lines.map((ln) => (
+                <text x={tx} y={nd.y + ln.dy} text-anchor={nd.tx === undefined ? "middle" : "start"} class={`xp-s-${ln.k}`}>{ln.t}</text>
+              ))}
+            </g>
+          );
+        })}
+        <g class="xp-s-edge">
+          {edges.map((e) => (
+            <path d={path(e.pts)} marker-end={e.arrow ? `url(#${id}-arrow)` : undefined} class:list={[e.dashed && "is-dashed"]} />
+          ))}
+        </g>
+        {notes.map((nt) =>
+          nt.k === "tag" ? (
+            <g>
+              <circle cx={nt.x} cy={nt.y} r="10" class="xp-s-tag" />
+              <text x={nt.x} y={nt.y + 4} text-anchor="middle" class="xp-s-tag-text">{nt.t}</text>
+            </g>
+          ) : (
+            <text x={nt.x} y={nt.y} text-anchor={nt.anchor ?? "start"} class={`xp-s-${nt.k}`}>{nt.t}</text>
+          ),
+        )}
+      </svg>
+    </div>
+
+    <!-- 3D: orbit stage (canvas + DOM labels, added by the script) -->
+    <div class="xp-orbit" data-orbit data-tilt-hold>
+      <canvas aria-hidden="true"></canvas>
+      <p class="xp-hint caption-5 font-mono uppercase tracking-wider" aria-hidden="true">
+        <span class="xp-hint-idle">Drag · orbit &nbsp;/&nbsp; click, then wheel · zoom</span>
+        <span class="xp-hint-live">Zoom live · leave to release</span>
+      </p>
+    </div>
+  </div>
+
+  <span id={`${id}-title`} class="sr-only">{title}</span>
+  <span id={`${id}-desc`} class="sr-only">{desc}</span>
+</div>
+
+<style>
+  .xp-controls[hidden] { display: none; }
+
+  .xp-btn {
+    color: var(--muted);
+    transition: background-color 200ms var(--ease-weighted), color 200ms var(--ease-weighted);
+  }
+  .xp-btn:hover { background: var(--sunken); color: var(--ink); }
+  .xp-v-3d, .xp-v-flat { color: var(--faint); }
+  [data-mode="flat"] .xp-v-flat,
+  [data-mode="3d"] .xp-v-3d { color: var(--ink); }
+  .xp-inject:hover, [data-flow] .xp-inject { color: var(--accent); }
+  .xp:not([data-mode="3d"]) .xp-3d-only { display: none; }
+
+  .xp-chip { color: var(--faint); border: 1px solid transparent; transition: color 200ms var(--ease-weighted), border-color 200ms var(--ease-weighted); }
+  .xp-chip:hover, .xp-chip.is-active { color: var(--ink); border-color: var(--rule); }
+  .xp-chip.is-active .xp-chip-id { color: var(--accent); }
+
+  /* ---- View switch ---------------------------------------------------- */
+  .xp[data-mode="3d"] .xp-flat { display: none; }
+  .xp:not([data-mode="3d"]) .xp-orbit { display: none; }
+
+  /* ---- FLAT: printed figure ------------------------------------------- */
+  .xp-flat svg { display: block; width: 100%; height: auto; font-family: var(--font-mono); }
+  .xp-s-node { fill: var(--surface); stroke: var(--ink); stroke-width: 1.25; }
+  .xp-s-node.is-dashed { stroke-width: 1; stroke-dasharray: 4 3; }
+  .xp-s-node.is-hot { stroke: var(--accent); stroke-width: 1.5; }
+  .xp-s-inner { fill: none; stroke: var(--ink); stroke-width: 0.75; }
+  .xp-s-title { fill: var(--ink); font-size: 13px; font-weight: 500; }
+  .xp-s-sub { fill: var(--muted); font-size: 11px; }
+  .xp-s-hot { fill: var(--accent); font-size: 11px; font-weight: 600; }
+  .xp-s-kicker { fill: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }
+  .xp-s-rule { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 4; }
+  .xp-s-edge path { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+  .xp-s-edge .is-dashed { stroke-dasharray: 5 4; }
+  .xp-s-tag { fill: var(--paper); stroke: var(--accent); stroke-width: 1.25; }
+  .xp-s-tag-text { fill: var(--accent); font-size: 11px; font-weight: 600; }
+
+  /* ---- 3D: orbit stage ------------------------------------------------- */
+  .xp-orbit {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  @media (min-width: 768px) { .xp-orbit { aspect-ratio: 16 / 10; } }
+  .xp-orbit:active { cursor: grabbing; }
+  .xp-orbit canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+  .xp-hint {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    color: var(--faint);
+    pointer-events: none;
+  }
+  .xp-hint-live { display: none; color: var(--accent); }
+  .xp-orbit[data-engaged] .xp-hint-idle { display: none; }
+  .xp-orbit[data-engaged] .xp-hint-live { display: inline; }
+  @media (hover: none) { .xp-hint { display: none; } }
+
+  /* Labels are created by CSS2DRenderer, so they are styled globally. */
+  .xp-orbit :global(.xp-labels) { position: absolute !important; inset: 0; pointer-events: none; }
+  .xp-orbit :global(.xp-lbl) {
+    font-family: var(--font-mono);
+    line-height: 1.25;
+    white-space: nowrap;
+    transition: opacity 250ms var(--ease-weighted);
+    /* A paper halo keeps ink legible where it crosses a line, like a printed map. */
+    text-shadow: 1px 0 var(--paper), -1px 0 var(--paper), 0 1px var(--paper), 0 -1px var(--paper);
+  }
+  .xp-orbit :global(.xp-lbl > span) { display: flex; flex-direction: column; align-items: center; scale: var(--ls, 1); }
+  .xp-orbit :global(.xp-lbl.a-left > span) { align-items: flex-start; }
+  .xp-orbit :global(.xp-lbl.a-start > span) { display: block; translate: 50% 0; transform-origin: 0 50%; }
+  .xp-orbit :global(.xp-lbl.a-end > span) { display: block; translate: -50% 0; transform-origin: 100% 50%; }
+  .xp-orbit :global(.xp-lbl.a-middle > span) { display: block; }
+  .xp-orbit :global(.xp-plate > span) { display: block; font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .xp-orbit :global(.xp-plate .xp-l-id) { color: var(--ink); }
+  .xp-orbit :global(.xp-title) { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+  .xp-orbit :global(.xp-sub) { font-size: 10.5px; color: var(--muted); }
+  .xp-orbit :global(.xp-hot) { font-size: 10.5px; font-weight: 600; color: var(--accent); }
+  .xp-orbit :global(.xp-kicker) { font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; color: var(--faint); }
+  .xp-orbit :global(.xp-tagdot > span) {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1.25px solid var(--accent);
+    border-radius: 9999px;
+    background: var(--paper);
+    color: var(--accent);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xp-orbit :global(.xp-lbl) { transition: none; }
+  }
+</style>
+
+<script>
+  import { initExploded } from "../scripts/exploded";
+  initExploded();
+</script>

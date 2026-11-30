@@ -1,70 +1,80 @@
 ---
 // Training and serving pipeline, transcribed from Diabetes_Prediction.ipynb and
 // "diabetes prediction web app.py" in OmarBahaa1/diabetes-prediction-app.
-type Box = { x: number; y: number; title: string; sub: string; hot?: boolean };
+import ExplodedStack from "./ExplodedStack.astro";
+import type { Model, Node } from "../scripts/exploded";
+
+type Box = { x: number; y: number; title: string; sub: string; hot?: boolean; layer: number };
 const W = 200;
 const H = 60;
 const rows = { train1: 44, train2: 144, serve: 262 };
 const boxes: Box[] = [
-  { x: 20, y: rows.train1, title: "diabetes.csv", sub: "768 rows × 9 columns" },
-  { x: 280, y: rows.train1, title: "StandardScaler", sub: "fit on 8 features" },
-  { x: 540, y: rows.train1, title: "train_test_split", sub: "stratified 80/20 · 614/154" },
-  { x: 20, y: rows.train2, title: "svm.SVC", sub: 'kernel = "linear"' },
-  { x: 280, y: rows.train2, title: "accuracy_score", sub: "train 78.7% · test 77.3%", hot: true },
-  { x: 540, y: rows.train2, title: "pickle.dump", sub: "trained_model.sav" },
-  { x: 20, y: rows.serve, title: "st.text_input × 8", sub: "float cast, else st.error" },
-  { x: 280, y: rows.serve, title: "np.asarray", sub: "reshape(1, 8)" },
-  { x: 540, y: rows.serve, title: "loaded_model.predict", sub: "diabetic or not diabetic" },
+  { x: 20, y: rows.train1, title: "diabetes.csv", sub: "768 rows × 9 columns", layer: 0 },
+  { x: 280, y: rows.train1, title: "StandardScaler", sub: "fit on 8 features", layer: 1 },
+  { x: 540, y: rows.train1, title: "train_test_split", sub: "stratified 80/20 · 614/154", layer: 1 },
+  { x: 20, y: rows.train2, title: "svm.SVC", sub: 'kernel = "linear"', layer: 2 },
+  { x: 280, y: rows.train2, title: "accuracy_score", sub: "train 78.7% · test 77.3%", hot: true, layer: 2 },
+  { x: 540, y: rows.train2, title: "pickle.dump", sub: "trained_model.sav", layer: 2 },
+  { x: 20, y: rows.serve, title: "st.text_input × 8", sub: "float cast, else st.error", layer: 3 },
+  { x: 280, y: rows.serve, title: "np.asarray", sub: "reshape(1, 8)", layer: 3 },
+  { x: 540, y: rows.serve, title: "loaded_model.predict", sub: "diabetic or not diabetic", layer: 3 },
 ];
+const mid = (y: number) => y + H / 2;
+// Edge from the box at x to the next box in its row.
+const edge = (layer: number, x: number, y: number) =>
+  ({ layer, pts: [[x + W, mid(y)], [x + 260 - 4, mid(y)]] as [number, number][], arrow: true });
+
+// One plate per stage (viewBox units, 760 × 340).
+const model: Model = {
+  w: 760,
+  h: 340,
+  layers: ["Raw features", "Preprocessing", "Model", "Prediction"],
+  nodes: boxes.map((b): Node => ({
+    x: b.x, y: b.y, w: W, h: H, layer: b.layer, shape: "box", hot: b.hot, tx: 14,
+    lines: [{ t: b.title, k: "title", dy: 26 }, { t: b.sub, k: b.hot ? "hot" : "sub", dy: 45 }],
+  })),
+  edges: [
+    edge(0, 20, rows.train1),
+    edge(1, 280, rows.train1),
+    // wrap from split to SVC
+    { layer: 1, pts: [[640, rows.train1 + H], [640, rows.train1 + H + 20], [120, rows.train1 + H + 20], [120, rows.train2 - 4]], arrow: true },
+    edge(2, 20, rows.train2),
+    edge(2, 280, rows.train2),
+    // model file feeds prediction
+    { layer: 2, pts: [[700, rows.train2 + H], [700, rows.serve - 4]], arrow: true, dashed: true },
+    edge(3, 20, rows.serve),
+    edge(3, 280, rows.serve),
+  ],
+  notes: [
+    { layer: 0, x: 20, y: 28, t: "TRAINING · Diabetes_Prediction.ipynb", k: "kicker" },
+    { layer: 2, x: 692, y: 222, t: "pickle.load", k: "sub", anchor: "end" },
+    { layer: 3, x: 20, y: 252, t: "SERVING · Streamlit app", k: "kicker" },
+  ],
+  rules: [{ layer: 3, x1: 20, y1: 232, x2: 740, y2: 232 }],
+  connectors: [
+    { x: 276, y: mid(rows.train1), from: 0, to: 1 },
+    { x: 120, y: rows.train2 - 4, from: 1, to: 2 },
+    { x: 700, y: rows.serve - 4, from: 2, to: 3, dashed: true },
+  ],
+  // Two packets meet at the prediction: the training data becoming the pickled
+  // model, and a patient record entered in the Streamlit form.
+  routes: [
+    [
+      [120, mid(rows.train1), 0], [276, mid(rows.train1), 0],
+      [276, mid(rows.train1), 1], [380, mid(rows.train1), 1], [640, mid(rows.train1), 1],
+      [640, rows.train1 + H + 20, 1], [120, rows.train1 + H + 20, 1], [120, rows.train2 - 4, 1],
+      [120, rows.train2 - 4, 2], [120, mid(rows.train2), 2], [380, mid(rows.train2), 2], [700, mid(rows.train2), 2], [700, rows.serve - 4, 2],
+      [700, rows.serve - 4, 3], [700, mid(rows.serve), 3],
+    ],
+    [[120, mid(rows.serve), 3], [380, mid(rows.serve), 3], [640, mid(rows.serve), 3]],
+  ],
+};
 ---
-<div class="dm-diagram overflow-x-auto rounded-sm bg-paper p-4 md:p-6">
-  <svg viewBox="0 0 760 340" class="block w-full min-w-[640px]" role="img" aria-labelledby="dm-title dm-desc">
-    <title id="dm-title">Diabetes model training and serving pipeline</title>
-    <desc id="dm-desc">Training: the 768 record dataset is standardized, split 80/20 with stratification, used to fit a linear SVM, scored at 78.7% train and 77.3% test accuracy, then pickled. Serving: the Streamlit app reads eight inputs, reshapes them to one row and calls the pickled model to predict diabetic or not diabetic.</desc>
-    <defs>
-      <marker id="dm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" style="fill: var(--ink)" />
-      </marker>
-    </defs>
-
-    <!-- lane labels and divider -->
-    <text x="20" y="28" class="dm-kicker">TRAINING · Diabetes_Prediction.ipynb</text>
-    <line x1="20" y1="232" x2="740" y2="232" class="dm-rule" />
-    <text x="20" y="252" class="dm-kicker">SERVING · Streamlit app</text>
-
-    <!-- boxes -->
-    {boxes.map((b) => (
-      <g>
-        <rect x={b.x} y={b.y} width={W} height={H} rx="4" class={b.hot ? "dm-box dm-box-hot" : "dm-box"} />
-        <text x={b.x + 14} y={b.y + 26} class="dm-title">{b.title}</text>
-        <text x={b.x + 14} y={b.y + 45} class={b.hot ? "dm-sub dm-sub-hot" : "dm-sub"}>{b.sub}</text>
-      </g>
-    ))}
-
-    <!-- edges within rows -->
-    <g class="dm-edge">
-      {[rows.train1, rows.train2, rows.serve].flatMap((y) => [
-        <path d={`M${20 + W} ${y + H / 2} H${280 - 4}`} marker-end="url(#dm-arrow)" />,
-        <path d={`M${280 + W} ${y + H / 2} H${540 - 4}`} marker-end="url(#dm-arrow)" />,
-      ])}
-      <!-- wrap from split to SVC -->
-      <path d={`M640 ${rows.train1 + H} V${rows.train1 + H + 20} H120 V${rows.train2 - 4}`} marker-end="url(#dm-arrow)" />
-      <!-- model file feeds prediction -->
-      <path d={`M700 ${rows.train2 + H} V${rows.serve - 4}`} marker-end="url(#dm-arrow)" class="dm-edge-dashed" />
-    </g>
-    <text x="692" y="222" text-anchor="end" class="dm-sub">pickle.load</text>
-  </svg>
+<div class="dm-diagram">
+  <ExplodedStack
+    id="dm"
+    title="Diabetes model training and serving pipeline"
+    desc="Training: the 768 record dataset is standardized, split 80/20 with stratification, used to fit a linear SVM, scored at 78.7% train and 77.3% test accuracy, then pickled. Serving: the Streamlit app reads eight inputs, reshapes them to one row and calls the pickled model to predict diabetic or not diabetic."
+    model={model}
+  />
 </div>
-
-<style>
-  .dm-diagram :global(svg) { font-family: var(--font-mono); }
-  .dm-title { fill: var(--ink); font-size: 13px; font-weight: 500; }
-  .dm-sub { fill: var(--muted); font-size: 11px; }
-  .dm-sub-hot { fill: var(--accent); font-weight: 600; }
-  .dm-kicker { fill: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }
-  .dm-box { fill: var(--surface); stroke: var(--ink); stroke-width: 1.25; }
-  .dm-box-hot { stroke: var(--accent); stroke-width: 1.5; }
-  .dm-rule { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 4; }
-  .dm-edge path { fill: none; stroke: var(--ink); stroke-width: 1.25; }
-  .dm-edge .dm-edge-dashed { stroke-dasharray: 5 4; }
-</style>

@@ -5,11 +5,15 @@
 // Sounds caused by scrolling pass { passive: true }: they only play once a
 // click has already unlocked audio, and never try to start it themselves.
 //
-// Elements opt into a voice with data-sfx="tick | paper | toggle | page | relay | none".
+// Signal chain: every voice → `out` → a gentle bus compressor → speakers, with
+// a small procedural room (a convolver fed a generated, darkened noise tail)
+// on a send, so sounds sit in a space instead of clicking in a vacuum.
+//
+// Elements opt into a voice with data-sfx="tick | toggle | relay | thrust | none".
 // Links, buttons and <summary> without data-sfx play the default tick.
 
-export type Voice = "tick" | "paper" | "toggle" | "spatial" | "detent" | "chord" | "page" | "radar" | "relay" | "decoded";
-type Opts = { passive?: boolean; pan?: number; pitch?: number };
+export type Voice = "tick" | "toggle" | "spatial" | "detent" | "chord" | "radar" | "sonar" | "relay" | "thrust" | "decoded";
+type Opts = { passive?: boolean; pan?: number; pitch?: number; gain?: number };
 
 const KEY = "sound";
 const root = document.documentElement;
@@ -27,16 +31,45 @@ export function setSound(on: boolean) {
   if (on) unlock();
 }
 
+// A short stereo room: exponentially decaying noise, darkened over its tail.
+function roomImpulse(c: AudioContext, seconds: number) {
+  const n = Math.floor(c.sampleRate * seconds);
+  const ir = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      const k = 0.35 + u * 0.6;                 // the tail loses its highs
+      lp += (Math.random() * 2 - 1 - lp) * (1 - k);
+      d[i] = lp * Math.pow(1 - u, 3.2);
+    }
+  }
+  return ir;
+}
+
 function unlock(): AudioContext | null {
   if (!ctx) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
+    const bus = ctx.createDynamicsCompressor();
+    bus.threshold.value = -18;
+    bus.knee.value = 12;
+    bus.ratio.value = 3;
+    bus.attack.value = 0.004;
+    bus.release.value = 0.2;
+    bus.connect(ctx.destination);
     out = ctx.createGain();
-    out.gain.value = 0.55;
-    out.connect(ctx.destination);
-    // A quarter second of white noise, reused as the raw material for clicks.
-    noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
+    out.gain.value = 0.7;
+    out.connect(bus);
+    const room = ctx.createConvolver();
+    room.buffer = roomImpulse(ctx, 1.4);
+    const wet = ctx.createGain();
+    wet.gain.value = 0.16;
+    out.connect(room).connect(wet).connect(bus);
+    // One second of white noise: the raw material for clicks, air and whooshes.
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -63,7 +96,7 @@ function burst(c: AudioContext, t: number, o: Burst, dest?: AudioNode) {
   f.frequency.value = o.freq;
   f.Q.value = o.q;
   src.connect(f).connect(envelope(c, t, o.peak, 0.002, o.decay, dest));
-  src.start(t, Math.random() * 0.15, o.decay + 0.03);
+  src.start(t, Math.random() * 0.6, o.decay + 0.03);
 }
 
 type Tone = { type: OscillatorType; from: number; to: number; peak: number; attack: number; decay: number };
@@ -86,41 +119,98 @@ function panner(c: AudioContext, pan: number): AudioNode {
   return p;
 }
 
-// Page turn: a band of noise whose filter sweeps upward as the sheet lifts and
-// slides, then a short crisp tick as the edge settles.
-function pageTurn(c: AudioContext, t: number) {
+// Thruster: a sub-bass swell (two detuned sines an octave apart, pitching up
+// as the engine spools) under a band of noise whose filter opens and closes
+// like air rushing past the hull. `dir` < 0 (reverse) sits a little lower;
+// `gain` scales the whole burn (a light transit is ~0.5).
+function thruster(c: AudioContext, t: number, dir: number, gain: number) {
+  const base = dir < 0 ? 34 : 41;
+  const dur = 1.5;
+  const sub = c.createGain();
+  sub.gain.setValueAtTime(0.0001, t);
+  sub.gain.exponentialRampToValueAtTime(0.3 * gain, t + 0.32);
+  sub.gain.exponentialRampToValueAtTime(0.12 * gain, t + 0.8);
+  sub.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  sub.connect(out!);
+  for (const [mul, detune, type] of [[1, 0, "sine"], [2, 7, "sine"], [3, -5, "triangle"]] as const) {
+    const o = c.createOscillator();
+    o.type = type;
+    o.detune.value = detune;
+    o.frequency.setValueAtTime(base * mul, t);
+    o.frequency.exponentialRampToValueAtTime(base * mul * 1.45, t + 0.5);
+    o.frequency.exponentialRampToValueAtTime(base * mul * 1.2, t + dur);
+    const g = c.createGain();
+    g.gain.value = mul === 1 ? 1 : mul === 2 ? 0.35 : 0.08;
+    o.connect(g).connect(sub);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  // Whoosh: looped noise through a sweeping band-pass, then a low shelf of rumble.
   const src = c.createBufferSource();
   src.buffer = noise;
+  src.loop = true;
   const bp = c.createBiquadFilter();
   bp.type = "bandpass";
-  bp.Q.value = 0.9;
-  bp.frequency.setValueAtTime(700, t);
-  bp.frequency.exponentialRampToValueAtTime(3400, t + 0.2);
-  const hp = c.createBiquadFilter();
-  hp.type = "highpass";
-  hp.frequency.value = 400;
-  const g = c.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.045, t + 0.05);
-  g.gain.exponentialRampToValueAtTime(0.02, t + 0.14);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-  src.connect(bp).connect(hp).connect(g).connect(out!);
-  src.start(t, Math.random() * 0.05, 0.3);
-  burst(c, t + 0.21, { type: "highpass", freq: 3000, q: 0.8, peak: 0.03, decay: 0.025 });
+  bp.Q.value = 1.4;
+  bp.frequency.setValueAtTime(160, t);
+  bp.frequency.exponentialRampToValueAtTime(dir < 0 ? 900 : 1500, t + 0.42);
+  bp.frequency.exponentialRampToValueAtTime(260, t + dur);
+  const air = c.createGain();
+  air.gain.setValueAtTime(0.0001, t);
+  air.gain.exponentialRampToValueAtTime(0.11 * gain, t + 0.38);
+  air.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.9);
+  const rumble = c.createBiquadFilter();
+  rumble.type = "lowpass";
+  rumble.frequency.value = 120;
+  const rg = c.createGain();
+  rg.gain.setValueAtTime(0.0001, t);
+  rg.gain.exponentialRampToValueAtTime(0.14 * gain, t + 0.25);
+  rg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(bp).connect(air).connect(out!);
+  src.connect(rumble).connect(rg).connect(out!);
+  src.start(t, Math.random() * 0.5);
+  src.stop(t + dur + 0.05);
+  // Ignition: a dry igniter click at the very start.
+  burst(c, t, { type: "bandpass", freq: 1800, q: 3, peak: 0.05 * gain, decay: 0.012 });
+}
+
+// Sonar: a resonant ping (fundamental plus a slightly inharmonic overtone, so
+// it rings like struck metal), a rising sweep harmonic for the LiDAR plane
+// crossing the bay, and two quieter returns off the far wall.
+function sonar(c: AudioContext, t: number, pan: number, gain: number) {
+  const near = panner(c, pan);
+  const ping = (at: number, g: number, dest: AudioNode) => {
+    tone(c, at, { type: "sine", from: 1318, to: 1310, peak: 0.07 * g, attack: 0.003, decay: 1.1 }, dest);
+    tone(c, at, { type: "sine", from: 2651, to: 2640, peak: 0.018 * g, attack: 0.002, decay: 0.45 }, dest);
+    tone(c, at, { type: "sine", from: 659, to: 655, peak: 0.03 * g, attack: 0.004, decay: 0.7 }, dest);
+  };
+  burst(c, t, { type: "bandpass", freq: 4800, q: 9, peak: 0.05 * gain, decay: 0.01 }, near);
+  ping(t, gain, near);
+  // The sweep: a soft glide up two octaves, under the ring.
+  tone(c, t + 0.02, { type: "triangle", from: 520, to: 2080, peak: 0.016 * gain, attack: 0.12, decay: 0.42 }, near);
+  tone(c, t + 0.02, { type: "sine", from: 1040, to: 4160, peak: 0.006 * gain, attack: 0.12, decay: 0.32 }, near);
+  ping(t + 0.24, gain * 0.32, panner(c, -pan * 0.7));
+  ping(t + 0.5, gain * 0.12, panner(c, pan * 0.4));
+}
+
+// Relay: a hard armature transient, the contact closing and bouncing a few
+// milliseconds later, and a low body thump from the relay's housing.
+function relay(c: AudioContext, t: number, gain: number, pan: number) {
+  const d = pan ? panner(c, pan) : out!;
+  burst(c, t, { type: "highpass", freq: 5200, q: 0.8, peak: 0.07 * gain, decay: 0.004 }, d);
+  burst(c, t + 0.001, { type: "bandpass", freq: 2300, q: 5, peak: 0.09 * gain, decay: 0.009 }, d);
+  burst(c, t + 0.012, { type: "bandpass", freq: 3200, q: 6, peak: 0.035 * gain, decay: 0.006 }, d);
+  burst(c, t + 0.019, { type: "bandpass", freq: 2900, q: 6, peak: 0.014 * gain, decay: 0.005 }, d);
+  tone(c, t, { type: "sine", from: 150, to: 52, peak: 0.13 * gain, attack: 0.002, decay: 0.075 }, d);
+  tone(c, t, { type: "triangle", from: 320, to: 180, peak: 0.03 * gain, attack: 0.001, decay: 0.03 }, d);
 }
 
 const voices: Record<Voice, (c: AudioContext, t: number, o: Opts) => void> = {
-  page(c, t) { pageTurn(c, t); },
   // Soft mechanical tick: a narrow band of noise with a tiny pitched body.
   tick(c, t) {
     burst(c, t, { type: "bandpass", freq: 3600, q: 2.4, peak: 0.05, decay: 0.018 });
     tone(c, t, { type: "sine", from: 2000, to: 1400, peak: 0.012, attack: 0.001, decay: 0.02 });
-  },
-  // Crisp paper click: a bright snap, then a fainter flutter just after it.
-  paper(c, t) {
-    burst(c, t, { type: "highpass", freq: 2200, q: 0.7, peak: 0.07, decay: 0.035 });
-    burst(c, t + 0.026, { type: "bandpass", freq: 5200, q: 1.1, peak: 0.03, decay: 0.03 });
-    tone(c, t, { type: "triangle", from: 900, to: 600, peak: 0.015, attack: 0.001, decay: 0.03 });
+    tone(c, t, { type: "sine", from: 180, to: 90, peak: 0.03, attack: 0.001, decay: 0.03 });
   },
   // Warm low toggle: falls into dark mode, rises back into light mode.
   toggle(c, t) {
@@ -156,32 +246,33 @@ const voices: Record<Voice, (c: AudioContext, t: number, o: Opts) => void> = {
     });
     tone(c, t, { type: "sine", from: 261.63, to: 261.63, peak: 0.03, attack: 0.02, decay: 0.7 }); // C4 body
   },
-  // Radar tick: a short sine ping that drops a fifth, with a faint dry
-  // return a beat later, as if off the far wall of the chamber.
+  // Radar tick: the LiDAR sweep starting. A short ping that drops a fifth over
+  // a soft low knock, with a faint dry return a beat later.
   radar(c, t, o) {
     const near = panner(c, o.pan ?? 0);
-    tone(c, t, { type: "sine", from: 1760, to: 1175, peak: 0.022, attack: 0.002, decay: 0.09 }, near);
-    burst(c, t, { type: "bandpass", freq: 5200, q: 8, peak: 0.012, decay: 0.01 }, near);
-    tone(c, t + 0.16, { type: "sine", from: 1760, to: 1175, peak: 0.006, attack: 0.002, decay: 0.08 }, near);
+    tone(c, t, { type: "sine", from: 1760, to: 1175, peak: 0.028, attack: 0.002, decay: 0.12 }, near);
+    tone(c, t, { type: "sine", from: 220, to: 110, peak: 0.04, attack: 0.002, decay: 0.06 }, near);
+    burst(c, t, { type: "bandpass", freq: 5200, q: 8, peak: 0.014, decay: 0.01 }, near);
+    tone(c, t + 0.16, { type: "sine", from: 1760, to: 1175, peak: 0.008, attack: 0.002, decay: 0.1 }, near);
   },
-  // Relay click: two hard contacts a few milliseconds apart (armature closing,
-  // then the contact bouncing), with a low body thunk.
-  relay(c, t) {
-    burst(c, t, { type: "bandpass", freq: 2400, q: 4, peak: 0.06, decay: 0.008 });
-    burst(c, t + 0.011, { type: "bandpass", freq: 3100, q: 5, peak: 0.025, decay: 0.006 });
-    tone(c, t, { type: "square", from: 140, to: 90, peak: 0.01, attack: 0.001, decay: 0.025 });
-  },
+  // Sonar ping + sweep harmonic: PULSE SCAN, SCAN STATION, station lock.
+  sonar(c, t, o) { sonar(c, t, o.pan ?? 0, o.gain ?? 1); },
+  // Multi-layer relay: HUD waypoints, project cards, packet injections.
+  relay(c, t, o) { relay(c, t, o.gain ?? 1, o.pan ?? 0); },
+  // Thruster swell: LAUNCH MISSION, HUD thrusters, transit between sectors.
+  thrust(c, t, o) { thruster(c, t, o.pitch ?? 1, o.gain ?? 1); },
   // Decoded: a soft two-note rise (fifth to octave) over a warm sustained root.
   decoded(c, t) {
     tone(c, t, { type: "sine", from: 392, to: 392, peak: 0.04, attack: 0.02, decay: 0.5 });            // G4
     tone(c, t + 0.14, { type: "sine", from: 523.25, to: 523.25, peak: 0.045, attack: 0.02, decay: 1.1 }); // C5
     tone(c, t + 0.14, { type: "triangle", from: 1046.5, to: 1046.5, peak: 0.006, attack: 0.02, decay: 0.5 });
     tone(c, t, { type: "sine", from: 130.81, to: 130.81, peak: 0.035, attack: 0.05, decay: 1.4 });       // C3 body
+    tone(c, t, { type: "sine", from: 65.41, to: 65.41, peak: 0.05, attack: 0.08, decay: 1.6 });          // C2 floor
   },
 };
 
-// Minimum gap per voice, so fast input never stacks into a buzz.
-const gap: Record<Voice, number> = { tick: 40, paper: 40, toggle: 120, spatial: 90, detent: 28, chord: 400, page: 160, radar: 300, relay: 60, decoded: 2000 };
+// Minimum gap per voice, so fast input never stacks into a buzz or a roar.
+const gap: Record<Voice, number> = { tick: 40, toggle: 120, spatial: 90, detent: 28, chord: 400, radar: 300, sonar: 350, relay: 60, thrust: 650, decoded: 2000 };
 
 export function play(voice: Voice, o: Opts = {}) {
   if (!isSoundOn()) return;
@@ -201,6 +292,7 @@ export function initSound() {
     const el = e.target.closest<HTMLElement>("[data-sfx], a[href], button, summary");
     if (!el) return;
     const v = el.dataset.sfx ?? "tick";
-    if (v === "tick" || v === "paper" || v === "toggle" || v === "page" || v === "relay") play(v);
+    if (v === "tick" || v === "toggle" || v === "relay") play(v);
+    else if (v === "thrust") play("thrust", { gain: 0.6 });
   });
 }

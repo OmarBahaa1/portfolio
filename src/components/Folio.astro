@@ -1,14 +1,16 @@
 ---
 // One sheet of the monograph: a paper surface with a running head, a folio
 // number at the foot and a stack of sheets showing at its bottom right edge.
+// `open`: no sheet at all, only the running head and foot rules: the content
+// floats in the 3D world (the hero's launch bay).
 import { folios } from "../data/site";
 
-interface Props { id: (typeof folios)[number]["id"]; first?: boolean; aside?: string }
-const { id, first = false, aside } = Astro.props;
+interface Props { id: (typeof folios)[number]["id"]; first?: boolean; open?: boolean; aside?: string }
+const { id, first = false, open = false, aside } = Astro.props;
 const f = folios.find((x) => x.id === id)!;
 ---
-<div class:list={["folio px-3 md:px-6", first ? "pt-20 md:pt-24" : "pt-8 md:pt-12"]} data-folio={f.id}>
-  <article class:list={["folio-sheet relative mx-auto max-w-6xl rounded-sm border border-rule", { "is-static": first }]} aria-label={`Folio ${f.n}, ${f.label}`}>
+<div class:list={["folio px-3 md:px-6", first ? "pt-20 md:pt-24" : "pt-16 md:pt-28"]} data-folio={f.id}>
+  <article class:list={["folio-sheet relative mx-auto max-w-6xl rounded-sm border border-rule", { "is-static": first, "is-open": open }]} aria-label={`Folio ${f.n}, ${f.label}`}>
     <header class="mx-4 flex items-center justify-between gap-4 border-b border-rule pb-2 pt-4 md:mx-8 md:pt-6" aria-hidden="true">
       <span class="caption-4 font-mono uppercase tracking-wider text-faint">
         <span class="text-accent">Folio {f.n}</span> — {f.label}

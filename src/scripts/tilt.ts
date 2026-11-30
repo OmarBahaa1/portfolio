@@ -133,6 +133,11 @@ export function initTilt(root: ParentNode = document) {
     });
     el.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse" || !l.hover || !l.rect || !motion()) return;
+      // Over an orbitable 3D stage the sheet levels out, so dragging never fights the tilt.
+      if (e.target instanceof Element && e.target.closest("[data-tilt-hold]")) {
+        if (l.rx.t || l.ry.t) { l.rx.t = l.ry.t = 0; kick(l); }
+        return;
+      }
       // Rect cached on enter (the tilted box would feed back), corrected for scroll.
       const r = l.rect;
       const top = r.top - (window.scrollY - l.rectY);

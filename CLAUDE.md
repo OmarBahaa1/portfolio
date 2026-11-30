@@ -26,11 +26,14 @@ The page is a mission through one continuous Three.js world. Printed-ink `#11111
    - `03 FIELD WORK` (`#work`, incl. case studies + diagrams) — spatial artifact grid (wireframes react to hovered cards) + live data conduit (packets pulse with diagram interaction).
    - `04 ARCHITECTURE` (`#stack` → `#faq`) — layered system lattice with packets between planes.
    - `05 UPLINK` (`#off-clock`, `#contact`) — converging uplink beacon; locks red at 100%.
-   - Scroll drives the camera flight (hold near a chamber, then transit); the mouse adds a ±4° cockpit look-around. Clickable beacons in the margins fire local scan pulses.
-   - Events: `scan:frame`, `scan:focus`, `world:pulse` `{ sector, index? }`, `world:camera` `{ z }`, `dossier:inspect` `{ sector }`, `dossier:decoded`.
-2. **Mission telemetry HUD** (`Progress.astro`, `Nav.astro`) — current sector ID, live Z-depth, clickable 5-sector waypoint radar, `EXPLORED 0% → 100%`, and `[SFX: OFF / ON]`. State lives in `src/scripts/mission.ts` (visited + inspected sectors, sessionStorage).
+   - Scroll drives the camera flight (hold near a chamber, then transit); the mouse adds a ±4° cockpit look-around, and acceleration pitches / banks the craft. Clickable beacons in the margins fire local scan pulses.
+   - **Station gates** (one wireframe gate per checkpoint, `dockZ` / `stationAt` in `sectors.ts`): radar lock while the camera holds in a station's zone; `[ SCAN STATION ]` sends a red scan frame through the gate and marks the sector inspected.
+   - **Piloting** (`src/scripts/pilot.ts`): thrust drives the *page scroll* with inertia (W/S, ArrowDown/ArrowUp, HUD thrusters: hold = thrust, tap = glide to next station), so camera, HUD and folios never drift apart. Wheel/touch always take over.
+   - Events: `scan:frame`, `scan:focus`, `world:pulse` `{ sector, index? }`, `world:camera` `{ z }`, `dossier:inspect` `{ sector }`, `dossier:decoded`, `station:scan` `{ sector }`, `pilot:thrust` `{ dir }`.
+   - **One WebGL context** lives in `src/scripts/gl.ts` (shared renderer + single frame loop). The world is the main job; 3D diagrams are passes that render into a corner of the same renderer and copy to their own 2D canvas.
+2. **Mission telemetry HUD** (`Progress.astro`, `Nav.astro`) — current sector ID, live Z-depth, `VEL` and `NEXT STN` readouts, radar lock + thrusters + `[ SCAN STATION ]`, clickable 5-sector waypoint radar, `EXPLORED 0% → 100%`, and `[SFX: OFF / ON]`. State lives in `src/scripts/mission.ts` (visited + inspected sectors, sessionStorage).
 3. **Procedural audio** (`src/scripts/sfx.ts` over `src/scripts/sound.ts`) — Web Audio only, no files, silent until the visitor turns SFX on: radar tick on each LiDAR sweep, relay click on waypoints/card hover, warm confirmation at `100% DOSSIER DECODED`.
-4. **Interactive artifacts** — "Lens Stack" tilt on project cards (`Work`, `CaseStudy`) and "Exploded Isometric" layers with red packets (`BloodBankDiagram`, `DiabetesDiagram`), both reporting to the world (`world:pulse`) and the mission (`dossier:inspect`).
+4. **Interactive artifacts** — "Lens Stack" tilt on project cards (`Work`, `CaseStudy`) and real 3D exploded diagrams (`BloodBankDiagram`, `DiabetesDiagram` → `ExplodedStack.astro` + `src/scripts/exploded.ts`): plates, slab nodes and conduits in Three.js with OrbitControls (wheel zoom only once engaged) and CSS2D labels; `[ INJECT PACKET ]` / `[ RESET CAMERA ]` / `[ VIEW: 3D ⇄ FLAT ]`. Each diagram is one model that also prints the flat SVG fallback. Both report to the world (`world:pulse`) and the mission (`dossier:inspect`).
 
 ## Commands
 

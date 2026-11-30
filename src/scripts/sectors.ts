@@ -26,3 +26,21 @@ export const chamberZ = (i: number) => -i * SPACING;
 
 export const sectorOfFolio = (folio: string | undefined) =>
   folio ? SECTORS.findIndex((s) => s.folios.includes(folio)) : -1;
+
+// ---------------------------------------------------------------------------
+// Stations: one per chamber. The craft docks at `dockZ` (the camera's hold
+// point), and holds a radar lock while it is inside the station's hold zone
+// (the stretch of Z the camera covers while a chamber's folios are read; see
+// cameraZ in ./mission). Everything here is pure, so the HUD and the 3D world
+// agree on locks without talking to each other.
+// ---------------------------------------------------------------------------
+export const HOLD_DEPTH = SPACING * 0.2;
+
+export const dockZ = (i: number) => chamberZ(i) + VIEW;
+
+/** The station whose hold zone contains z, or -1 while in transit. */
+export const stationAt = (z: number) =>
+  SECTORS.findIndex((_, i) => z <= dockZ(i) + 2 && z >= dockZ(i) - HOLD_DEPTH);
+
+/** The next station ahead of z (toward -Z), or -1 past the last dock. */
+export const nextStation = (z: number) => SECTORS.findIndex((_, i) => dockZ(i) < z - 0.5);

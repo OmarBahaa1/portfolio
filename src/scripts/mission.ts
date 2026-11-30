@@ -48,6 +48,14 @@ export function measure() {
   end = document.documentElement.scrollHeight;
 }
 
+/** Scroll position that docks the craft at station i: the sector's first folio
+ *  near the top of the viewport, its chamber in the hold zone. */
+export function dockY(i: number) {
+  if (!starts.length) measure();
+  const k = Math.max(0, Math.min(N - 1, i));
+  return k === 0 ? 0 : Math.max(0, Math.round(starts[k] - window.innerHeight * 0.2));
+}
+
 const ease = (x: number) => x * x * (3 - 2 * x);
 
 // Hold near a chamber for most of its sector, then fly to the next one.

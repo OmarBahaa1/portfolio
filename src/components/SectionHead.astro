@@ -4,9 +4,10 @@
 interface Props { n: string; title: string; id: string; kicker?: string; note?: string; noteN?: number }
 const { n, title, id, kicker, note, noteN } = Astro.props;
 ---
-<header class="reveal relative mb-12 md:mb-16">
-  <div class="flex items-center gap-3 border-t border-rule-strong pt-3">
-    <span class="caption-3 font-mono text-accent">§{n}</span>
+<header class="reveal relative mb-12 md:mb-16" data-morph-head>
+  <div class="sec-row relative flex items-center gap-3 border-t border-rule-strong pt-3">
+    <span class="sec-rule" aria-hidden="true"></span>
+    <span class="sec-n caption-3 font-mono text-accent">§{n}</span>
     <span class="caption-4 font-mono uppercase tracking-wider text-faint">{kicker ?? title}</span>
   </div>
   <h2 id={id} class="heading-4 md:heading-2 mt-6 max-w-[680px]">
@@ -22,6 +23,25 @@ const { n, title, id, kicker, note, noteN } = Astro.props;
 </header>
 
 <style>
+  /* Morph choreography (src/scripts/morph.ts sets --m 0 → 1 as the header
+     glides out of depth): the rule draws across from the § mark, the mark
+     slides along it, and the kicker follows. Without JS or under reduced
+     motion, the plain border-top rule shows and nothing moves. */
+  .sec-rule { display: none; }
+  :global(.morph-on) .sec-row { border-top-color: transparent; }
+  :global(.morph-on) .sec-rule {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    background: var(--rule-strong);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--m, 1));
+  }
+  :global(.morph-on) .sec-n { transform: translateX(calc((1 - var(--m, 1)) * -32px)); }
+  :global(.morph-on) .sec-row > :last-child { opacity: var(--m, 1); transform: translateX(calc((1 - var(--m, 1)) * 24px)); }
   .sn-ref {
     margin-left: 4px;
     font-family: var(--font-mono);

@@ -34,7 +34,7 @@ const links = [
           <a
             href={l.href}
             data-nav={l.id}
-            data-sfx="page"
+            data-sfx="thrust"
             class="nav-link title-4 block rounded-full px-3 py-2 text-muted transition-colors duration-300 ease-weighted hover:bg-sunken hover:text-ink active:scale-[0.98] aria-[current=true]:bg-sunken aria-[current=true]:text-ink"
           >{l.label}</a>
         </li>
@@ -48,7 +48,7 @@ const links = [
       aria-pressed="false"
       aria-label="Telemetry sounds"
       title="Telemetry sounds"
-      class="caption-4 flex h-10 items-center rounded-full px-3 font-mono uppercase text-muted transition-colors duration-300 ease-weighted hover:bg-sunken hover:text-ink active:scale-[0.98] min-[1536px]:hidden"
+      class="caption-4 flex h-10 items-center rounded-full px-3 font-mono uppercase text-muted transition-colors duration-300 ease-weighted hover:bg-sunken hover:text-ink active:scale-[0.98] min-[1200px]:hidden"
     >
       <span aria-hidden="true">[SFX:&nbsp;</span><span class="sound-icon-off">OFF</span><span class="sound-icon-on text-accent">ON</span><span aria-hidden="true">]</span>
     </button>
@@ -98,7 +98,7 @@ const links = [
         <a
           href={l.href}
           data-nav={l.id}
-          data-sfx="page"
+          data-sfx="thrust"
           class="heading-4 flex items-baseline gap-3 border-b border-rule py-3 transition-colors duration-300 ease-weighted hover:text-accent aria-[current=true]:text-accent"
         >
           <span class="caption-4 font-mono text-faint">§{l.n}</span>
@@ -150,8 +150,8 @@ const links = [
   const root = document.documentElement;
 
   // Sound toggle: off by default, choice persisted, audio unlocked by this click
-  // One visible switch at a time: the nav bar below 1536px, the telemetry HUD
-  // from 1536px up. Every [data-sound-toggle] drives the same state.
+  // One visible switch at a time: the nav bar below 1200px, the telemetry HUD
+  // from 1200px up. Every [data-sound-toggle] drives the same state.
   const soundBtns = document.querySelectorAll<HTMLButtonElement>("[data-sound-toggle]");
   const syncSound = () => soundBtns.forEach((b) => b.setAttribute("aria-pressed", String(isSoundOn())));
   syncSound();

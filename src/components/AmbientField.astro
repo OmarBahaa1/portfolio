@@ -7,8 +7,12 @@
 
 <script>
   import { startMission } from "../scripts/mission";
+  import { startMorph } from "../scripts/morph";
 
   startMission();
+  // Page-side Morph choreography: § headers and blocks glide out of depth in
+  // step with the world's morph core. Plain DOM, so it runs without WebGL too.
+  startMorph();
 
   const cv = document.querySelector<HTMLCanvasElement>("[data-field]");
   const boot = () => {

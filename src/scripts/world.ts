@@ -10,15 +10,24 @@
 //   04 ARCHITECTURE  three-layer system lattice, packets between planes.
 //   05 UPLINK        converging beacon rings; lock red once decoded.
 //
-// Plus: a survey-point depth field along the whole flight, a doorway frame
-// before each chamber, and one clickable beacon per chamber in the margins.
+// Plus: a morph core (one point swarm ahead of the craft that reshapes from
+// each chamber's form into the next during transit), a survey-point depth
+// field along the whole flight, a wireframe
+// station gate at each checkpoint (radar lock, SCAN STATION sweep), and one
+// clickable beacon per chamber in the margins.
 //
-// Budget: one context, DPR ≤ 1.5, ~25 draw calls, loop paused when the tab is
-// hidden, still frames (no flight, no sweep) under prefers-reduced-motion.
+// The craft: the camera flies on the page scroll (driven by the wheel, or by
+// thrust from ./pilot), with inertia, a nose dip / lift under acceleration and
+// a gentle bank with the cockpit look-around.
+//
+// Budget: the site's one WebGL context (./gl, shared with the 3D diagrams),
+// DPR ≤ 1.5, ~35 draw calls, loop paused when the tab is hidden, still frames
+// (no flight, no sweep, no pitch or bank) under prefers-reduced-motion.
 
-import type { LineBasicMaterial, Matrix4, Object3D, Vector3 } from "three";
-import { SECTORS, VIEW, chamberZ, sectorOfFolio } from "./sectors";
+import type { Group, LineBasicMaterial, LineLoop, Matrix4, Object3D, Vector3 } from "three";
+import { SECTORS, SPACING, VIEW, chamberZ, dockZ, sectorOfFolio, stationAt } from "./sectors";
 import { locate, measure, getState } from "./mission";
+import { getGL, request, setMain } from "./gl";
 import { sfx } from "./sfx";
 
 type ScanBox = { x: number; y: number; w: number; h: number; state: "off" | "scan" | "lock"; conf: number };
@@ -26,15 +35,9 @@ type ScanFrame = { live: boolean; boxes: ScanBox[] };
 type Chamber = { group: Object3D; z: number; update: (t: number, dt: number) => void };
 
 export async function bootWorld(cv: HTMLCanvasElement) {
-  const THREE = await import("three");
-
-  let renderer: InstanceType<typeof THREE.WebGLRenderer>;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "low-power" });
-  } catch {
-    return; // No WebGL: the HUD and page still work; the desk is the fallback.
-  }
-  renderer.setClearColor(0x000000, 0);
+  const gl = await getGL();
+  if (!gl) return; // No WebGL: the HUD and page still work; the desk is the fallback.
+  const { THREE, renderer } = gl;
 
   const html = document.documentElement;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -171,33 +174,90 @@ export async function bootWorld(cv: HTMLCanvasElement) {
     }
     return pos;
   };
-  let field = inkPoints(buildField(), { role: "faint", size: 1, alpha: 0.5, near: 16, far: 130, crosses: true });
+  let field = inkPoints(buildField(), { role: "faint", size: 1, alpha: 0.68, near: 16, far: 130, crosses: true });
   scene.add(field);
 
   // =========================================================================
-  // Doorways: corner brackets the camera flies through before each chamber,
-  // with tick marks counting the sector number.
+  // Station gates: one wireframe gate per checkpoint, GATE_AHEAD in front of
+  // the dock, sized so its brackets line the viewport edges while docked (the
+  // folio covers the middle). Each is distinct: corner chamfer, tick count and
+  // a glyph in the margin for the chamber's work. A radar lock tints the gate
+  // red; SCAN STATION sends a red scan frame through it toward the craft;
+  // scanned stations keep red rear brackets.
   // =========================================================================
-  const doorways: Object3D[] = [];
-  for (let i = 1; i < N; i++) {
-    const v: number[] = [];
-    const L = 0.16;                      // bracket arm, as a fraction of the half-size
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-      v.push(sx, sy, 0, sx * (1 - L), sy, 0);
-      v.push(sx, sy, 0, sx, sy * (1 - L), 0);
+  const GATE_AHEAD = 32;       // gate distance from the docked camera
+  const GATE_DEPTH = 3.2;      // front-to-rear brackets
+  type Gate = {
+    g: Group; frame: Group; front: LineBasicMaterial; rear: LineBasicMaterial;
+    glyph: Object3D; glyphMat: LineBasicMaterial;
+    sweep: LineLoop; sweepMat: LineBasicMaterial; sweepAge: number; lock: number; side: number;
+  };
+  const edgesOf = (geo: ConstructorParameters<typeof THREE.EdgesGeometry>[0]) => new THREE.EdgesGeometry(geo, 20);
+  const glyphGeos = [
+    edgesOf(new THREE.IcosahedronGeometry(0.9, 0)),          // 01 scan: a sensed solid
+    edgesOf(new THREE.TorusGeometry(0.8, 0.14, 4, 20)),      // 02 trajectory: an orbit
+    edgesOf(new THREE.BoxGeometry(1.2, 1.2, 1.2)),           // 03 field work: an artifact
+    edgesOf(new THREE.BoxGeometry(1.5, 0.1, 1.5)),           // 04 architecture: stacked planes
+    edgesOf(new THREE.ConeGeometry(0.65, 1.6, 6, 1, true)),  // 05 uplink: an antenna
+  ];
+  const gates: Gate[] = SECTORS.map((_, i) => {
+    const g = new THREE.Group();
+    g.position.z = dockZ(i) - GATE_AHEAD;
+    const frame = new THREE.Group();
+    g.add(frame);
+    const L = 0.2;                     // bracket arm, as a fraction of the half-size
+    const c = [0, 0.05, 0.09, 0.03, 0.12][i] ?? 0.06;   // corner chamfer: each gate cut differently
+    const ring = (z: number) => {
+      const v: number[] = [];
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        v.push(sx * (1 - L), sy, z, sx * (1 - c), sy, z);
+        if (c > 0) v.push(sx * (1 - c), sy, z, sx, sy * (1 - c), z);
+        v.push(sx, sy * (1 - c), z, sx, sy * (1 - L), z);
+      }
+      return v;
+    };
+    const fv = ring(0);
+    for (let k = 0; k <= i; k++) {     // station ticks, left edge
+      const y = 0.42 - k * 0.045;
+      fv.push(-1, y, 0, -1 + 0.025, y, 0);
     }
-    for (let k = 0; k <= i; k++) {       // sector ticks, top left
-      const x = -1 + 0.05 + k * 0.025;
-      v.push(x, 0.93, 0, x, 0.86, 0);
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
-    const door = new THREE.LineSegments(geo, lineMat("ink", 0.55));
-    door.position.z = chamberZ(i) + 72;
-    door.frustumCulled = false;
-    scene.add(door);
-    doorways.push(door);
-  }
+    for (const sx of [-1, 1]) fv.push(sx, 0.06, 0, sx, -0.06, 0, sx, 0, 0, sx * 0.96, 0, 0);   // lock marks, mid edges
+    const rv = ring(-GATE_DEPTH);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) rv.push(sx, sy * (1 - c), 0, sx, sy * (1 - c), -GATE_DEPTH);   // struts
+    const seg = (v: number[], m: LineBasicMaterial) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+      const o = new THREE.LineSegments(geo, m);
+      o.frustumCulled = false;
+      frame.add(o);
+    };
+    const front = lineMat("ink", 0.78);
+    const rear = lineMat("faint", 0.8);
+    seg(fv, front);
+    seg(rv, rear);
+    const glyphMat = lineMat("ink", 0.95);
+    let glyph: Object3D;
+    if (i === 3) {
+      glyph = new THREE.Group();
+      for (const y of [-0.6, 0, 0.6]) {
+        const p = new THREE.LineSegments(glyphGeos[3], glyphMat);
+        p.position.y = y;
+        glyph.add(p);
+      }
+    } else glyph = new THREE.LineSegments(glyphGeos[i], glyphMat);
+    glyph.rotation.set(0.4, 0.5, 0);
+    g.add(glyph);
+    const sweepMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, color: C.accent });
+    const sweep = new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1, -1, 0), new THREE.Vector3(1, -1, 0), new THREE.Vector3(1, 1, 0), new THREE.Vector3(-1, 1, 0)]),
+      sweepMat,
+    );
+    sweep.visible = false;
+    sweep.frustumCulled = false;
+    frame.add(sweep);
+    scene.add(g);
+    return { g, frame, front, rear, glyph, glyphMat, sweep, sweepMat, sweepAge: 9, lock: 0, side: i % 2 ? 1 : -1 };
+  });
 
   // =========================================================================
   // 01 · SCAN — LiDAR point cloud pinned to the hero
@@ -300,10 +360,11 @@ export async function bootWorld(cv: HTMLCanvasElement) {
 
         vec4 mv = viewMatrix * wp;
         gl_Position = projectionMatrix * mv;
-        float size = mix(2.0, 1.4, isFloor) * (1.0 + band * 1.3 + lift * 0.7 + focus * 0.35);
+        // Sized and inked to read as crisp architectural ink in the open launch bay.
+        float size = mix(2.7, 1.8, isFloor) * (1.0 + band * 1.7 + lift * 0.7 + focus * 0.35);
         gl_PointSize = uPx * size * (uDist / max(-mv.z, 0.1));
         vHot = clamp(max(band, max(focus * 0.85, lift * 0.55)), 0.0, 1.0);
-        vAlpha = rim * mix(0.4, 0.85, res) * mix(1.0, 0.6, isFloor) + band * 0.35;
+        vAlpha = rim * mix(0.62, 1.0, res) * mix(1.0, 0.72, isFloor) + band * 0.55;
       }
     `,
     fragmentShader: /* glsl */ `
@@ -313,7 +374,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
       varying float vAlpha;
       void main() {
         float r = length(gl_PointCoord - 0.5);
-        float a = (1.0 - smoothstep(0.32, 0.5, r)) * vAlpha;
+        float a = (1.0 - smoothstep(0.38, 0.5, r)) * min(vAlpha, 1.0);
         if (a < 0.01) discard;
         gl_FragColor = vec4(mix(uInk, uAccent, vHot), a);
       }
@@ -383,6 +444,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
   const SWEEP = 4.6, HOLD = 4.2, DECAY = 1.2, GAP = 0.5;
   const CYCLE = SWEEP + HOLD + DECAY + GAP;
   let lastCycle = -1;
+  let scanT0 = 0;            // PULSE SCAN restarts the sweep from here
   const scanAt = (time: number) => {
     const c = time % CYCLE;
     if (c < SWEEP) return { scan: -SCAN_EDGE + (c / SWEEP) * SCAN_EDGE * 2, decay: 0 };
@@ -396,6 +458,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
   // =========================================================================
   const chambers: Chamber[] = [];
   const pulse = { artifact: -1, artifactHeat: [0, 0, 0, 0, 0, 0], conduit: 0 };
+  const conduitSpan = { zA: 0, zB: 0 };   // set by chamber 03
 
   // ---- 02 · TRAJECTORY: orbital timeline path ------------------------------
   {
@@ -410,10 +473,10 @@ export async function bootWorld(cv: HTMLCanvasElement) {
     const path = curve.getSpacedPoints(900);
     const pp = new Float32Array(path.length * 3);
     path.forEach((p, i) => p.toArray(pp, i * 3));
-    g.add(inkPoints(pp, { size: 1.3, alpha: 0.85, near: 6, far: 120 }));
+    g.add(inkPoints(pp, { size: 1.3, alpha: 1, near: 6, far: 120 }));
     const ringGeo = circle(0.9, 32);
     for (let k = 1; k < 9; k++) {
-      const ring = new THREE.LineLoop(ringGeo, lineMat("ink", 0.7));
+      const ring = new THREE.LineLoop(ringGeo, lineMat("ink", 0.88));
       ring.position.copy(curve.getPointAt(k / 9));
       g.add(ring);
     }
@@ -447,7 +510,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
       new THREE.CylinderGeometry(1.3, 1.3, 2.8, 10, 1), new THREE.TetrahedronGeometry(2.2), new THREE.TorusGeometry(1.5, 0.45, 5, 12),
     ];
     geos.forEach((geo, i) => {
-      const mat = lineMat("ink", 0.7);
+      const mat = lineMat("ink", 0.88);
       const obj = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), mat);
       const side = i % 2 ? -1 : 1;
       const y = 6 - Math.floor(i / 2) * 6;
@@ -459,11 +522,12 @@ export async function bootWorld(cv: HTMLCanvasElement) {
     // Conduit: four rails along the floor with red packets flowing down them.
     const rails: number[] = [];
     const zA = z0 + 70, zB = z0 - 90;
+    conduitSpan.zA = zA; conduitSpan.zB = zB;
     for (const [x, y] of [[-1.4, -9.6], [1.4, -9.6], [-1.4, -12.4], [1.4, -12.4]]) rails.push(x, y, zA, x, y, zB);
     for (let z = zA; z > zB; z -= 6) rails.push(-1.4, -9.6, z, 1.4, -9.6, z);   // sleepers
     const railGeo = new THREE.BufferGeometry();
     railGeo.setAttribute("position", new THREE.Float32BufferAttribute(rails, 3));
-    g.add(new THREE.LineSegments(railGeo, lineMat("ink", 0.45)));
+    g.add(new THREE.LineSegments(railGeo, lineMat("ink", 0.62)));
     const PK = 18;
     const pk = new Float32Array(PK * 3);
     const packets = inkPoints(pk, { role: "accent", size: 2.2, alpha: 1, near: 4, far: 140 });
@@ -488,7 +552,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
           const h = (pulse.artifactHeat[i] += (target - pulse.artifactHeat[i]) * (1 - Math.pow(0.004, dt)));
           it.mat.userData.hot = h > 0.01;
           it.mat.color.lerpColors(C.ink, C.accent, h);
-          it.mat.opacity = 0.7 + h * 0.3;
+          it.mat.opacity = 0.88 + h * 0.12;
           it.obj.scale.setScalar(1 + h * 0.25);
           it.obj.rotation.y += dt * (0.12 + h * 1.4);
           it.obj.rotation.x += dt * 0.05;
@@ -514,11 +578,11 @@ export async function bootWorld(cv: HTMLCanvasElement) {
       const e = half + 1.4;
       const outline = new THREE.LineLoop(
         new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-e, y, -e), new THREE.Vector3(e, y, -e), new THREE.Vector3(e, y, e), new THREE.Vector3(-e, y, e)]),
-        lineMat("ink", 0.6),
+        lineMat("ink", 0.78),
       );
       lattice.add(outline);
     }
-    lattice.add(inkPoints(new Float32Array(nodes), { size: 1.3, alpha: 0.7, near: 6, far: 120 }));
+    lattice.add(inkPoints(new Float32Array(nodes), { size: 1.3, alpha: 0.88, near: 6, far: 120 }));
     const links: [Vector3, Vector3][] = [];
     const lv: number[] = [];
     for (let k = 0; k < 14; k++) {
@@ -530,7 +594,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
     }
     const linkGeo = new THREE.BufferGeometry();
     linkGeo.setAttribute("position", new THREE.Float32BufferAttribute(lv, 3));
-    lattice.add(new THREE.LineSegments(linkGeo, lineMat("faint", 0.8)));
+    lattice.add(new THREE.LineSegments(linkGeo, lineMat("faint", 0.95)));
     const pk = new Float32Array(links.length * 3);
     const packets = inkPoints(pk, { role: "accent", size: 2.2, alpha: 1, near: 4, far: 140 });
     lattice.add(packets);
@@ -558,7 +622,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
     const g = new THREE.Group();
     const top = new THREE.Vector3(0, 3, z0);
     const mast = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -14, z0), top]);
-    g.add(new THREE.Line(mast, lineMat("ink", 0.6)));
+    g.add(new THREE.Line(mast, lineMat("ink", 0.78)));
     const beams: number[] = [];
     for (let k = 0; k < 10; k++) {
       const a = (k / 10) * Math.PI * 2;
@@ -566,17 +630,17 @@ export async function bootWorld(cv: HTMLCanvasElement) {
     }
     const beamGeo = new THREE.BufferGeometry();
     beamGeo.setAttribute("position", new THREE.Float32BufferAttribute(beams, 3));
-    g.add(new THREE.LineSegments(beamGeo, lineMat("faint", 0.45)));
+    g.add(new THREE.LineSegments(beamGeo, lineMat("faint", 0.62)));
     const RINGS = 7;
     const ringGeo = circle(1, 64);
     const rings = Array.from({ length: RINGS }, () => {
-      const m = lineMat("ink", 0.6);
+      const m = lineMat("ink", 0.78);
       const r = new THREE.LineLoop(ringGeo, m);
       r.position.copy(top);
       g.add(r);
       return { r, m };
     });
-    const core = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(1.2)), lineMat("ink", 0.9));
+    const core = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(1.2)), lineMat("ink", 1));
     core.position.copy(top);
     g.add(core);
     let lock = decoded ? 1 : 0;
@@ -587,7 +651,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
         rings.forEach(({ r, m }, k) => {
           const u = (k / RINGS - t * 0.08 + 10) % 1;          // shrinks toward the core: converging
           r.scale.setScalar(0.8 + u * 16);
-          m.opacity = Math.sin(u * Math.PI) * 0.7;
+          m.opacity = Math.sin(u * Math.PI) * 0.88;
           m.userData.hot = lock > 0.01;
           m.color.lerpColors(C.ink, C.accent, lock);
         });
@@ -602,13 +666,157 @@ export async function bootWorld(cv: HTMLCanvasElement) {
   }
 
   // =========================================================================
+  // Morph core: one persistent swarm of ink points that rides ahead of the
+  // craft and reshapes itself sector by sector, in step with the flight:
+  //   01 the LiDAR scene (cuboid, sphere, ring) → 02 an orbital path →
+  //   03 the artifact grid's wireframes → 04 three stacked system planes →
+  //   05 converging uplink rings on a mast.
+  // Each point carries its position in all five forms; the vertex shader
+  // blends between neighbours with a per-point stagger, so the swarm flows
+  // (arcing out and swirling round the flight axis mid-morph) instead of
+  // cross-fading. It holds a form while a chamber is read and morphs only in
+  // transit. A few points run red while they are in flight (live data).
+  // =========================================================================
+  const MORPH_AHEAD = 78;
+  const buildMorph = () => {
+    seed = 424242;
+    const M = Math.round(2600 * density());
+    const forms = Array.from({ length: 5 }, () => new Float32Array(M * 3));
+    const seeds = new Float32Array(M);
+    const v = new THREE.Vector3();
+    const put = (f: number, i: number, x: number, y: number, z: number, m?: Matrix4) => {
+      v.set(x, y, z);
+      if (m) v.applyMatrix4(m);
+      v.toArray(forms[f], i * 3);
+    };
+    const mBox = compose(-6, -1.5, -3, 0.2, 0.62, 0);
+    const mSph = compose(6, 0, 2, 0, 0, 0);
+    const mTor = compose(0, -2.5, 0, 1.45, 0, 0.1);
+    const cubes = [-10, 0, 10].flatMap((x, c) => [-4.6, 4.6].map((y, r) => compose(x, y, (c - 1) * 2, rand() * 3, 0.4 + r + c, 0)));
+    const edge = (u: number, k: number, h: number): [number, number, number] => {
+      // A point on one of a cube's 12 edges (k), at u along it.
+      const a = (k & 1 ? h : -h), b = (k & 2 ? h : -h), s = (u * 2 - 1) * h;
+      return k < 4 ? [s, a, b] : k < 8 ? [a, s, b] : [a, b, s];
+    };
+    for (let i = 0; i < M; i++) {
+      seeds[i] = rand();
+      const r = rand(), u = rand(), w = rand();
+      // 01 · SCAN
+      if (r < 0.34) {
+        const face = Math.floor(rand() * 6), hb = 3, sgn = face % 2 ? hb : -hb;
+        const a = (u * 2 - 1) * hb, b = (w * 2 - 1) * hb, ax = face >> 1;
+        if (ax === 0) put(0, i, sgn, a, b, mBox); else if (ax === 1) put(0, i, a, sgn, b, mBox); else put(0, i, a, b, sgn, mBox);
+      } else if (r < 0.68) {
+        const y = u * 2 - 1, rr = Math.sqrt(1 - y * y), th = w * Math.PI * 2;
+        put(0, i, Math.cos(th) * rr * 3.6, y * 3.6, Math.sin(th) * rr * 3.6, mSph);
+      } else {
+        const th = u * Math.PI * 2, ph = w * Math.PI * 2, R = 11 + 0.35 * Math.cos(ph);
+        put(0, i, R * Math.cos(th), R * Math.sin(th), 0.35 * Math.sin(ph), mTor);
+      }
+      // 02 · TRAJECTORY: a two-turn elliptical orbit drawn out along the flight
+      {
+        const a = u * Math.PI * 4, j = (rand() - 0.5) * 0.35;
+        put(1, i, Math.cos(a) * (15 + j), Math.sin(a) * (7 + j), (u - 0.5) * 26 + Math.sin(a * 0.5) * 2);
+      }
+      // 03 · FIELD WORK: six wireframe artifacts
+      {
+        const c = Math.floor(r * 6), [x, y, z] = edge(u, Math.floor(w * 12), 2.1);
+        put(2, i, x, y, z, cubes[c]);
+      }
+      // 04 · ARCHITECTURE: three stacked grid planes, a few links between them
+      {
+        const lvl = [-6, 0, 6][Math.floor(r * 3)];
+        const line = (Math.floor(w * 7) - 3) * 3.4, along = (u * 2 - 1) * 11;
+        if (rand() < 0.1) put(3, i, line, -6 + u * 12, (Math.floor(r * 7) - 3) * 3.4);
+        else if (rand() < 0.5) put(3, i, along, lvl, line);
+        else put(3, i, line, lvl, along);
+      }
+      // 05 · UPLINK: converging rings stepping back along a mast
+      {
+        if (r < 0.14) put(4, i, 0, -13 + u * 16, 0);
+        else {
+          const k = Math.floor(w * 7), a = u * Math.PI * 2, rad = 1.6 + k * 2.1;
+          put(4, i, Math.cos(a) * rad, 3 + Math.sin(a) * rad * 0.62, -k * 2.4);
+        }
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(forms[0], 3));
+    forms.slice(1).forEach((f, k) => geo.setAttribute(`aF${k + 1}`, new THREE.BufferAttribute(f, 3)));
+    geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+    return geo;
+  };
+  const mu = {
+    uPx: px, uMorph: { value: 0 }, uTime: { value: 0 }, uAlpha: { value: 0 },
+    uInk: { value: C.ink }, uAccent: { value: C.accent },
+  };
+  const morphCore = new THREE.Points(buildMorph(), new THREE.ShaderMaterial({
+    uniforms: mu,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      uniform float uPx, uMorph, uTime;
+      attribute vec3 aF1, aF2, aF3, aF4;
+      attribute float aSeed;
+      varying float vHot;
+      varying float vA;
+      vec3 form(float k) {
+        if (k < 0.5) return position;
+        if (k < 1.5) return aF1;
+        if (k < 2.5) return aF2;
+        if (k < 3.5) return aF3;
+        return aF4;
+      }
+      void main() {
+        float i = clamp(floor(uMorph), 0.0, 3.0);
+        float f = clamp(uMorph - i, 0.0, 1.0);
+        float s = smoothstep(0.0, 1.0, clamp(f * 1.6 - aSeed * 0.6, 0.0, 1.0));   // staggered flow
+        vec3 p = mix(form(i), form(i + 1.0), s);
+        float mid = sin(s * 3.14159265);
+        float ang = mid * (aSeed - 0.5) * 2.2;                                     // swirl round the flight axis
+        p.xy = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * p.xy;
+        p += normalize(p + vec3(0.001)) * mid * (1.5 + aSeed * 4.5);                // arc outward in transit
+        p.y += sin(uTime * 0.7 + aSeed * 40.0) * 0.06;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        vHot = mid * step(0.92, aSeed);
+        vA = 0.7 + aSeed * 0.3;
+        gl_PointSize = min(uPx * (1.1 + vHot * 1.2) * (0.8 + aSeed * 0.4) * (60.0 / max(-mv.z, 0.1)), uPx * 6.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uInk;
+      uniform vec3 uAccent;
+      uniform float uAlpha;
+      varying float vHot;
+      varying float vA;
+      void main() {
+        float a = (1.0 - smoothstep(0.32, 0.5, length(gl_PointCoord - 0.5))) * vA * uAlpha;
+        if (a < 0.01) discard;
+        gl_FragColor = vec4(mix(uInk, uAccent, vHot), a);
+      }
+    `,
+  }));
+  morphCore.frustumCulled = false;
+  scene.add(morphCore);
+  let morphScale = 1;
+  // Hold a form while a chamber is read; morph only across the transit.
+  const morphAt = (z: number) => {
+    const raw = Math.max(0, (dockZ(0) - z) / SPACING);
+    const i = Math.min(N - 1, Math.floor(raw));
+    const f = raw - i;
+    const k = i >= N - 1 ? 0 : Math.max(0, Math.min(1, (f - 0.15) / 0.85));
+    return { m: i + k * k * (3 - 2 * k), raw, transit: Math.sin(k * Math.PI) };
+  };
+
+  // =========================================================================
   // Beacons: one per chamber, in the desk margin. Hover to arm, click to
   // fire a local scan pulse (marks the sector inspected).
   // =========================================================================
   let lateral = 20;
   const beaconGeo = new THREE.EdgesGeometry(new THREE.OctahedronGeometry(1.1));
   const beacons = SECTORS.map((_, i) => {
-    const mat = lineMat("ink", 0.85);
+    const mat = lineMat("ink", 1);
     const b = new THREE.LineSegments(beaconGeo, mat);
     b.userData = { side: i % 2 ? -1 : 1, y: 4 - (i % 3) * 4, heat: 0 };
     b.position.z = chamberZ(i);
@@ -633,8 +841,16 @@ export async function bootWorld(cv: HTMLCanvasElement) {
   const layout = () => {
     lateral = marginX(VIEW);
     beacons.forEach(({ b }) => { b.position.x = b.userData.side * lateral; b.position.y = b.userData.y; });
-    const hh = halfH(VIEW - 72 + 30) * 0.92;   // doorway fills the view ~30 units before the camera reaches it
-    doorways.forEach((d) => d.scale.set(hh * (W / H), hh, 1));
+    const gh = halfH(GATE_AHEAD), gw = gh * (W / H);
+    const gm = marginX(GATE_AHEAD);
+    gates.forEach((gt) => {
+      gt.frame.scale.set(gw * 0.95, gh * 0.9, 1);
+      // Glyph in the desk margin, opposite the chamber's beacon.
+      gt.glyph.position.set(gt.side * (gm + gw * 0.95) * 0.5, gh * 0.5, 0);
+      gt.glyph.scale.setScalar(Math.max(0.6, Math.min(1.4, gw * 0.95 - gm)));
+    });
+    // The morph core reaches past the sheet into both desk margins.
+    morphScale = Math.max(0.75, Math.min(2.4, (halfH(MORPH_AHEAD) * (W / H) * 0.72) / 16));
   };
 
   // =========================================================================
@@ -679,6 +895,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
   const LENS = '[data-tilt="lens"]';
   const workFigures = () => [...document.querySelectorAll<HTMLElement>('[data-folio="work"] figure, [data-folio="work"] [data-tilt]')];
   let lastFigure: Element | null = null;
+  const conduitAt = new THREE.Vector3();
   document.addEventListener("pointerover", (e) => {
     if (e.pointerType !== "mouse" || !(e.target instanceof Element)) return;
     if (sectorOfFolio(e.target.closest<HTMLElement>("[data-folio]")?.dataset.folio) !== 2) return;
@@ -698,8 +915,33 @@ export async function bootWorld(cv: HTMLCanvasElement) {
   document.addEventListener("world:pulse", (e) => {
     const d = (e as CustomEvent<{ sector: string; index?: number; kind?: string }>).detail;
     if (d?.sector === "fieldwork") {
-      if (d.kind === "conduit") pulse.conduit = 1;
-      else if (typeof d.index === "number") pulse.artifact = d.index < 0 ? -1 : d.index % artifacts.length;
+      if (d.kind === "conduit") {
+        pulse.conduit = 1;
+        // A diagram packet crossing a layer: a ring rides the conduit just ahead of the camera.
+        if (camZ < conduitSpan.zA + 40 && camZ > conduitSpan.zB) {
+          firePulse(conduitAt.set(0, -11, Math.min(conduitSpan.zA, Math.max(conduitSpan.zB, camZ - 36))));
+        }
+      } else if (typeof d.index === "number") pulse.artifact = d.index < 0 ? -1 : d.index % artifacts.length;
+    }
+    kick();
+  });
+  const gateAt = new THREE.Vector3();
+  document.addEventListener("station:scan", (e) => {
+    const gt = gates[(e as CustomEvent<{ sector: number }>).detail?.sector];
+    if (!gt) return;
+    gt.sweepAge = 0;
+    gt.sweep.visible = !reduce.matches;
+    firePulse(gt.glyph.getWorldPosition(gateAt));
+    kick();
+  });
+  // PULSE SCAN (Hero): restart the sweep now and send a red ring across the bay.
+  // The click already played its own ping, so the cycle tick is skipped.
+  document.addEventListener("scan:pulse", () => {
+    scanT0 = t;
+    lastCycle = 0;
+    if (rig.visible) {
+      firePulse(rig.position);
+      window.setTimeout(() => { firePulse(rig.position); kick(); }, 180);
     }
     kick();
   });
@@ -712,10 +954,7 @@ export async function bootWorld(cv: HTMLCanvasElement) {
   const resize = () => {
     W = window.innerWidth;
     H = window.innerHeight;
-    const dpr = Math.min(small.matches ? 1.25 : 1.5, window.devicePixelRatio || 1);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(W, H, false);
-    px.value = dpr;
+    px.value = renderer.getPixelRatio();   // ./gl sizes the shared renderer
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
     measure();
@@ -726,6 +965,9 @@ export async function bootWorld(cv: HTMLCanvasElement) {
   let t = 0;
   let last = performance.now();
   let sentZ = NaN, sentAt = 0;
+  // Craft attitude: velocity along Z, nose pitch from acceleration, bank from the look-around.
+  let prevZ = camZ, velZ = 0, pitch = 0, bank = 0, prevMx = 0;
+  const clamp = (x: number, a: number) => Math.max(-a, Math.min(a, x));
 
   const step = () => {
     const still = reduce.matches;
@@ -740,22 +982,47 @@ export async function bootWorld(cv: HTMLCanvasElement) {
     camZ += (zTarget - camZ) * kz;
     mx += ((still ? 0 : tx) - mx) * k;
     my += ((still ? 0 : ty) - my) * k;
-    camera.position.set(mx * 0.6, -my * 0.4, camZ);
-    camera.rotation.set(-my * LOOK, -mx * LOOK, 0);
-    camera.updateMatrixWorld();
     if (!still) t += dt;
+
+    // Accelerating deeper (toward −Z) dips the nose, braking lifts it; turning
+    // the look-around banks the craft a touch. Inertia comes from the eased Z.
+    const v0 = velZ;
+    if (dt > 0) velZ += ((camZ - prevZ) / dt - velZ) * (1 - Math.pow(0.004, dt));
+    const accZ = dt > 0 ? (velZ - v0) / dt : 0;
+    const mxV = dt > 0 ? (mx - prevMx) / dt : 0;
+    prevZ = camZ;
+    prevMx = mx;
+    const ka = still ? 1 : 1 - Math.pow(0.02, dt);
+    pitch += ((still ? 0 : clamp(accZ * 0.0005, 0.05)) - pitch) * ka;
+    bank += ((still ? 0 : clamp(-mxV * 0.05, 0.035)) - bank) * ka;
+    const hum = still ? 0 : Math.sin(t * 5.3) * Math.min(Math.abs(velZ), 60) * 0.0012;
+    camera.position.set(mx * 0.6, -my * 0.4 + hum, camZ);
+    camera.rotation.set(-my * LOOK + pitch, -mx * LOOK, bank);
+    camera.updateMatrixWorld();
 
     // Only what is near the camera is drawn.
     for (const c of chambers) c.group.visible = Math.abs(c.z - camZ) < 230;
     for (const c of chambers) if (c.group.visible) c.update(t, still ? 0 : dt);
+
+    // Morph core: hidden in the launch bay (the real LiDAR rig is there), then
+    // it takes the scan's form as the craft leaves and reshapes every transit.
+    const mo = morphAt(camZ);
+    mu.uMorph.value = still ? Math.round(mo.m) : mo.m;
+    mu.uTime.value = still ? 0 : t;
+    const show = Math.min(1, Math.max(0, (mo.raw - 0.12) / 0.3));
+    mu.uAlpha.value = show * ((small.matches ? 0.2 : 0.32) + (still ? 0 : mo.transit * 0.42));
+    morphCore.visible = mu.uAlpha.value > 0.005;
+    morphCore.position.set(camera.position.x * 0.5, camera.position.y * 0.5, camZ - MORPH_AHEAD);
+    morphCore.rotation.set(0.18 + my * 0.06, (still ? 0.3 : t * 0.035) + mx * 0.18 + mo.m * 0.6, 0);
+    morphCore.scale.setScalar(morphScale);
 
     // 01 · scan rig
     const live = placeRig();
     rig.visible = live;
     frame.live = live;
     if (live) {
-      const { scan, decay } = still ? { scan: 2.4, decay: 0 } : scanAt(t);
-      const cycle = Math.floor(t / CYCLE);
+      const { scan, decay } = still ? { scan: 2.4, decay: 0 } : scanAt(t - scanT0);
+      const cycle = Math.floor((t - scanT0) / CYCLE);
       if (!still && cycle !== lastCycle) { lastCycle = cycle; sfx.radar(0.35); }
       su.uScan.value = scan;
       su.uDecay.value = decay;
@@ -800,6 +1067,32 @@ export async function bootWorld(cv: HTMLCanvasElement) {
       document.body.style.cursor = hov >= 0 ? "crosshair" : "";
       if (hov >= 0) sfx.relay();
     }
+    // Station gates: radar lock while the camera holds in a station's zone.
+    const locked = stationAt(camZ);
+    const scanned = getState().inspected;
+    gates.forEach((gt, i) => {
+      const d = camZ - gt.g.position.z;
+      gt.g.visible = d > 2 && d < 210;
+      gt.lock += ((locked === i ? 1 : 0) - gt.lock) * (still ? 1 : 1 - Math.pow(0.02, dt));
+      const hot = gt.lock > 0.01;
+      gt.front.userData.hot = hot;
+      gt.front.color.lerpColors(C.ink, C.accent, gt.lock * 0.85);
+      gt.front.opacity = 0.78 + gt.lock * 0.22;
+      gt.rear.userData.hot = scanned[i];
+      gt.rear.color.copy(scanned[i] ? C.accent : C.faint);
+      gt.glyphMat.userData.hot = hot;
+      gt.glyphMat.color.lerpColors(C.ink, C.accent, gt.lock);
+      if (!still) gt.glyph.rotation.y += dt * (0.25 + gt.lock * 0.9);
+      if (gt.sweepAge < 1.3) {
+        gt.sweepAge += dt;
+        const u = Math.min(1, gt.sweepAge / 1.3);
+        gt.sweep.position.z = -GATE_DEPTH + u * (GATE_AHEAD * 0.7 + GATE_DEPTH);   // rushes toward the craft
+        gt.sweepMat.opacity = Math.sin(u * Math.PI) * 0.9;
+        gt.sweepMat.color.copy(C.accent);
+        if (u >= 1) gt.sweep.visible = false;
+      }
+    });
+
     for (const p of pulseRings) {
       if (p.age > 1.2) { p.r.visible = false; continue; }
       p.age += dt;
@@ -821,30 +1114,28 @@ export async function bootWorld(cv: HTMLCanvasElement) {
     return !still;
   };
 
-  let raf = 0;
-  const loop = () => {
-    raf = 0;
-    if (step() && !document.hidden) raf = requestAnimationFrame(loop);
-  };
+  // The shared loop (./gl) runs this as its main job, after any diagram pass.
+  let running = false;
+  const job = () => (running = step());
+  setMain(job);
   function kick() {
-    if (raf || document.hidden) return;
-    last = performance.now();
-    raf = requestAnimationFrame(loop);
+    if (!running) { last = performance.now(); running = true; }
+    request(job);
   }
 
   window.addEventListener("resize", () => { resize(); kick(); }, { passive: true });
   window.addEventListener("scroll", kick, { passive: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick();
-  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
   reduce.addEventListener("change", kick);
   wide.addEventListener("change", kick);
   small.addEventListener("change", () => {
     cloud.geometry.dispose();
     cloud.geometry = buildScan();
+    morphCore.geometry.dispose();
+    morphCore.geometry = buildMorph();
     scene.remove(field);
     field.geometry.dispose();
-    field = inkPoints(buildField(), { role: "faint", size: 1, alpha: 0.5, near: 16, far: 130, crosses: true });
+    field = inkPoints(buildField(), { role: "faint", size: 1, alpha: 0.68, near: 16, far: 130, crosses: true });
     scene.add(field);
     resize();
     kick();
