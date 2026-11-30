@@ -184,7 +184,8 @@
 .folio { overflow-x: clip; }
 .folio-sheet {
   isolation: isolate;
-  background: var(--paper);
+  /* Thin paper: the mission world reads through faintly, copy stays at full contrast */
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
   /* A stack of sheets shows at the bottom right edge */
   box-shadow:
     0 18px 36px -28px var(--sheet-shadow),

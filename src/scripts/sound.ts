@@ -5,10 +5,10 @@
 // Sounds caused by scrolling pass { passive: true }: they only play once a
 // click has already unlocked audio, and never try to start it themselves.
 //
-// Elements opt into a voice with data-sfx="tick | paper | toggle | page | none".
+// Elements opt into a voice with data-sfx="tick | paper | toggle | page | relay | none".
 // Links, buttons and <summary> without data-sfx play the default tick.
 
-export type Voice = "tick" | "paper" | "toggle" | "spatial" | "detent" | "chord" | "page";
+export type Voice = "tick" | "paper" | "toggle" | "spatial" | "detent" | "chord" | "page" | "radar" | "relay" | "decoded";
 type Opts = { passive?: boolean; pan?: number; pitch?: number };
 
 const KEY = "sound";
@@ -156,10 +156,32 @@ const voices: Record<Voice, (c: AudioContext, t: number, o: Opts) => void> = {
     });
     tone(c, t, { type: "sine", from: 261.63, to: 261.63, peak: 0.03, attack: 0.02, decay: 0.7 }); // C4 body
   },
+  // Radar tick: a short sine ping that drops a fifth, with a faint dry
+  // return a beat later, as if off the far wall of the chamber.
+  radar(c, t, o) {
+    const near = panner(c, o.pan ?? 0);
+    tone(c, t, { type: "sine", from: 1760, to: 1175, peak: 0.022, attack: 0.002, decay: 0.09 }, near);
+    burst(c, t, { type: "bandpass", freq: 5200, q: 8, peak: 0.012, decay: 0.01 }, near);
+    tone(c, t + 0.16, { type: "sine", from: 1760, to: 1175, peak: 0.006, attack: 0.002, decay: 0.08 }, near);
+  },
+  // Relay click: two hard contacts a few milliseconds apart (armature closing,
+  // then the contact bouncing), with a low body thunk.
+  relay(c, t) {
+    burst(c, t, { type: "bandpass", freq: 2400, q: 4, peak: 0.06, decay: 0.008 });
+    burst(c, t + 0.011, { type: "bandpass", freq: 3100, q: 5, peak: 0.025, decay: 0.006 });
+    tone(c, t, { type: "square", from: 140, to: 90, peak: 0.01, attack: 0.001, decay: 0.025 });
+  },
+  // Decoded: a soft two-note rise (fifth to octave) over a warm sustained root.
+  decoded(c, t) {
+    tone(c, t, { type: "sine", from: 392, to: 392, peak: 0.04, attack: 0.02, decay: 0.5 });            // G4
+    tone(c, t + 0.14, { type: "sine", from: 523.25, to: 523.25, peak: 0.045, attack: 0.02, decay: 1.1 }); // C5
+    tone(c, t + 0.14, { type: "triangle", from: 1046.5, to: 1046.5, peak: 0.006, attack: 0.02, decay: 0.5 });
+    tone(c, t, { type: "sine", from: 130.81, to: 130.81, peak: 0.035, attack: 0.05, decay: 1.4 });       // C3 body
+  },
 };
 
 // Minimum gap per voice, so fast input never stacks into a buzz.
-const gap: Record<Voice, number> = { tick: 40, paper: 40, toggle: 120, spatial: 90, detent: 28, chord: 400, page: 160 };
+const gap: Record<Voice, number> = { tick: 40, paper: 40, toggle: 120, spatial: 90, detent: 28, chord: 400, page: 160, radar: 300, relay: 60, decoded: 2000 };
 
 export function play(voice: Voice, o: Opts = {}) {
   if (!isSoundOn()) return;
@@ -179,6 +201,6 @@ export function initSound() {
     const el = e.target.closest<HTMLElement>("[data-sfx], a[href], button, summary");
     if (!el) return;
     const v = el.dataset.sfx ?? "tick";
-    if (v === "tick" || v === "paper" || v === "toggle" || v === "page") play(v);
+    if (v === "tick" || v === "paper" || v === "toggle" || v === "page" || v === "relay") play(v);
   });
 }

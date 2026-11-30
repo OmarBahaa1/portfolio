@@ -1,15 +1,27 @@
 ---
-// Guided journey: a bookmark ribbon naming the current folio, a § rail on
-// wide screens, and a hairline progress bar on smaller ones.
+// Mission telemetry HUD.
+// - Wide screens: a printed telemetry card on the right: current sector,
+//   live camera Z, a waypoint radar + clickable sector list, EXPLORED %, SFX.
+// - Medium screens: a one-line telemetry strip at the bottom left.
+// - Small screens: the hairline progress bar.
+// The folio bookmark ribbon (top left) is kept on every size.
 import { folios } from "../data/site";
+import { SECTORS } from "../scripts/sectors";
+
+// Radar blips on an outward spiral: deeper sectors sit further out.
+const blips = SECTORS.map((s, i) => {
+  const a = ((-90 + i * 72) * Math.PI) / 180;
+  const r = 12 + i * 7.5;
+  return { ...s, x: +(Math.cos(a) * r).toFixed(2), y: +(Math.sin(a) * r).toFixed(2) };
+});
 ---
-<div class="pointer-events-none fixed inset-x-0 top-0 z-[55] h-0.5 xl:hidden" aria-hidden="true">
+<div class="pointer-events-none fixed inset-x-0 top-0 z-[55] h-0.5 md:hidden" aria-hidden="true">
   <div data-progress="x" class="h-full origin-left bg-accent" style="transform: scaleX(0)"></div>
 </div>
 
 <!-- Bookmark ribbon: hangs from the top edge and follows the current folio -->
 <div class="pointer-events-none fixed left-3 top-0 z-[45] flex items-start gap-3 md:left-6" aria-hidden="true">
-  <div data-ribbon class="ribbon flex w-8 flex-col items-center bg-accent pb-5 pt-3 text-accent-ink">
+  <div data-ribbon data-folios={JSON.stringify(folios)} class="ribbon flex w-8 flex-col items-center bg-accent pb-5 pt-3 text-accent-ink">
     <span class="caption-5 font-mono opacity-80">fol.</span>
     <span data-ribbon-n class="caption-3 font-mono">01</span>
   </div>
@@ -19,30 +31,68 @@ import { folios } from "../data/site";
   >Folio 01 — Abstract</span>
 </div>
 
-<nav aria-label="Sections" class="rail fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:block">
-  <div class="rail-panel flex items-stretch gap-3 rounded-xl border border-transparent p-2">
-    <ol class="flex flex-col gap-1">
-      {folios.map((f) => (
+<!-- Telemetry card (≥1536px, where the desk margin can hold it) -->
+<aside data-hud class="hud fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 min-[1536px]:block" aria-label="Mission telemetry">
+  <div class="hud-card w-[172px] rounded-lg border border-rule p-3 font-mono">
+    <div class="caption-5 flex items-center justify-between uppercase tracking-wider text-faint">
+      <span>Telemetry</span>
+      <span class="flex items-center gap-1.5"><span class="hud-live" aria-hidden="true"></span>Live</span>
+    </div>
+
+    <div class="mt-2 border-t border-rule pt-2" aria-live="polite">
+      <p class="caption-5 uppercase tracking-wider text-faint">Sector</p>
+      <p class="caption-3 uppercase text-ink"><span data-hud-id>01</span> · <span data-hud-label>{SECTORS[0].label}</span></p>
+    </div>
+    <p class="caption-5 num mt-1 flex justify-between text-faint" aria-hidden="true">
+      <span>Z-DEPTH</span><span data-hud-z class="text-ink">+40.0</span>
+    </p>
+
+    <svg class="hud-radar mt-3 block w-full" viewBox="-52 -52 104 104" aria-hidden="true">
+      <circle r="49" class="radar-ring" />
+      <circle r="33" class="radar-ring" />
+      <circle r="17" class="radar-ring" />
+      <path d="M-52 0H52M0 -52V52" class="radar-ring" />
+      <g class="radar-sweep"><path d="M0 0L0 -49" /></g>
+      <polyline points={blips.map((b) => `${b.x},${b.y}`).join(" ")} class="radar-route" />
+      {blips.map((b, i) => (
+        <g data-blip={i} transform={`translate(${b.x} ${b.y})`} class="blip">
+          <circle r="5.5" class="blip-halo" />
+          <circle r="2.6" class="blip-dot" />
+          <text x="5" y="-5" class="blip-id">{b.id}</text>
+        </g>
+      ))}
+    </svg>
+
+    <ol class="mt-2 flex flex-col">
+      {SECTORS.map((s, i) => (
         <li>
-          <a
-            href={`#${f.id}`}
-            data-rail={f.id}
-            data-n={f.n}
-            data-label={f.label}
-            data-sfx="page"
-            class="rail-link flex items-center justify-end gap-3 rounded-sm px-1 py-1 font-mono active:translate-y-px"
-          >
-            <span class="rail-label caption-4 uppercase tracking-wider text-muted">{f.label}</span>
-            <span class="rail-num caption-3 w-6 text-right text-faint">§{f.sec}</span>
+          <a href={`#${s.folios[0]}`} data-waypoint={i} data-sfx="relay" class="waypoint caption-4 flex items-center gap-2 rounded-sm px-1 py-0.5 uppercase">
+            <span class="wp-id text-faint">{s.id}.</span>
+            <span class="wp-label flex-1 text-muted">{s.label}</span>
+            <span class="wp-state" aria-hidden="true"></span>
           </a>
         </li>
       ))}
     </ol>
-    <div class="relative w-px overflow-hidden bg-rule" aria-hidden="true">
-      <div data-progress="y" class="absolute inset-0 origin-top bg-accent" style="transform: scaleY(0)"></div>
+
+    <div class="mt-3 border-t border-rule pt-2">
+      <p class="caption-5 flex justify-between uppercase tracking-wider text-faint">
+        <span data-hud-explored-label>Explored</span><span data-hud-explored class="num text-ink">0%</span>
+      </p>
+      <div class="mt-1 h-0.5 bg-rule"><div data-hud-bar class="h-full origin-left bg-accent" style="transform: scaleX(0)"></div></div>
+      <p data-hud-decoded class="hud-decoded caption-5 mt-2 uppercase tracking-wider text-accent">■ 100% Dossier decoded</p>
     </div>
+
+    <button type="button" data-sound-toggle data-sfx="none" aria-pressed="false" aria-label="Telemetry sounds" class="hud-sfx caption-4 mt-3 w-full rounded-sm border border-rule px-2 py-1 text-left uppercase">
+      [SFX: <span class="sound-icon-off">OFF</span><span class="sound-icon-on text-accent">ON</span>]
+    </button>
   </div>
-</nav>
+</aside>
+
+<!-- Telemetry strip (md → 1536px) -->
+<p class="hud-strip caption-5 num pointer-events-none fixed bottom-3 left-3 z-40 hidden rounded-sm border border-rule px-2 py-1 font-mono uppercase text-muted md:block min-[1536px]:hidden" aria-hidden="true">
+  <span class="text-accent">S<span data-hud-id>01</span></span> <span data-hud-label>{SECTORS[0].label}</span> · Z <span data-hud-z>+40.0</span> · <span data-hud-explored>0%</span>
+</p>
 
 <style>
   /* A silk bookmark: square top, notched tail */
@@ -63,73 +113,151 @@ import { folios } from "../data/site";
   }
   .ribbon-label.is-shown { opacity: 1; transform: none; }
 
-  .rail-panel { transition: background-color 300ms var(--ease-weighted), border-color 300ms var(--ease-weighted); }
-  .rail:hover .rail-panel,
-  .rail:focus-within .rail-panel {
-    background: var(--nav-bg);
-    border-color: var(--rule);
-    backdrop-filter: blur(12px);
+  /* ---- Telemetry card: printed on paper, one hairline, no glow ---------- */
+  .hud-card,
+  .hud-strip {
+    background: var(--panel-bg);
+    box-shadow: 0 18px 36px -30px var(--sheet-shadow);
   }
-
-  .rail-num { transition: color 300ms var(--ease-weighted); }
-  .rail-link:hover .rail-num { color: var(--ink); }
-  .rail-link[aria-current="true"] .rail-num { color: var(--accent); }
-
-  /* Labels stay out of the margin until asked for, so they never cover the text. */
-  .rail-label {
-    opacity: 0;
-    transform: translateX(8px);
-    transition: opacity 300ms var(--ease-weighted), transform 500ms var(--ease-weighted), color 300ms var(--ease-weighted);
+  .hud-live {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--accent);
+    animation: hud-blink 1600ms steps(2, jump-none) infinite;
   }
-  .rail:hover .rail-label,
-  .rail:focus-within .rail-label { opacity: 1; transform: none; }
-  .rail-link:hover .rail-label,
-  .rail-link[aria-current="true"] .rail-label { color: var(--ink); }
+  @keyframes hud-blink { 50% { opacity: 0.25; } }
 
-  /* With a wide margin there is room to keep the current section named. */
-  @media (min-width: 1536px) {
-    .rail-link[aria-current="true"] .rail-label { opacity: 1; transform: none; }
-  }
+  .radar-ring { fill: none; stroke: var(--rule); stroke-width: 0.6; }
+  .radar-route { fill: none; stroke: var(--faint); stroke-width: 0.6; stroke-dasharray: 1.5 2; }
+  .radar-sweep { animation: radar-spin 4s linear infinite; transform-origin: 0 0; }
+  .radar-sweep path { stroke: var(--accent); stroke-width: 0.8; opacity: 0.8; }
+  @keyframes radar-spin { to { transform: rotate(360deg); } }
+
+  .blip-halo { fill: none; stroke: var(--accent); stroke-width: 0.6; opacity: 0; transition: opacity 300ms var(--ease-weighted); }
+  .blip-dot { fill: var(--paper); stroke: var(--faint); stroke-width: 0.8; transition: fill 300ms var(--ease-weighted), stroke 300ms var(--ease-weighted); }
+  .blip-id { font: 500 6px var(--font-mono); fill: var(--faint); }
+  .blip.is-visited .blip-dot { fill: var(--ink); stroke: var(--ink); }
+  .blip.is-inspected .blip-dot { fill: var(--ink); stroke: var(--accent); stroke-width: 1.4; }
+  .blip.is-current .blip-dot { fill: var(--accent); stroke: var(--accent); }
+  .blip.is-current .blip-halo { opacity: 1; }
+  .blip.is-current .blip-id { fill: var(--accent); }
+
+  .waypoint { transition: background-color 200ms var(--ease-weighted); }
+  .waypoint:hover { background: var(--sunken); }
+  .waypoint:hover .wp-label { color: var(--ink); }
+  .waypoint[aria-current="true"] .wp-id,
+  .waypoint[aria-current="true"] .wp-label { color: var(--accent); }
+  /* State glyph: · unvisited, ○ visited, ● inspected */
+  .wp-state::before { content: "·"; color: var(--faint); }
+  .waypoint.is-visited .wp-state::before { content: "○"; color: var(--muted); }
+  .waypoint.is-inspected .wp-state::before { content: "●"; color: var(--ink); }
+
+  .hud-decoded { display: none; }
+  .hud.is-decoded .hud-decoded { display: block; animation: decoded-in 900ms var(--ease-weighted); }
+  @keyframes decoded-in { from { opacity: 0; letter-spacing: 0.3em; } to { opacity: 1; } }
+
+  .hud-sfx { color: var(--muted); transition: background-color 200ms var(--ease-weighted), color 200ms var(--ease-weighted); }
+  .hud-sfx:hover { background: var(--sunken); color: var(--ink); }
 
   @media (prefers-reduced-motion: reduce) {
-    .rail-label, .ribbon-label { transform: none; transition: opacity 300ms var(--ease-weighted); }
+    .ribbon-label { transform: none; transition: opacity 300ms var(--ease-weighted); }
     .ribbon.is-dropping { animation: none; }
+    .radar-sweep, .hud-live { animation: none; }
+    .hud.is-decoded .hud-decoded { animation: none; }
   }
 </style>
 
 <script>
   import { play } from "../scripts/sound";
+  import { sfx } from "../scripts/sfx";
+  import { onMission, startMission } from "../scripts/mission";
+  import { SECTORS } from "../scripts/sectors";
 
-  // Reading progress: one rAF per frame at most, never work on every scroll event.
+  startMission();
+
+  // ---- Hairline reading progress (small screens) ---------------------------
   const bars = document.querySelectorAll<HTMLElement>("[data-progress]");
   let queued = false;
   const paint = () => {
     queued = false;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    bars.forEach((b) => { b.style.transform = b.dataset.progress === "x" ? `scaleX(${p})` : `scaleY(${p})`; });
+    bars.forEach((b) => { b.style.transform = `scaleX(${p})`; });
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
   window.addEventListener("scroll", queue, { passive: true });
   window.addEventListener("resize", queue, { passive: true });
   paint();
 
-  // Current folio, read where the eye sits: the middle band of the viewport.
-  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-rail]")];
+  // ---- Telemetry ------------------------------------------------------------
+  const hud = document.querySelector<HTMLElement>("[data-hud]");
+  const all = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
+  const ids = all("[data-hud-id]");
+  const labels = all("[data-hud-label]");
+  const zs = all("[data-hud-z]");
+  const explored = all("[data-hud-explored]");
+  const bar = document.querySelector<HTMLElement>("[data-hud-bar]");
+  const blips = all("[data-blip]");
+  const waypoints = all("[data-waypoint]");
+
+  const fmtZ = (z: number) => `${z < 0 ? "−" : "+"}${Math.abs(z).toFixed(1)}`;
+  const setText = (els: HTMLElement[], v: string) => els.forEach((el) => { if (el.textContent !== v) el.textContent = v; });
+
+  // Z shows the camera's actual (eased) depth when the 3D world is running,
+  // and the mission's target depth when it is not.
+  let worldZ = false;
+  document.addEventListener("world:camera", (e) => {
+    worldZ = true;
+    setText(zs, fmtZ((e as CustomEvent<{ z: number }>).detail.z));
+  });
+
+  let lastSector = -1;
+  let wasDecoded: boolean | null = null;
+  onMission((s) => {
+    const sec = SECTORS[s.sector];
+    setText(ids, sec.id);
+    setText(labels, sec.label);
+    if (!worldZ) setText(zs, fmtZ(s.z));
+    setText(explored, `${s.explored}%`);
+    if (bar) bar.style.transform = `scaleX(${s.explored / 100})`;
+    blips.forEach((b, i) => {
+      b.classList.toggle("is-current", i === s.sector);
+      b.classList.toggle("is-visited", s.visited[i]);
+      b.classList.toggle("is-inspected", s.inspected[i]);
+    });
+    waypoints.forEach((w, i) => {
+      w.setAttribute("aria-current", String(i === s.sector));
+      w.classList.toggle("is-visited", s.visited[i]);
+      w.classList.toggle("is-inspected", s.inspected[i]);
+    });
+    if (lastSector !== -1 && s.sector !== lastSector) sfx.relay();
+    lastSector = s.sector;
+    hud?.classList.toggle("is-decoded", s.decoded);
+    if (wasDecoded === false && s.decoded) {
+      // The decode moment is announced once; on later visits the state just shows.
+      hud?.querySelector("[data-hud-decoded]")?.setAttribute("role", "status");
+    }
+    wasDecoded = s.decoded;
+  });
+
+  waypoints.forEach((w) => w.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") sfx.relay(); }));
+
+  // ---- Bookmark ribbon: the current folio -----------------------------------
   const ribbon = document.querySelector<HTMLElement>("[data-ribbon]")!;
   const ribbonN = document.querySelector<HTMLElement>("[data-ribbon-n]")!;
   const label = document.querySelector<HTMLElement>("[data-ribbon-label]")!;
+  const folios: { id: string; n: string; label: string }[] = JSON.parse(ribbon.dataset.folios ?? "[]");
   let current = "top";
   let hideLabel = 0;
 
   const mark = (id: string) => {
     if (id === current) return;
     current = id;
-    const link = links.find((l) => l.dataset.rail === id);
-    links.forEach((l) => l.setAttribute("aria-current", String(l === link)));
-    if (!link) return;
-    ribbonN.textContent = link.dataset.n ?? "";
-    label.textContent = `Folio ${link.dataset.n} — ${link.dataset.label}`;
+    const f = folios.find((x) => x.id === id);
+    if (!f) return;
+    ribbonN.textContent = f.n;
+    label.textContent = `Folio ${f.n} — ${f.label}`;
     ribbon.classList.remove("is-dropping");
     void ribbon.offsetWidth; // restart the drop
     ribbon.classList.add("is-dropping");
@@ -139,7 +267,6 @@ import { folios } from "../data/site";
     // Turning to a new chapter rustles a page. Passive: scrolling never starts audio.
     play("page", { passive: true });
   };
-  links.find((l) => l.dataset.rail === "top")?.setAttribute("aria-current", "true");
 
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(

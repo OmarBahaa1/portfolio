@@ -6,25 +6,46 @@ import avatar from "../assets/figs/omar-avatar.webp";
 
 // Illustrative confidence values for the diagram (not recorded data): all 15 frames clear the 0.65 threshold.
 const frames = [0.71, 0.78, 0.69, 0.83, 0.88, 0.74, 0.91, 0.86, 0.79, 0.93, 0.87, 0.9, 0.84, 0.95, 0.92];
+
+// Depth Scan overlay: decorative detector labels for the three point-cloud
+// objects AmbientField draws (same order). Boxes are positioned per frame
+// from the projected 3D bounds it publishes as `scan:frame`.
+const scanObjects = [
+  { id: "obj_01", kind: "cuboid" },
+  { id: "obj_02", kind: "sphere" },
+  { id: "obj_03", kind: "torus" },
+];
 ---
 <section id="top" aria-labelledby="hero-title" class="relative">
-  <div class="mx-auto max-w-6xl px-4 pb-12 pt-10 md:px-8 md:pb-16 md:pt-16">
+  <!-- Depth Scan overlay: sits above the sheet, beneath the content -->
+  <div data-scan-overlay class="scan-overlay pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    {scanObjects.map((o) => (
+      <div class="scan-box" data-scan-box data-id={o.id} data-state="off">
+        <span class="scan-c tl"></span><span class="scan-c tr"></span><span class="scan-c bl"></span><span class="scan-c br"></span>
+        <span class="scan-tag caption-5 font-mono"><span class="scan-id">{o.id}</span> · {o.kind} · <span data-conf class="num">0.00</span></span>
+      </div>
+    ))}
+    <div class="scan-reticle" data-scan-reticle></div>
+  </div>
+
+  <div class="relative mx-auto max-w-6xl px-4 pb-12 pt-10 md:px-8 md:pb-16 md:pt-16">
 
     <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
       <div class="lg:col-span-7">
-        <p class="caption-1 inline-flex items-center gap-2 text-muted">
-          <span class="relative flex size-2" aria-hidden="true">
+        <p class="caption-3 flex max-w-[680px] items-center gap-3 font-mono uppercase tracking-wider text-muted">
+          <span class="relative flex size-2 shrink-0" aria-hidden="true">
             <span class="status-ping absolute inline-flex size-full rounded-full bg-accent"></span>
             <span class="relative inline-flex size-2 rounded-full bg-accent"></span>
           </span>
-          {profile.status}
+          <span>{profile.status}</span>
+          <span class="h-px min-w-8 flex-1 bg-rule" aria-hidden="true"></span>
         </p>
 
-        <h1 id="hero-title" class="heading-3 sm:heading-2 xl:heading-1 hero-ink mt-6 max-w-[680px] pb-2">
+        <h1 id="hero-title" data-scan-anchor="sm" class="heading-3 sm:heading-2 xl:heading-1 hero-ink mt-8 max-w-[680px] pb-2 md:mt-10">
           I build web apps<br /> and AI systems<br /> that are correct<br /> by construction.
         </h1>
 
-        <div class="mt-6 flex max-w-[680px] items-start gap-4 sm:gap-6">
+        <div class="mt-8 flex max-w-[680px] items-start gap-4 sm:gap-6">
           <!-- Fig. 0 -->
           <figure class="w-20 shrink-0 sm:w-28">
             <div class="rounded-lg border border-rule bg-surface p-1">
@@ -49,32 +70,44 @@ const frames = [0.71, 0.78, 0.69, 0.83, 0.88, 0.74, 0.91, 0.86, 0.79, 0.93, 0.87
           </p>
         </div>
 
-        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <!-- Primary CTA: on hover the sheet lifts off an accent registration plate -->
           <a
             href={mailto}
-            class="button-md group inline-flex items-center gap-2 rounded-lg bg-ink px-3 py-2 text-paper transition-transform duration-500 ease-weighted hover:-translate-y-0.5 active:translate-y-px"
+            class="cta-press button-md group relative isolate inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-paper"
           >
             <Icon name="envelope" size={18} />
             Email me about a role
-            <span class="transition-transform duration-500 ease-weighted group-hover:translate-x-0.5"><Icon name="arrowRight" size={16} /></span>
+            <span class="cta-arrow inline-flex"><Icon name="arrowRight" size={16} /></span>
           </a>
           <span class="caption-2 inline-flex items-center gap-2 text-faint">
             <Icon name="mapPin" size={16} /> {profile.location} · {profile.workMode}
           </span>
         </div>
 
-        <ul class="caption-4 mt-12 flex flex-wrap gap-x-4 gap-y-2 font-mono text-muted" aria-label="Highlights">
-          <li><span class="text-ink">96.2%</span> mAP₅₀ on a custom YOLOv8 model</li>
-          <li aria-hidden="true" class="text-rule">/</li>
-          <li><span class="text-ink">1st place</span>, IEEE AI &amp; CV Camp</li>
-          <li aria-hidden="true" class="text-rule">/</li>
-          <li><span class="text-ink">2×</span> NASA Space Apps</li>
-        </ul>
+        <!-- Highlights: a glass ledger that tilts in 3D toward the cursor.
+             Figures sit on a raised plane (translateZ) above their labels. -->
+        <div class="tilt-stage mt-14 max-w-[680px] md:mt-16" data-tilt>
+          <ul class="glass-ledger grid grid-cols-1 rounded-xl sm:grid-cols-3" aria-label="Highlights">
+            <li class="ledger-cell flex items-baseline gap-3 border-b border-rule px-4 py-3 sm:block sm:border-b-0 sm:py-4">
+              <span class="ledger-fig title-1 num block shrink-0 font-mono text-ink">96.2%</span>
+              <span class="ledger-label caption-4 block font-mono text-muted sm:mt-1">mAP₅₀ on a custom YOLOv8 model</span>
+            </li>
+            <li class="ledger-cell flex items-baseline gap-3 border-b border-rule px-4 py-3 sm:block sm:border-b-0 sm:border-l sm:py-4">
+              <span class="ledger-fig title-1 num block shrink-0 font-mono text-ink">1st place</span>
+              <span class="ledger-label caption-4 block font-mono text-muted sm:mt-1"><span class="sr-only">, </span>IEEE AI &amp; CV Camp</span>
+            </li>
+            <li class="ledger-cell flex items-baseline gap-3 px-4 py-3 sm:block sm:border-l sm:border-rule sm:py-4">
+              <span class="ledger-fig title-1 num block shrink-0 font-mono text-ink">2×</span>
+              <span class="ledger-label caption-4 block font-mono text-muted sm:mt-1">NASA Space Apps</span>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <!-- Fig. 1: the debounce rule as a live simulation -->
-      <figure class="lg:col-span-5 lg:pt-2" data-debounce data-state="locked" data-frames={JSON.stringify(frames)}>
-        <div class="rounded-xl border border-rule bg-surface p-2">
+      <figure class="fig-depth lg:col-span-5 lg:pt-2" data-scan-anchor="lg" data-debounce data-state="locked" data-frames={JSON.stringify(frames)}>
+        <div class="glass-frame rounded-xl p-2">
           <div class="rounded-sm border border-rule bg-paper p-4 md:p-6">
             <div class="flex items-center justify-between">
               <span class="caption-3 font-mono uppercase tracking-wider text-faint">Rule 1 · Debounce</span>
@@ -239,6 +272,209 @@ const frames = [0.71, 0.78, 0.69, 0.83, 0.88, 0.74, 0.91, 0.86, 0.79, 0.93, 0.87
   .tau-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   .sim-btn:focus-visible { outline-offset: 2px; }
 
+  /* Primary CTA — the hero's one focal detail. The ink sheet lifts up-left
+     while an accent plate shifts the other way beneath it, revealing a hard 4px
+     print-registration offset. No blur, no glow. */
+  .cta-press {
+    transition: transform 500ms var(--ease-weighted);
+  }
+  .cta-press::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: transform 500ms var(--ease-weighted);
+  }
+  .cta-arrow { transition: transform 500ms var(--ease-weighted); }
+  .cta-press:hover,
+  .cta-press:focus-visible { transform: translate(-2px, -2px); }
+  .cta-press:hover::before,
+  .cta-press:focus-visible::before { transform: translate(4px, 4px); }
+  .cta-press:hover .cta-arrow,
+  .cta-press:focus-visible .cta-arrow { transform: translateX(3px); }
+  /* Press: the sheet lands back on the plate */
+  .cta-press:active { transform: none; transition-duration: 120ms; }
+  .cta-press:active::before { transform: none; transition-duration: 120ms; }
+  .cta-press:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+  /* ---------------------------------------------------------------- */
+  /* Spatial depth                                                    */
+  /* ---------------------------------------------------------------- */
+
+  /* Let the 3D field read through the hero sheet only. Kept high enough
+     that body copy stays at full contrast. */
+  :global(.folio-sheet:has(#hero-title)) {
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+  }
+  /* Desktop: the copy column stays near-opaque; the sheet thins toward the
+     right so the Depth Scan reads through around Fig. 1. */
+  @media (min-width: 1024px) {
+    :global(.folio-sheet:has(#hero-title)) {
+      background: linear-gradient(90deg,
+        color-mix(in srgb, var(--paper) 90%, transparent) 0%,
+        color-mix(in srgb, var(--paper) 90%, transparent) 40%,
+        color-mix(in srgb, var(--paper) 50%, transparent) 47%,
+        color-mix(in srgb, var(--paper) 50%, transparent) 100%);
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Depth Scan overlay: projected 2D bounding boxes + cursor reticle  */
+  /* ---------------------------------------------------------------- */
+  .scan-overlay { opacity: 0; transition: opacity 600ms var(--ease-weighted); }
+  .scan-overlay.is-live { opacity: 1; }
+
+  .scan-box {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--ink);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-weighted), color 250ms var(--ease-weighted);
+    will-change: transform;
+  }
+  .scan-box[data-state="scan"] { opacity: 0.55; }
+  .scan-box[data-state="lock"],
+  .scan-box[data-state="focus"] { opacity: 1; }
+  .scan-box[data-state="focus"] { color: var(--accent); }
+
+  /* While the plane is still crossing: a faint dashed hull */
+  .scan-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 300ms var(--ease-weighted);
+  }
+  .scan-box[data-state="scan"]::before { opacity: 1; }
+
+  /* Corner brackets: snap in from slightly outside when the box locks */
+  .scan-c {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 0 solid currentColor;
+    transition: transform 500ms var(--ease-weighted);
+  }
+  .scan-c.tl { left: 0; top: 0; border-top-width: 1.5px; border-left-width: 1.5px; transform: translate(-6px, -6px); }
+  .scan-c.tr { right: 0; top: 0; border-top-width: 1.5px; border-right-width: 1.5px; transform: translate(6px, -6px); }
+  .scan-c.bl { left: 0; bottom: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; transform: translate(-6px, 6px); }
+  .scan-c.br { right: 0; bottom: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; transform: translate(6px, 6px); }
+  .scan-box[data-state="lock"] .scan-c,
+  .scan-box[data-state="focus"] .scan-c { transform: none; }
+
+  /* Detector tag: placed on the corner facing away from Fig. 1 */
+  .scan-tag {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    margin-bottom: 6px;
+    padding: 0 4px;
+    border-radius: 2px;
+    white-space: nowrap;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    transition: color 250ms var(--ease-weighted), background-color 250ms var(--ease-weighted);
+  }
+  .scan-box[data-v="bottom"] .scan-tag { bottom: auto; top: 100%; margin: 6px 0 0; }
+  .scan-box[data-h="right"] .scan-tag { left: auto; right: 0; }
+  .scan-box[data-state="focus"] .scan-tag { color: var(--accent-ink); background: var(--accent); }
+  .scan-id { color: var(--ink); }
+  .scan-box[data-state="focus"] .scan-id { color: inherit; }
+
+  /* Reticle: appears only near a locked detection */
+  .scan-reticle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    border: 1px solid var(--accent);
+    border-radius: 9999px;
+    opacity: 0;
+    transition: opacity 250ms var(--ease-weighted), scale 300ms var(--ease-weighted);
+  }
+  .scan-reticle::before,
+  .scan-reticle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: var(--accent);
+  }
+  .scan-reticle::before { width: 40px; height: 1px; margin: 0 0 0 -20px; mask: linear-gradient(90deg, #000 0 10px, transparent 10px 30px, #000 30px); }
+  .scan-reticle::after { width: 1px; height: 40px; margin: -20px 0 0 0; mask: linear-gradient(180deg, #000 0 10px, transparent 10px 30px, #000 30px); }
+  .scan-reticle.is-near { opacity: 0.7; }
+  .scan-reticle.is-on { opacity: 1; scale: 0.72; }
+
+  /* Glass: translucent surface, one hairline, a lit top edge. Blur is
+     confined to these two small panels so the WebGL layer stays cheap. */
+  .glass-ledger,
+  .glass-frame {
+    position: relative;
+    background: color-mix(in srgb, var(--surface) 62%, transparent);
+    border: 1px solid color-mix(in srgb, var(--rule) 90%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    backdrop-filter: blur(10px) saturate(1.1);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--paper) 70%, transparent),
+      0 24px 48px -36px var(--sheet-shadow, rgb(0 0 0 / 0.35));
+  }
+
+  /* Tilt stage: perspective lives on the parent, rotation on the ledger. */
+  .tilt-stage { perspective: 900px; }
+  .glass-ledger {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lx: 50%;
+    --ly: 50%;
+    --light: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    will-change: transform;
+  }
+  .ledger-cell { transform-style: preserve-3d; }
+  .ledger-fig { transform: translateZ(28px); }
+  .ledger-label { transform: translateZ(12px); }
+
+  /* Cursor-reactive light: a soft accent sheen plus a brighter hairline
+     that follows the pointer around the panel edge. */
+  .glass-ledger::before,
+  .glass-ledger::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--light);
+    transition: opacity 400ms var(--ease-weighted);
+  }
+  .glass-ledger::before {
+    background: radial-gradient(320px circle at var(--lx) var(--ly),
+      color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
+  }
+  .glass-ledger::after {
+    padding: 1px;
+    background: radial-gradient(180px circle at var(--lx) var(--ly),
+      color-mix(in srgb, var(--accent) 70%, transparent), transparent 75%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  /* Fig. 1 floats on its own plane with a gentle counter-parallax. */
+  .fig-depth {
+    --px: 0px;
+    --py: 0px;
+    transform: translate3d(var(--px), var(--py), 0);
+    will-change: transform;
+  }
+
   .status-ping { animation: ping 2400ms var(--ease-weighted) infinite; }
   @keyframes ping {
     0% { transform: scale(1); opacity: 0.6; }
@@ -252,11 +488,152 @@ const frames = [0.71, 0.78, 0.69, 0.83, 0.88, 0.74, 0.91, 0.86, 0.79, 0.93, 0.87
     .js [data-debounce]:not(.is-live) .lock-badge { animation: none; opacity: 1; }
     [data-state="locked"].is-live .lock-badge { animation: none; }
     .status-ping { animation: none; opacity: 0; }
+    .cta-press, .cta-press::before, .cta-arrow { transition: none; }
+    .glass-ledger { transform: none; }
+    .ledger-fig, .ledger-label { transform: none; }
+    .fig-depth { transform: none; }
+    .scan-overlay, .scan-box, .scan-box::before, .scan-c, .scan-tag, .scan-reticle { transition: none; }
   }
 </style>
 
 <script>
   import { play } from "../scripts/sound";
+
+  // Depth Scan overlay. AmbientField publishes the projected 2D bounds of each
+  // point-cloud object every frame (`scan:frame`); this pins the HTML boxes to
+  // them, places the reticle, and reports which detection the cursor is on
+  // (`scan:focus` back to the 3D scene, `dossier:inspect` for the journey HUD).
+  {
+    type ScanBox = { x: number; y: number; w: number; h: number; state: "off" | "scan" | "lock"; conf: number };
+    type ScanFrame = { live: boolean; boxes: ScanBox[] };
+
+    const hero = document.querySelector<HTMLElement>("section#top");
+    const overlay = hero?.querySelector<HTMLElement>("[data-scan-overlay]");
+    if (hero && overlay) {
+      const els = [...overlay.querySelectorAll<HTMLElement>("[data-scan-box]")];
+      const confEls = els.map((el) => el.querySelector<HTMLElement>("[data-conf]")!);
+      const reticle = overlay.querySelector<HTMLElement>("[data-scan-reticle]")!;
+      const wide = window.matchMedia("(min-width: 1024px)");
+      const shown = els.map(() => ({ conf: "" }));
+      const inspected = new Set<string>();
+
+      let boxes: ScanBox[] = [];
+      let px = -1e4, py = -1e4, blocked = false, focus = -1;
+
+      const setFocus = (i: number) => {
+        if (i === focus) return;
+        focus = i;
+        document.dispatchEvent(new CustomEvent("scan:focus", { detail: { index: i } }));
+        const id = i >= 0 ? els[i].dataset.id : undefined;
+        if (id && !inspected.has(id)) {
+          inspected.add(id);
+          document.dispatchEvent(new CustomEvent("dossier:inspect", { detail: { sector: "scan", item: id } }));
+        }
+      };
+
+      const track = (o: DOMRect) => {
+        let near = false, hit = -1, hitArea = Infinity;
+        if (!blocked) {
+          boxes.forEach((b, i) => {
+            if (b.state !== "lock") return;
+            const pad = 40;
+            if (px > b.x - pad && px < b.x + b.w + pad && py > b.y - pad && py < b.y + b.h + pad) near = true;
+            // Nested boxes: the tightest one under the cursor wins.
+            if (px > b.x && px < b.x + b.w && py > b.y && py < b.y + b.h && b.w * b.h < hitArea) {
+              hit = i;
+              hitArea = b.w * b.h;
+            }
+          });
+        }
+        setFocus(hit);
+        reticle.style.transform = `translate3d(${(px - o.left).toFixed(1)}px, ${(py - o.top).toFixed(1)}px, 0)`;
+        reticle.classList.toggle("is-near", near);
+        reticle.classList.toggle("is-on", hit >= 0);
+      };
+
+      document.addEventListener("scan:frame", (ev) => {
+        const f = (ev as CustomEvent<ScanFrame>).detail;
+        overlay.classList.toggle("is-live", f.live);
+        if (!f.live) { boxes = []; setFocus(-1); return; }
+        boxes = f.boxes;
+
+        const o = overlay.getBoundingClientRect();
+        const anchor = hero.querySelector<HTMLElement>(`[data-scan-anchor="${wide.matches ? "lg" : "sm"}"]`);
+        const a = anchor?.getBoundingClientRect() ?? o;
+        const ax = a.left + a.width / 2;
+        const ay = a.top + a.height / 2;
+
+        f.boxes.forEach((b, i) => {
+          const el = els[i];
+          if (!el) return;
+          el.style.transform = `translate3d(${(b.x - o.left).toFixed(1)}px, ${(b.y - o.top).toFixed(1)}px, 0)`;
+          el.style.width = `${b.w.toFixed(1)}px`;
+          el.style.height = `${b.h.toFixed(1)}px`;
+          const state = b.state === "lock" && i === focus ? "focus" : b.state;
+          if (el.dataset.state !== state) el.dataset.state = state;
+          // Tag on the corner facing away from the anchor, so Fig. 1 never covers it.
+          const v = b.y + b.h / 2 > ay ? "bottom" : "top";
+          const h = b.x + b.w / 2 > ax ? "right" : "left";
+          if (el.dataset.v !== v) el.dataset.v = v;
+          if (el.dataset.h !== h) el.dataset.h = h;
+          const c = b.conf.toFixed(2);
+          if (shown[i].conf !== c) confEls[i].textContent = shown[i].conf = c;
+        });
+        track(o);
+      });
+
+      hero.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        px = e.clientX;
+        py = e.clientY;
+        // Over Fig. 1, the ledger or a control, the cursor belongs to that, not the scan.
+        blocked = !!(e.target as Element).closest(".fig-depth, .glass-ledger, a, button, input, label");
+      });
+      hero.addEventListener("pointerleave", () => { px = py = -1e4; });
+    }
+  }
+
+  // Spatial depth: the ledger tilts toward the cursor and catches light;
+  // Fig. 1 drifts a few pixels the other way. Mouse only, eased, and idle
+  // (no rAF) once settled. Off under prefers-reduced-motion.
+  {
+    const hero = document.querySelector<HTMLElement>("section#top");
+    const ledger = document.querySelector<HTMLElement>(".glass-ledger");
+    const fig = document.querySelector<HTMLElement>(".fig-depth");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (hero && ledger && fig) {
+      const MAX = 7; // deg
+      let tx = 0, ty = 0, x = 0, y = 0, lit = 0, litT = 0, raf = 0;
+      const tick = () => {
+        x += (tx - x) * 0.12;
+        y += (ty - y) * 0.12;
+        lit += (litT - lit) * 0.12;
+        ledger.style.setProperty("--rx", `${(-y * MAX).toFixed(2)}deg`);
+        ledger.style.setProperty("--ry", `${(x * MAX).toFixed(2)}deg`);
+        ledger.style.setProperty("--light", lit.toFixed(3));
+        fig.style.setProperty("--px", `${(-x * 6).toFixed(2)}px`);
+        fig.style.setProperty("--py", `${(-y * 6).toFixed(2)}px`);
+        const settled = Math.abs(tx - x) < 0.001 && Math.abs(ty - y) < 0.001 && Math.abs(litT - lit) < 0.002;
+        raf = settled ? 0 : requestAnimationFrame(tick);
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+      hero.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse" || reduce.matches) return;
+        // Tilt follows the cursor across the whole hero, centred on the ledger.
+        const r = ledger.getBoundingClientRect();
+        const h = hero.getBoundingClientRect();
+        tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (h.width / 2)));
+        ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (h.height / 2)));
+        ledger.style.setProperty("--lx", `${e.clientX - r.left}px`);
+        ledger.style.setProperty("--ly", `${e.clientY - r.top}px`);
+        const near = e.clientX > r.left - 80 && e.clientX < r.right + 80 && e.clientY > r.top - 80 && e.clientY < r.bottom + 80;
+        litT = near ? 1 : 0;
+        kick();
+      });
+      hero.addEventListener("pointerleave", () => { tx = ty = 0; litT = 0; kick(); });
+    }
+  }
 
   const fig = document.querySelector<HTMLElement>("[data-debounce]");
   if (fig) {

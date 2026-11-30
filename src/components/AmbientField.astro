@@ -1,170 +1,20 @@
 ---
-// Ambient coordinate field: engineering paper behind the page.
-// Three depth layers drift at different rates with scroll and cursor, so the
-// page reads as a surface moving over a deeper grid. Draws only while
-// something is moving, then stops. Static under prefers-reduced-motion.
+// Mounts the Mission World (src/scripts/world.ts): the site's single WebGL
+// canvas, fixed behind the folio sheets. Three.js loads when the page is idle,
+// so it never competes with first paint. Without WebGL the desk colour shows.
 ---
-<canvas data-field class="pointer-events-none fixed inset-0 -z-10 block h-full w-full" aria-hidden="true"></canvas>
+<canvas data-field class="pointer-events-none fixed inset-0 -z-10 block h-full w-full opacity-0 transition-opacity duration-1000" aria-hidden="true"></canvas>
 
 <script>
+  import { startMission } from "../scripts/mission";
+
+  startMission();
+
   const cv = document.querySelector<HTMLCanvasElement>("[data-field]");
-  const g = cv?.getContext("2d");
-  if (cv && g) {
-    const html = document.documentElement;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let W = 0, H = 0;
-    let rule = "#d8d4c9", faint = "#8a877f", accent = "#c8102e";
-
-    // Motion state
-    let lastY = window.scrollY;
-    let vel = 0;                 // smoothed scroll velocity, px per frame
-    let mx = 0, my = 0;          // eased cursor parallax, -1..1
-    let tx = 0, ty = 0;          // cursor parallax target
-    let cx = -1e4, cy = -1e4;    // cursor position for node glow
-    let queued = false;
-
-    const readColors = () => {
-      const s = getComputedStyle(html);
-      rule = s.getPropertyValue("--rule").trim() || rule;
-      faint = s.getPropertyValue("--faint").trim() || faint;
-      accent = s.getPropertyValue("--accent").trim() || accent;
-    };
-
-    const resize = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    // Stable pseudo random value per world cell, so the network never reshuffles.
-    const hash = (i: number, j: number) => {
-      let h = (i * 374761393 + j * 668265263) | 0;
-      h = Math.imul(h ^ (h >>> 13), 1274126177);
-      h ^= h >>> 16;
-      return (h >>> 0) / 4294967295;
-    };
-
-    const range = (offset: number, step: number, size: number) =>
-      [Math.floor(-offset / step) - 1, Math.ceil((size - offset) / step) + 1] as const;
-
-    const NODE = 128;     // node network cell size
-    const P_NODE = 0.18;  // share of cells that hold a node
-    const node = (i: number, j: number) =>
-      hash(i, j) < P_NODE
-        ? { x: i * NODE + Math.floor(hash(i + 31, j) * 4) * 32, y: j * NODE + Math.floor(hash(i, j + 17) * 4) * 32 }
-        : null;
-
-    const draw = () => {
-      const still = reduce.matches;
-      const y = still ? 0 : window.scrollY;
-      const speed = still ? 0 : Math.min(1, Math.abs(vel) / 30);
-      g.clearRect(0, 0, W, H);
-
-      // Layer 1, deepest: fine dot paper.
-      {
-        const step = 32;
-        const ox = mx * 4, oy = -y * 0.08 + my * 4;
-        const sx = ((ox % step) + step) % step, sy = ((oy % step) + step) % step;
-        g.fillStyle = rule;
-        g.globalAlpha = 0.45;
-        for (let px = sx - step; px < W + step; px += step)
-          for (let py = sy - step; py < H + step; py += step) g.fillRect(px - 0.75, py - 0.75, 1.5, 1.5);
-      }
-
-      // Layer 2: crosshair marks that stretch slightly with scroll speed.
-      const ox2 = mx * 10, oy2 = -y * 0.2 + my * 10;
-      {
-        const step = 128;
-        const arm = 4, stretch = arm * (1 + speed * 1.6);
-        const sx = ((ox2 % step) + step) % step, sy = ((oy2 % step) + step) % step;
-        g.strokeStyle = faint;
-        g.globalAlpha = 0.35;
-        g.lineWidth = 1;
-        g.beginPath();
-        for (let px = sx - step; px < W + step; px += step)
-          for (let py = sy - step; py < H + step; py += step) {
-            g.moveTo(px - arm, py); g.lineTo(px + arm, py);
-            g.moveTo(px, py - stretch); g.lineTo(px, py + stretch);
-          }
-        g.stroke();
-      }
-
-      // Layer 3, nearest: a sparse node network joined by orthogonal traces.
-      {
-        const ox = mx * 18, oy = -y * 0.32 + my * 18;
-        const [i0, i1] = range(ox, NODE, W);
-        const [j0, j1] = range(oy, NODE, H);
-        g.strokeStyle = rule;
-        g.globalAlpha = 0.6 + speed * 0.15;
-        g.lineWidth = 1;
-        g.beginPath();
-        const nodes: { x: number; y: number }[] = [];
-        for (let i = i0; i <= i1; i++)
-          for (let j = j0; j <= j1; j++) {
-            const a = node(i, j);
-            if (!a) continue;
-            const ax = a.x + ox, ay = a.y + oy;
-            nodes.push({ x: ax, y: ay });
-            const r = node(i + 1, j), d = node(i, j + 1);
-            if (r) { g.moveTo(ax, ay); g.lineTo(r.x + ox, ay); g.lineTo(r.x + ox, r.y + oy); }
-            if (d) { g.moveTo(ax, ay); g.lineTo(ax, d.y + oy); g.lineTo(d.x + ox, d.y + oy); }
-          }
-        g.stroke();
-
-        for (const n of nodes) {
-          const dist = Math.hypot(n.x - cx, n.y - cy);
-          const glow = still ? 0 : Math.max(0, 1 - dist / 200);
-          g.globalAlpha = 0.7;
-          g.fillStyle = faint;
-          g.fillRect(n.x - 2, n.y - 2, 4, 4);
-          if (glow > 0) {
-            g.globalAlpha = glow * 0.9;
-            g.fillStyle = accent;
-            g.fillRect(n.x - 2, n.y - 2, 4, 4);
-            g.strokeStyle = accent;
-            g.globalAlpha = glow * 0.5;
-            g.beginPath();
-            g.arc(n.x, n.y, 6 + glow * 4, 0, Math.PI * 2);
-            g.stroke();
-          }
-        }
-      }
-      g.globalAlpha = 1;
-    };
-
-    const frame = () => {
-      queued = false;
-      if (reduce.matches) { draw(); return; }
-      const yNow = window.scrollY;
-      vel += (yNow - lastY - vel) * 0.25;
-      lastY = yNow;
-      mx += (tx - mx) * 0.08;
-      my += (ty - my) * 0.08;
-      draw();
-      // Keep animating only while velocity or the cursor ease is still settling.
-      if (Math.abs(vel) > 0.05 || Math.abs(tx - mx) > 0.002 || Math.abs(ty - my) > 0.002) schedule();
-    };
-    const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
-
-    window.addEventListener("scroll", () => { if (!reduce.matches) schedule(); }, { passive: true });
-    window.addEventListener("resize", () => { resize(); schedule(); }, { passive: true });
-    window.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse" || reduce.matches) return;
-      tx = (e.clientX / W - 0.5) * 2;
-      ty = (e.clientY / H - 0.5) * 2;
-      cx = e.clientX;
-      cy = e.clientY;
-      schedule();
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => { tx = ty = 0; cx = cy = -1e4; schedule(); });
-    reduce.addEventListener("change", () => { tx = ty = mx = my = vel = 0; schedule(); });
-    new MutationObserver(() => { readColors(); schedule(); }).observe(html, { attributes: true, attributeFilter: ["data-theme"] });
-
-    readColors();
-    resize();
-    schedule();
-  }
+  const boot = () => {
+    if (cv) void import("../scripts/world").then((m) => m.bootWorld(cv));
+  };
+  const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (idle) idle(boot, { timeout: 1500 });
+  else window.setTimeout(boot, 300);
 </script>

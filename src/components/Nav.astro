@@ -46,12 +46,11 @@ const links = [
       data-sound-toggle
       data-sfx="none"
       aria-pressed="false"
-      aria-label="Interface sounds"
-      title="Interface sounds"
-      class="grid size-10 place-items-center rounded-full text-muted transition-colors duration-300 ease-weighted hover:bg-sunken hover:text-ink active:scale-[0.98]"
+      aria-label="Telemetry sounds"
+      title="Telemetry sounds"
+      class="caption-4 flex h-10 items-center rounded-full px-3 font-mono uppercase text-muted transition-colors duration-300 ease-weighted hover:bg-sunken hover:text-ink active:scale-[0.98]"
     >
-      <span class="sound-icon-on"><Icon name="speakerOn" size={18} /></span>
-      <span class="sound-icon-off"><Icon name="speakerOff" size={18} /></span>
+      <span aria-hidden="true">[SFX:&nbsp;</span><span class="sound-icon-off">OFF</span><span class="sound-icon-on text-accent">ON</span><span aria-hidden="true">]</span>
     </button>
 
     <button
@@ -151,14 +150,15 @@ const links = [
   const root = document.documentElement;
 
   // Sound toggle: off by default, choice persisted, audio unlocked by this click
-  const soundBtn = document.querySelector<HTMLButtonElement>("[data-sound-toggle]");
-  const syncSound = () => soundBtn?.setAttribute("aria-pressed", String(isSoundOn()));
+  // Every [data-sound-toggle] (the nav and the telemetry HUD) drives one switch.
+  const soundBtns = document.querySelectorAll<HTMLButtonElement>("[data-sound-toggle]");
+  const syncSound = () => soundBtns.forEach((b) => b.setAttribute("aria-pressed", String(isSoundOn())));
   syncSound();
-  soundBtn?.addEventListener("click", () => {
+  soundBtns.forEach((b) => b.addEventListener("click", () => {
     setSound(!isSoundOn());
     syncSound();
-    play("tick");
-  });
+    play("relay");
+  }));
   const themeBtn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
   const syncLabel = () => {
     const dark = root.dataset.theme === "dark";
