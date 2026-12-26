@@ -8,10 +8,16 @@ import arrowLeft from "@phosphor-icons/core/regular/arrow-left.svg?raw";
 import close from "@phosphor-icons/core/regular/x.svg?raw";
 import clipboard from "@phosphor-icons/core/regular/clipboard-text.svg?raw";
 import download from "@phosphor-icons/core/regular/download-simple.svg?raw";
+import fileText from "@phosphor-icons/core/regular/file-text.svg?raw";
+import check from "@phosphor-icons/core/regular/check.svg?raw";
+import send from "@phosphor-icons/core/regular/paper-plane-tilt.svg?raw";
+import images from "@phosphor-icons/core/regular/images.svg?raw";
+import smiley from "@phosphor-icons/core/regular/smiley.svg?raw";
+import minus from "@phosphor-icons/core/regular/minus.svg?raw";
 import sun from "@phosphor-icons/core/regular/sun.svg?raw";
 import moon from "@phosphor-icons/core/regular/moon.svg?raw";
 
-const icons = { arrowUpRight, arrowRight, arrowLeft, close, github, linkedin, clipboard, download, sun, moon };
+const icons = { arrowUpRight, arrowRight, arrowLeft, close, github, linkedin, clipboard, download, fileText, check, send, images, smiley, minus, sun, moon };
 export type IconName = keyof typeof icons;
 
 interface Props { name: IconName; size?: number; class?: string }

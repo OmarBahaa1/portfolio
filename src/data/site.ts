@@ -4,30 +4,43 @@ export const profile = {
   name: "Omar Bahaa",
   role: "Full stack and AI engineer",
   study: "Computer science student",
-  status: "Open to internships, junior roles and freelance",
+  status: "Open to academic opportunities, research internships and junior software or AI roles",
   location: "Egypt",
   workMode: "Remote or on site",
   email: "omarbahaa013@gmail.com",
   github: "https://github.com/OmarBahaa1",
   linkedin: "https://www.linkedin.com/in/omar-bahaa-5ab173351",
   replyTime: "Usually the same day",
-  /** Drop the PDF in /public and set e.g. "/omar-bahaa-cv.pdf". Buttons appear once it is set. */
+  /** Drop the PDF in /public and set e.g. "/omar-bahaa-cv.pdf". Until then the Resume button opens /resume, built from this file. */
   cv: null as string | null,
 };
 
-export const mailto = `mailto:${profile.email}?subject=${encodeURIComponent("Opportunity for Omar Bahaa")}`;
-
-/** The opening sentence. Parts with a "filter" are live: they filter the index. */
 export const hero = {
-  sentence: [
-    { text: "I build " },
-    { text: "web apps", filter: "fullstack" },
-    { text: " and " },
-    { text: "AI systems", filter: "ai" },
-    { text: " that are correct by construction. Next, I chair " },
-    { text: "IEEE SIGHT", filter: "ieee" },
-    { text: "." },
-  ] as { text: string; filter?: Filter }[],
+  lead: "I build web apps and AI systems with rules you can trace and numbers you can check.",
+  cta: "See my work",
+};
+
+/**
+ * What the 3D guide says. One line per section, one per project (shown while
+ * the project is pointed at), and a few for people who click on it.
+ */
+export const guide = {
+  sections: {
+    top: "Hi, I'm Omar. Well, the low polygon version.",
+    work: "Here's what I actually shipped.",
+    experience: "The part of the job Git can't track.",
+    about: "The longer story, kept short.",
+  } as Record<string, string>,
+  projects: {
+    sarlock: "Radar sees through cloud. Reading it is the hard part.",
+    asl: "Fifteen steady frames before I commit to a letter.",
+    bloodbank: "No bag moves until four tests pass.",
+    campus: "No names, no IPs. I never know who wrote.",
+    diabetes: "77.3% accurate, and still not a doctor.",
+  } as Record<ProjectId, string>,
+  pokes: ["Careful, I'm mostly spheres.", "Yes, I blink too.", "Still here. Keep scrolling."],
+  hide: "Hide the guide",
+  show: "Show the guide",
 };
 
 /** Qur'an, Taha 20:114. Keep the Arabic exactly as written, diacritics included. */
@@ -37,34 +50,20 @@ export const verse = {
   source: "Taha 20:114",
 };
 
-export type Filter = "all" | "ai" | "fullstack" | "ieee";
-
-/** The index: every project and IEEE role in one list. "note" is read out when a filter is chosen. */
-export const index = {
-  title: "Work and leadership",
-  projects: "Projects",
-  ieee: "IEEE journey",
-  filters: [
-    { id: "all", label: "All", note: "Projects I built and the IEEE roles I hold. Open any line for the story." },
-    { id: "ai", label: "AI", note: "Models I trained, measured and put in front of people." },
-    { id: "fullstack", label: "Full-Stack", note: "Working systems, from the data layer to the screen." },
-    { id: "ieee", label: "IEEE/Events", note: "My second year in IEEE, moving from building robots to leading a humanitarian technology group." },
-  ] as { id: Filter; label: string; note: string }[],
-};
-
 export type ProjectId = "sarlock" | "asl" | "bloodbank" | "campus" | "diabetes";
 
 export type Project = {
   id: ProjectId;
   /** What a recruiter should remember, in one line */
   line: string;
-  tags: Filter[];
   title: string;
   context: string;
   role: string;
   problem: string;
   /** Architecture and solution, one idea per entry. */
   solution: string[];
+  /** How the system moves, start to finish */
+  flow: string[];
   metrics: { value: string; label: string }[];
   stack: string[];
   imageAlt: string;
@@ -77,7 +76,6 @@ export const projects: Project[] = [
   {
     id: "sarlock",
     line: "A radar detective game on real NASA and ISRO data",
-    tags: ["fullstack"],
     title: "SARlock",
     context: "NASA Space Apps 2026",
     role: "Team project. I built the radar data pipeline at the hackathon, then rebuilt the app into the current game.",
@@ -87,6 +85,7 @@ export const projects: Project[] = [
       "One Python tool searches, fetches, builds, checks and publishes a case, streaming only the area it needs. Your marker is scored against a change zone measured from the data.",
       "The app is plain ES modules with a MapLibre globe. Three.js loads only when a 3D scene opens.",
     ],
+    flow: ["Search", "Fetch", "Build", "Check", "Publish"],
     metrics: [
       { value: "5", label: "real cases, plus a bonus" },
       { value: "5", label: "step data pipeline" },
@@ -100,8 +99,7 @@ export const projects: Project[] = [
   },
   {
     id: "asl",
-    line: "1st place at the IEEE AI & CV Camp, 96.2% mAP50",
-    tags: ["ai"],
+    line: "Reads the signed alphabet live from a webcam",
     title: "ASL real time translator",
     context: "1st place, IEEE AI & CV Camp",
     role: "Solo build",
@@ -109,6 +107,7 @@ export const projects: Project[] = [
     solution: [
       "A YOLOv8 model I trained on a custom dataset reads the alphabet live. A letter locks only after 15 consecutive frames above 0.65 confidence.",
     ],
+    flow: ["Webcam frame", "YOLOv8 detection", "15 steady frames", "Typed letter"],
     metrics: [
       { value: "96.2%", label: "mAP50" },
       { value: "92.8%", label: "precision" },
@@ -122,7 +121,6 @@ export const projects: Project[] = [
   {
     id: "bloodbank",
     line: "Safety rules enforced from donation to hospital",
-    tags: ["fullstack"],
     title: "Blood bank management system",
     context: "Full stack and database design",
     role: "Team lead",
@@ -130,6 +128,7 @@ export const projects: Project[] = [
     solution: [
       "Every bag starts in quarantine and is released only after four screening tests. The MySQL rules are mirrored in Python transactions, so they also hold on TiDB Cloud, which has no triggers.",
     ],
+    flow: ["Donation", "Quarantine", "Four tests", "Release", "Hospital"],
     metrics: [
       { value: "10", label: "tables" },
       { value: "7", label: "triggers" },
@@ -144,7 +143,6 @@ export const projects: Project[] = [
   {
     id: "campus",
     line: "Anonymous student check in with a live dashboard",
-    tags: ["fullstack"],
     title: "Campus Notes",
     context: "Product and full stack",
     role: "Solo build",
@@ -152,6 +150,7 @@ export const projects: Project[] = [
     solution: [
       "An anonymous four step check in, in Arabic. The server validates every answer, stores no names or IPs, and signs each dashboard read with a key that expires in 5 minutes.",
     ],
+    flow: ["Four step form", "Server validation", "Stored without names", "Signed dashboard"],
     metrics: [
       { value: "4", label: "steps to answer" },
       { value: "30 s", label: "dashboard refresh" },
@@ -166,7 +165,6 @@ export const projects: Project[] = [
   {
     id: "diabetes",
     line: "A trained model, measured and online",
-    tags: ["ai"],
     title: "Diabetes prediction app",
     context: "Machine learning",
     role: "Solo build",
@@ -174,6 +172,7 @@ export const projects: Project[] = [
     solution: [
       "A Streamlit app that turns eight clinical measurements into an instant prediction from a linear SVM, evaluated on 154 held out records. A learning project, not medical advice.",
     ],
+    flow: ["Eight inputs", "Linear SVM", "Prediction"],
     metrics: [
       { value: "77.3%", label: "test accuracy" },
       { value: "768", label: "records" },
@@ -187,15 +186,24 @@ export const projects: Project[] = [
   },
 ];
 
+export const work = {
+  title: "Selected work",
+  open: "Case study",
+  next: "Next project",
+};
+
 /** Newest first. "album" links a role to its photos. */
 export const experience = {
+  title: "Experience",
+  ieee: "IEEE journey",
+  ieeeNote: "My second year in IEEE, moving from building robots to leading a humanitarian technology group.",
+  recognition: "Recognition and training",
   roles: [
     {
       id: "sight",
       status: "Incoming",
       role: "Chair elect",
       org: "IEEE SIGHT",
-      line: "IEEE SIGHT, humanitarian technology",
       orgNote: "Special Interest Group on Humanitarian Technology",
       detail: "Preparing to lead the group, which applies engineering to the needs of local communities.",
       tags: ["Leadership", "Humanitarian tech"],
@@ -206,7 +214,6 @@ export const experience = {
       status: "Events",
       role: "Technical Support and Organizer",
       org: "IEEE Mega Events",
-      line: "IEEE Mega Events",
       orgNote: null,
       detail: "Helping organize large IEEE events and supporting the technical side.",
       tags: ["Event operations", "Technical support"],
@@ -217,7 +224,6 @@ export const experience = {
       status: "Member",
       role: "Robotics Member",
       org: "IEEE Benha Student Branch",
-      line: "IEEE Benha Student Branch",
       orgNote: null,
       detail: "Hardware prototyping and embedded Arduino builds, with workshops and team sprints.",
       tags: ["Arduino", "Prototyping"],
@@ -244,7 +250,6 @@ export const gallery = {
 
 export const about = {
   tools: "Tools",
-  recognition: "Recognition",
   title: "Rules in the right place, and numbers you can check.",
   body: "I started on a premedical track at a STEM high school, then moved to software for the same reason: to build things that help people. I use AI tooling to move fast, and I review what it writes.",
 };
@@ -257,7 +262,7 @@ export const toolkit = [
   { layer: "Workflow", tools: "Git, Vercel, AI assisted development, LaTeX" },
 ];
 
-/** "image" is the key of a certificate imported in About.astro. */
+/** "image" is the key of a certificate imported in Experience.astro. */
 export const awards = [
   { result: "1st place", title: "IEEE AI & CV Camp", issuer: "IEEE Benha University Student Branch", year: "2026", image: "cert-ieee-camp" },
   { result: "2× participant", title: "NASA Space Apps Challenge", issuer: "Galactic Problem Solver", year: "2026", image: "cert-space-apps" },
@@ -265,6 +270,14 @@ export const awards = [
 ];
 
 export const contact = {
-  title: "Have a role or a project that needs both ends built?",
-  body: "Send the role, the stack and the timeline. I am happy to walk through any repo on a call.",
+  title: "Let's build something meaningful.",
+  ask: "What brings you here?",
+  topics: [
+    { id: "research", label: "Research internship", reply: "Good. Tell me about the group and the question you are working on." },
+    { id: "academic", label: "Academic opportunity", reply: "I'm listening. Which programme, and when does it start?" },
+    { id: "role", label: "Junior role", reply: "Great. Tell me about the team, the stack and the timeline." },
+    { id: "hello", label: "Just saying hello", reply: "Also welcome. What caught your eye?" },
+  ],
+  note: "Send opens your email app with the message ready. Nothing is stored here.",
+  sent: "It should be open in your email app now. If not, copy my address below.",
 };

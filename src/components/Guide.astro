@@ -1,0 +1,49 @@
+---
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import still from "../assets/guide-still.webp";
+import { guide } from "../data/site";
+---
+<div data-guide={JSON.stringify(guide)} class="guide">
+  <canvas data-guide-canvas aria-hidden="true"></canvas>
+  <div data-guide-stage class="stage">
+    <Image src={still} alt="" width={420} loading="lazy" class="dock-still" />
+    <button type="button" data-guide-poke tabindex="-1" aria-hidden="true" class="poke"></button>
+  </div>
+  <p data-guide-bubble class="bubble title-4" aria-hidden="true"></p>
+  <button type="button" data-guide-toggle class="toggle" aria-label={guide.hide}>
+    <span class="when-on"><Icon name="minus" size={14} /></span>
+    <span class="when-off"><Icon name="smiley" size={22} /></span>
+  </button>
+</div>
+
+<style>
+  .guide { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+  :global(html:not(.js)) .guide { display: none; }
+  .stage { position: absolute; left: 0; top: 0; width: 420px; height: 540px; transform-origin: 0 0; transition: opacity 300ms var(--ease-weighted); will-change: transform; }
+  canvas { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 200ms; will-change: transform; }
+  :global(.guide-live) canvas { opacity: 1; }
+  .poke { position: absolute; inset: 8% 26% 4%; pointer-events: auto; }
+  /* Without 3D, the slots carry the large picture and this is the corner one. */
+  .stage :global(.dock-still) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  :global(html:not(.guide-live)) .is-docked :global(.dock-still) { opacity: 1; }
+  .is-docked.is-off :is(.stage, canvas) { opacity: 0; visibility: hidden; }
+
+  .bubble { position: absolute; left: 0; top: 0; width: max-content; max-width: min(240px, 56vw); padding: 8px 12px; border: 1px solid var(--rule); border-radius: 14px 14px 2px 14px; background: var(--surface); color: var(--ink); box-shadow: 0 12px 24px -16px rgb(var(--shade) / 0.5); opacity: 0; scale: 0.96; transform-origin: 100% 100%; transition: opacity 300ms var(--ease-weighted), scale 400ms var(--ease-weighted); }
+  .bubble:global(.is-on) { opacity: 1; scale: 1; }
+  .bubble:global(.is-away) { opacity: 0; }
+
+  .toggle { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--muted); opacity: 0; visibility: hidden; transition: opacity 300ms var(--ease-weighted), color 300ms var(--ease-weighted); }
+  .toggle:hover { color: var(--ink); }
+  .is-docked .toggle { opacity: 1; visibility: visible; pointer-events: auto; }
+  .is-off .toggle { width: 44px; height: 44px; right: 16px; bottom: 16px; color: var(--accent); }
+  .when-off, .is-off .when-on { display: none; }
+  .is-off .when-off { display: block; }
+  @media (prefers-reduced-motion: reduce) { .stage, .bubble, .toggle { transition: none; } }
+  @media print { .guide { display: none; } }
+</style>
+
+<script>
+  import { initGuide } from "../scripts/guide";
+  initGuide();
+</script>

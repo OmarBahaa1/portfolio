@@ -1,0 +1,20 @@
+---
+// One quiet drawing per project, taken from how the project works.
+import type { ProjectId } from "../data/site";
+interface Props { id: ProjectId; class?: string }
+const { id, class: className = "" } = Astro.props;
+const hand = [[300, 360], [240, 325], [200, 280], [172, 240], [150, 205], [255, 215], [245, 155], [240, 115], [236, 78], [300, 205], [302, 138], [304, 95], [306, 52], [342, 212], [354, 152], [360, 112], [366, 76], [380, 232], [404, 190], [418, 162], [430, 134]];
+const bones = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
+// Two classes on either side of the line y = 380 - 0.6x, as a linear SVM would leave them
+const points = Array.from({ length: 54 }, (_, i) => {
+  const x = 30 + ((i * 97) % 540), side = i % 2 ? 1 : -1;
+  return { x, y: 380 - 0.6 * x + side * (44 + ((i * 53) % 120)), side };
+}).filter((p) => p.y > 10 && p.y < 390);
+---
+<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.5" class={className} aria-hidden="true">
+  {id === "sarlock" && <><g>{[60, 120, 180, 240, 300, 360, 420, 480, 540].map((r) => <circle cx="90" cy="400" r={r} />)}</g><path d="M90 400 560 90M90 400 470 10" stroke-dasharray="4 8" /></>}
+  {id === "asl" && <><path d="M110 60V24h36M490 60V24h-36M110 340v36h36M490 340v36h-36" stroke-width="3" />{bones.map(([a, b]) => <path d={`M${hand[a]}L${hand[b]}`} />)}{hand.map(([x, y]) => <circle cx={x} cy={y} r="5" fill="currentColor" stroke="none" />)}</>}
+  {id === "bloodbank" && Array.from({ length: 40 }, (_, i) => { const x = 40 + (i % 8) * 75 + (Math.floor(i / 8) % 2) * 36, y = 40 + Math.floor(i / 8) * 80; return <><circle cx={x} cy={y} r="28" /><circle cx={x} cy={y} r="13" opacity=".6" /></>; })}
+  {id === "campus" && <>{Array.from({ length: 11 }, (_, i) => <path d={`M0 ${40 + i * 34}h600`} />)}<path d="M96 0v400" stroke-width="2.5" />{[0, 1, 2, 3].map((i) => <rect x="52" y={50 + i * 68} width="20" height="20" rx="4" stroke-width="2.5" />)}<path d="m56 60 5 6 9-12M56 128l5 6 9-12" stroke-width="2.5" /></>}
+  {id === "diabetes" && <><path d="M0 380 600 20" stroke-width="2.5" /><path d="M0 340 566 0M34 400 600 60" stroke-dasharray="4 8" />{points.map((p) => p.side > 0 ? <circle cx={p.x} cy={p.y} r="5" fill="currentColor" stroke="none" /> : <circle cx={p.x} cy={p.y} r="5" />)}</>}
+</svg>

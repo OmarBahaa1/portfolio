@@ -1,27 +1,28 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/newsreader";
 @import "@fontsource/amiri/arabic-400.css";
 
-/* Dark mode is driven by html[data-theme="dark"], set before first paint in Base.astro */
+/* Dark mode is driven by html[data-theme="dark"], set before first paint in Shell.astro */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ------------------------------------------------------------------ */
 /* Color tokens: paper (default) and ink on dark                       */
 /* ------------------------------------------------------------------ */
 :root {
-  --paper: #f7f4ee;
-  --surface: #fdfbf7;
-  --sunken: #eee9df;
+  --paper: #faf7f1;
+  --surface: #fffdf9;
+  --sunken: #f0ebe1;
   --ink: #1c1917;
   --muted: #57534e;
   --faint: #78716c;
   --rule: #ddd6c9;
-  --accent: #2f4f4f;
+  --mood: #2f4f4f;
+  --tint: #e8ece7;
+  --accent: var(--mood);
   --accent-ink: #f7f4ee;
   --shade: 60 48 30;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.19 0 0 0 0 0.12 0 0 0 0.32 -0.13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.19 0 0 0 0 0.12 0 0 0 0.22 -0.09'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 
@@ -34,11 +35,28 @@
   --muted: #b8b0a4;
   --faint: #978f84;
   --rule: #3d3834;
-  --accent: #a3c2b6;
+  --mood: #a3c2b6;
+  --tint: #232b29;
   --accent-ink: #1c1917;
   --shade: 0 0 0;
   color-scheme: dark;
 }
+
+/* One accent and one tint per project. Set on <html> while a project is being
+   looked at, and by class on the project's own card and case study. Elements
+   that show the page accent ease into it themselves: animating the variable on
+   <html> would restyle every element on every frame. */
+:root[data-mood="sarlock"], .mood-sarlock { --mood: #0b5c8a; --tint: #e3edf3; }
+:root[data-mood="asl"], .mood-asl { --mood: #2b6a3a; --tint: #e5eee2; }
+:root[data-mood="bloodbank"], .mood-bloodbank { --mood: #9b2533; --tint: #f5e5e3; }
+:root[data-mood="campus"], .mood-campus { --mood: #64479a; --tint: #ece7f3; }
+:root[data-mood="diabetes"], .mood-diabetes { --mood: #85500a; --tint: #f5ead8; }
+:root[data-theme="dark"][data-mood="sarlock"], :root[data-theme="dark"] .mood-sarlock { --mood: #82c7ef; --tint: #15232d; }
+:root[data-theme="dark"][data-mood="asl"], :root[data-theme="dark"] .mood-asl { --mood: #97d1a3; --tint: #17251a; }
+:root[data-theme="dark"][data-mood="bloodbank"], :root[data-theme="dark"] .mood-bloodbank { --mood: #f2a1aa; --tint: #2d1a1c; }
+:root[data-theme="dark"][data-mood="campus"], :root[data-theme="dark"] .mood-campus { --mood: #c5acef; --tint: #221c2e; }
+:root[data-theme="dark"][data-mood="diabetes"], :root[data-theme="dark"] .mood-diabetes { --mood: #e9b768; --tint: #2a2114; }
+[class*="mood-"] { --accent: var(--mood); }
 
 @theme inline {
   --color-paper: var(--paper);
@@ -49,10 +67,10 @@
   --color-faint: var(--faint);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
+  --color-tint: var(--tint);
   --color-accent-ink: var(--accent-ink);
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Newsreader Variable", Georgia, serif;
   --font-arabic: "Amiri", "Noto Naskh Arabic", serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
 
@@ -62,15 +80,15 @@
 /* ------------------------------------------------------------------ */
 /* Text styles (B1). Every text element uses one of these.             */
 /* ------------------------------------------------------------------ */
-/* Display: the name on the cover, and the closing line */
-@utility display { font-family: var(--font-serif); font-size: 4.5rem; line-height: 1; font-weight: 500; letter-spacing: -0.04em; }
-@utility display-lg { font-size: 8rem; }
-@utility heading-1 { font-family: var(--font-serif); font-size: 3.75rem; line-height: 1; font-weight: 500; letter-spacing: -0.02em; }
-@utility heading-2 { font-family: var(--font-serif); font-size: 3rem; line-height: 1; font-weight: 500; letter-spacing: -0.02em; }
-@utility heading-3 { font-family: var(--font-serif); font-size: 2.25rem; line-height: 2.5rem; font-weight: 500; letter-spacing: -0.02em; }
-@utility heading-4 { font-family: var(--font-serif); font-size: 1.875rem; line-height: 2.25rem; font-weight: 500; letter-spacing: -0.01em; }
-@utility heading-5 { font-family: var(--font-serif); font-size: 1.5rem; line-height: 2rem; font-weight: 500; letter-spacing: -0.01em; }
-@utility heading-6 { font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; letter-spacing: -0.01em; }
+/* Display: the name in the hero */
+@utility display { font-size: 4.5rem; line-height: 1; font-weight: 600; letter-spacing: -0.04em; }
+@utility display-lg { font-size: 6rem; }
+@utility heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; letter-spacing: -0.035em; }
+@utility heading-2 { font-size: 3rem; line-height: 1; font-weight: 600; letter-spacing: -0.035em; }
+@utility heading-3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.035em; }
+@utility heading-4 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; }
+@utility heading-5 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.02em; }
+@utility heading-6 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.02em; }
 
 @utility title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
 
@@ -128,8 +146,6 @@
     transition: transform 500ms var(--ease-weighted);
   }
   .link:hover::after, .link:focus-visible::after, .link[aria-current="true"]::after { transform: scaleX(1); transform-origin: left; }
-  .link-on::after { transform: scaleX(1); }
-  .link-on:hover::after { animation: redraw 700ms var(--ease-weighted); }
 
   .btn {
     display: inline-flex;
@@ -151,10 +167,12 @@
   [data-magnetic] { translate: var(--mx, 0) var(--my, 0); transition: translate 500ms var(--ease-weighted), background-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted); }
   [data-tilt] { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 500ms var(--ease-weighted); }
 
-  .verse { font-family: var(--font-arabic); font-size: 2.25rem; line-height: 2; font-weight: 400; letter-spacing: 0; }
-}
+  .icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; transition: background-color 300ms var(--ease-weighted); }
+  .icon-btn:hover { background: var(--sunken); }
+  .icon-btn:active { scale: 0.96; }
 
-@keyframes redraw { 0% { transform: scaleX(0); transform-origin: left; } }
+  .verse { font-family: var(--font-arabic); font-size: 1.5rem; line-height: 2; font-weight: 400; letter-spacing: 0; }
+}
 
 /* Gentle fade and lift. Hidden only once JS is confirmed. */
 .js [data-reveal] {
@@ -169,5 +187,4 @@
   html { scroll-behavior: auto; }
   .js [data-reveal] { transform: none; transition-delay: 0ms; }
   .link::after, .btn { transition: none; }
-  .link-on:hover::after { animation: none; }
 }

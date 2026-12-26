@@ -1,0 +1,67 @@
+---
+import GuideSlot from "./GuideSlot.astro";
+import Icon from "./Icon.astro";
+import { contact, profile } from "../data/site";
+---
+<section id="contact" data-guide-section aria-labelledby="contact-title" class="page band">
+  <div class="grid items-end gap-x-16 gap-y-4 lg:grid-cols-[320px_1fr]">
+    <GuideSlot name="contact" class="w-[180px] lg:w-full" />
+    <div>
+      <h2 id="contact-title" data-reveal class="said heading-4 md:heading-3">{contact.title}</h2>
+      <form data-composer={profile.email} data-sent={contact.sent} action={`mailto:${profile.email}`} method="post" enctype="text/plain" novalidate class="mt-3">
+        <fieldset data-reveal>
+          <legend class="said body-3">{contact.ask}</legend>
+          <div class="mt-4 flex flex-wrap justify-end gap-2">
+            {contact.topics.map((t) => (
+              <label class="topic title-4"><input type="radio" name="topic" value={t.label} data-reply={t.reply} class="sr-only" />{t.label}</label>
+            ))}
+          </div>
+        </fieldset>
+        <p data-answer role="status" class="said body-3 mt-4" hidden></p>
+        <div data-reveal class="composer mt-4">
+          <label class="block"><span class="sr-only">Your name</span><input name="name" autocomplete="name" placeholder="Your name" class="body-3 w-full px-4 py-3" /></label>
+          <label class="block border-t border-rule"><span class="sr-only">Your message</span><textarea name="message" rows="3" placeholder="Write your message" aria-describedby="message-error" class="body-3 block w-full resize-none px-4 py-3"></textarea></label>
+          <div class="flex items-center justify-between gap-4 px-4 pb-4">
+            <p class="caption-5 text-muted">{contact.note}</p>
+            <button type="submit" data-magnetic class="btn btn-solid shrink-0">Send <Icon name="send" size={16} /></button>
+          </div>
+        </div>
+        <p id="message-error" data-error role="alert" class="caption-1 error mt-2" hidden>Write a line or two first, then send.</p>
+      </form>
+      <div data-reveal class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <a href={`mailto:${profile.email}`} class="link body-2">{profile.email}</a>
+        <button type="button" data-copy={profile.email} data-magnetic class="btn copy">
+          <span class="swap" aria-hidden="true"><Icon name="clipboard" size={16} /><Icon name="check" size={16} /></span>
+          <span data-copy-label aria-live="polite">Copy email</span>
+        </button>
+        <a href={profile.github} target="_blank" rel="noopener" class="link title-4"><Icon name="github" size={16} /> GitHub</a>
+        <a href={profile.linkedin} target="_blank" rel="noopener" class="link title-4"><Icon name="linkedin" size={16} /> LinkedIn</a>
+      </div>
+      <p data-reveal class="caption-2 mt-4 text-muted">Reply time: {profile.replyTime.toLowerCase()}.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* What the guide says: a bubble whose corner points back at the figure */
+  .said { width: fit-content; max-width: 100%; padding: 12px 16px; border-radius: 16px 16px 16px 2px; background: var(--sunken); }
+  .topic { padding: 8px 16px; border: 1px solid var(--ink); border-radius: 16px 16px 2px 16px; cursor: pointer; transition: background-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted), translate 500ms var(--ease-weighted); }
+  .topic:hover { translate: 0 -2px; }
+  .topic:has(:checked) { background: var(--ink); color: var(--paper); }
+  .topic:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .composer { border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); overflow: hidden; transition: border-color 300ms var(--ease-weighted); }
+  .composer:focus-within { border-color: var(--accent); }
+  .composer :is(input, textarea) { background: transparent; outline: none; }
+  .composer ::placeholder { color: var(--faint); opacity: 1; }
+  .error { color: #a3262f; }
+  :global([data-theme="dark"]) .error { color: #f2a1aa; }
+  .swap { display: grid; }
+  .swap :global(svg) { grid-area: 1 / 1; transition: opacity 300ms var(--ease-weighted), scale 500ms var(--ease-weighted); }
+  .swap :global(svg:last-child), .copy:global(.is-done) .swap :global(svg:first-child) { opacity: 0; scale: 0.5; }
+  .copy:global(.is-done) .swap :global(svg:last-child) { opacity: 1; scale: 1; }
+</style>
+
+<script>
+  import { initContact } from "../scripts/contact";
+  initContact();
+</script>

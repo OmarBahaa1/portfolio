@@ -1,0 +1,55 @@
+---
+import Icon from "./Icon.astro";
+import PhotoStrip from "./PhotoStrip.astro";
+import ieee from "../assets/figs/cert-ieee-camp.webp";
+import space from "../assets/figs/cert-space-apps.webp";
+import nti from "../assets/figs/nti-ml-cert.webp";
+import { awards, experience } from "../data/site";
+import { albumPhotos } from "../scripts/photos";
+const certs: Record<string, ImageMetadata> = { "cert-ieee-camp": ieee, "cert-space-apps": space, "nti-ml-cert": nti };
+---
+<section id="experience" data-guide-section aria-labelledby="experience-title" class="band">
+  <div class="page">
+    <h2 id="experience-title" data-reveal class="heading-3 md:heading-2">{experience.title}</h2>
+    <div class="mt-12 grid gap-8 md:grid-cols-[1fr_2fr] md:gap-16">
+      <div data-reveal>
+        <h3 class="heading-5">{experience.ieee}</h3>
+        <p class="body-3 mt-2 text-muted">{experience.ieeeNote}</p>
+      </div>
+      <ol class="timeline">
+        {experience.roles.map((r) => (
+          <li data-reveal>
+            <p class="caption-1 text-accent">{r.status}</p>
+            <h4 class="heading-6 mt-1">{r.role}, {r.org}</h4>
+            {r.orgNote && <p class="body-6 text-muted">{r.orgNote}</p>}
+            <p class="body-3 mt-2 text-muted">{r.detail}</p>
+            <p class="caption-2 mt-2 font-mono text-muted">{r.tags.join(", ")}</p>
+            {albumPhotos(r.album).length > 0 && <a href={`#photos-${r.album}`} class="link title-4 mt-3">View photos <Icon name="arrowRight" size={14} /></a>}
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="mt-16 grid gap-8 md:grid-cols-[1fr_2fr] md:gap-16">
+      <h3 data-reveal class="heading-5">{experience.recognition}</h3>
+      <ol class="timeline">
+        {awards.map((a) => (
+          <li data-reveal>
+            <p class="caption-1 text-accent">{a.result}, {a.year}</p>
+            <h4 class="heading-6 mt-1">{a.title}</h4>
+            <p class="body-3 text-muted">{a.issuer}</p>
+            <a href={certs[a.image].src} target="_blank" rel="noopener" aria-label={`Certificate: ${a.title}`} class="link title-4 mt-2">Certificate <Icon name="arrowUpRight" size={14} /></a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+  <PhotoStrip />
+</section>
+
+<style>
+  .timeline { position: relative; display: flex; flex-direction: column; gap: 40px; padding-left: 32px; }
+  .timeline::before { content: ""; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 1px; background: var(--rule); }
+  .timeline > li { position: relative; }
+  .timeline > li::before { content: ""; position: absolute; left: -32px; top: 6px; width: 9px; height: 9px; border-radius: 3px; border: 2px solid var(--accent); background: var(--paper); transition: rotate 600ms var(--ease-weighted), background-color 300ms var(--ease-weighted); }
+  .timeline > li:hover::before { rotate: 45deg; background: var(--accent); }
+</style>

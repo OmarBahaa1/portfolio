@@ -1,0 +1,62 @@
+---
+// A one page resume built from the same data as the site. Print it, or save it
+// as a PDF. Setting profile.cv points the Resume button at your own PDF instead.
+import Shell from "../layouts/Shell.astro";
+import Icon from "../components/Icon.astro";
+import { awards, experience, hero, profile, projects, toolkit } from "../data/site";
+const bare = (u: string) => u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
+---
+<Shell title={`${profile.name} · Resume`} description={`Resume of ${profile.name}, ${profile.role.toLowerCase()}.`}>
+  <article class="resume page pb-16 pt-24">
+    <button type="button" data-print class="btn btn-solid no-print mb-8"><Icon name="download" size={16} /> Save as PDF</button>
+    <header>
+      <h1 class="heading-3">{profile.name}</h1>
+      <p class="body-7 text-accent">{profile.role}</p>
+      <p class="caption-2 mt-2 text-muted">{profile.location}. <a href={`mailto:${profile.email}`}>{profile.email}</a>. <a href={profile.github}>{bare(profile.github)}</a>. <a href={profile.linkedin}>{bare(profile.linkedin)}</a></p>
+      <p class="body-6 mt-3">{profile.study}. {hero.lead} {profile.status}.</p>
+    </header>
+    <section>
+      <h2 class="heading-6">Projects</h2>
+      {projects.map((p) => (
+        <div class="entry">
+          <h3 class="body-2">{p.title} <a href={p.live ?? p.repo} class="caption-5 text-muted">{bare(p.live ?? p.repo)}</a></h3>
+          <p class="body-6">{p.line}. {p.metrics.map((m) => `${m.value} ${m.label}`).join(", ")}.</p>
+          <p class="caption-5 text-muted">{p.stack.join(", ")}</p>
+        </div>
+      ))}
+    </section>
+    <section>
+      <h2 class="heading-6">Experience</h2>
+      {experience.roles.map((r) => <div class="entry"><h3 class="body-2">{r.role}, {r.org}</h3><p class="body-6">{r.detail}</p></div>)}
+    </section>
+    <section>
+      <h2 class="heading-6">Recognition and training</h2>
+      {awards.map((a) => <p class="body-6 entry"><strong class="font-medium">{a.title}</strong>, {a.issuer}, {a.year}. {a.result}.</p>)}
+    </section>
+    <section>
+      <h2 class="heading-6">Tools</h2>
+      {toolkit.map((t) => <p class="body-6"><strong class="font-medium">{t.layer}:</strong> {t.tools}</p>)}
+    </section>
+  </article>
+</Shell>
+
+<style>
+  .resume { max-width: 800px; }
+  section { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .entry { margin-top: 8px; break-inside: avoid; }
+</style>
+<style is:global>
+  @page { size: A4; margin: 12mm 14mm; }
+  @media print {
+    :root { color-scheme: light !important; --paper: #fff !important; --surface: #fff !important; --ink: #1c1917 !important; --muted: #57534e !important; --rule: #ddd6c9 !important; --mood: #2f4f4f !important; --grain: none !important; }
+    html { background: #fff !important; font-size: 13px; }
+    header.navbar, footer, .no-print { display: none !important; }
+    .resume { width: 100% !important; max-width: none !important; padding: 0 !important; }
+    .resume section { margin-top: 14px; padding-top: 8px; }
+    .resume .entry { margin-top: 5px; }
+  }
+</style>
+
+<script>
+  document.querySelector("[data-print]")?.addEventListener("click", () => print());
+</script>

@@ -1,0 +1,17 @@
+---
+// A place the guide can stand. The still picture holds it until the 3D figure
+// is ready, and for good when motion is reduced or WebGL is missing.
+import { Image } from "astro:assets";
+import still from "../assets/guide-still.webp";
+interface Props { name: "hero" | "contact"; class?: string }
+const { name, class: className = "" } = Astro.props;
+---
+<div data-guide-slot={name} class:list={["guide-slot", className]}>
+  <Image src={still} alt="" width={840} loading={name === "hero" ? "eager" : "lazy"} class="size-full" />
+</div>
+
+<style>
+  .guide-slot { aspect-ratio: 7 / 9; }
+  .guide-slot img { transition: opacity 200ms; }
+  :global(.guide-live) .guide-slot img { opacity: 0; }
+</style>

@@ -1,0 +1,30 @@
+---
+import Icon from "./Icon.astro";
+import { profile } from "../data/site";
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const base = home ? "" : "/";
+const links = [["work", "Work"], ["experience", "Experience"], ["about", "About"], ["contact", "Contact"]];
+---
+<header class="navbar fixed inset-x-0 top-0 z-40">
+  <div class="page flex h-14 items-center justify-between">
+    <a href={home ? "#top" : "/"} class="flex items-center gap-2" aria-label={`${profile.name}, home`}>
+      <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
+        <rect width="64" height="64" rx="14" class="mark" />
+        <g fill="none" stroke="var(--accent-ink)" stroke-width="6.5"><circle cx="21" cy="32" r="10.75" /><path d="M41.25 18v28M41.25 21.25h5a5.375 5.375 0 0 1 0 10.75h-5M41.25 32h6a5.375 5.375 0 0 1 0 10.75h-6" /></g>
+      </svg>
+      <span class="title-4 max-sm:hidden">{profile.name}</span>
+    </a>
+    <nav aria-label="Primary" class="title-4 flex items-center gap-3 sm:gap-8">
+      {links.map(([id, label]) => <a href={`${base}#${id}`} data-nav={id} class="link">{label}</a>)}
+      <a href={profile.cv ?? "/resume/"} data-magnetic class="btn max-sm:p-2!" aria-label="Resume"><Icon name="fileText" size={16} /><span class="max-sm:hidden">Resume</span></a>
+    </nav>
+  </div>
+  <div data-progress class="progress" aria-hidden="true"></div>
+</header>
+
+<style>
+  .navbar { background: color-mix(in srgb, var(--paper) 72%, transparent); backdrop-filter: blur(12px); }
+  .mark { fill: var(--accent); transition: fill 600ms var(--ease-weighted); }
+  .progress { height: 1px; background: var(--accent); transition: background-color 600ms var(--ease-weighted); transform: scaleX(var(--p, 0)); transform-origin: left; }
+</style>

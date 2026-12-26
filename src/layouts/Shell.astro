@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
-import Masthead from "../components/Masthead.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
 import { profile } from "../data/site";
 
 interface Props {
@@ -14,14 +15,14 @@ interface Props {
 
 const {
   title = `${profile.name} · Full stack and AI engineer`,
-  description = "Full stack and AI engineer building Next.js, Flask and computer vision projects, from schema to deployed model. Open to internships, junior roles and freelance.",
+  description = "Computer science student building web apps and AI systems. Open to academic opportunities, research internships and junior software or AI roles.",
   noindex = false,
   jsonLd = [],
   home = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL("/og.png", Astro.site);
+const ogImage = new URL("/og.png?v=3", Astro.site);
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -33,10 +34,12 @@ const ogImage = new URL("/og.png", Astro.site);
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="author" content={profile.name} />
-    <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- The version makes browsers drop the icon they had cached -->
+    <link rel="icon" href="/favicon-48.png?v=3" sizes="48x48" type="image/png" />
+    <link rel="icon" href="/favicon.svg?v=3" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -68,16 +71,9 @@ const ogImage = new URL("/og.png", Astro.site);
   </head>
   <body>
     <a href="#main" class="btn btn-solid fixed left-4 top-4 z-[60] -translate-y-24 focus:translate-y-0">Skip to content</a>
-    <Masthead home={home} />
+    <Navbar home={home} />
     <main id="main"><slot /></main>
-    <footer class="page caption-2 flex flex-wrap justify-between gap-4 pb-8 text-muted">
-      <p>© 2026 {profile.name}</p>
-      <ul class="flex gap-6">
-        <li><a class="link" href="/legal#privacy">Privacy</a></li>
-        <li><a class="link" href="/legal#terms">Terms</a></li>
-        <li><a class="link" href={home ? "#top" : "/"}>{home ? "Back to top" : "Back to home"}</a></li>
-      </ul>
-    </footer>
+    <Footer home={home} />
     <script>
       import { initMotion } from "../scripts/motion";
       initMotion();

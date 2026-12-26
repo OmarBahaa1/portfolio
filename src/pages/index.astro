@@ -1,11 +1,12 @@
 ---
 import Shell from "../layouts/Shell.astro";
-import Cover from "../components/Cover.astro";
-import Verse from "../components/Verse.astro";
-import IndexList from "../components/IndexList.astro";
-import Prints from "../components/Prints.astro";
+import Ambient from "../components/Ambient.astro";
+import Hero from "../components/Hero.astro";
+import Work from "../components/Work.astro";
+import Experience from "../components/Experience.astro";
 import About from "../components/About.astro";
-import Closing from "../components/Closing.astro";
+import Contact from "../components/Contact.astro";
+import Guide from "../components/Guide.astro";
 import { profile } from "../data/site";
 
 const jsonLd = [{
@@ -20,10 +21,11 @@ const jsonLd = [{
 }];
 ---
 <Shell home jsonLd={jsonLd}>
-  <Cover />
-  <Verse />
-  <IndexList />
-  <Prints />
+  <Ambient />
+  <Hero />
+  <Work />
+  <Experience />
   <About />
-  <Closing />
+  <Contact />
+  <Guide />
 </Shell>

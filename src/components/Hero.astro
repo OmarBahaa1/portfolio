@@ -1,0 +1,28 @@
+---
+import Icon from "./Icon.astro";
+import GuideSlot from "./GuideSlot.astro";
+import { hero, profile } from "../data/site";
+---
+<section id="top" data-guide-section class="hero page grid min-h-dvh items-center gap-x-16 pb-8 pt-24 lg:grid-cols-[1fr_auto]">
+  <div class="intro">
+    <h1 class="display md:display-lg">{profile.name}</h1>
+    <p class="heading-5 md:heading-4 mt-4 text-accent">{profile.role}</p>
+    <p class="body-7 mt-6 max-w-[520px]">{hero.lead}</p>
+    <div class="mt-8 flex flex-wrap gap-2 sm:gap-3">
+      <a href="#work" data-magnetic class="btn btn-solid">{hero.cta}</a>
+      <a href={profile.github} target="_blank" rel="noopener" data-magnetic class="btn"><Icon name="github" size={16} /> GitHub</a>
+      <a href={profile.linkedin} target="_blank" rel="noopener" data-magnetic class="btn"><Icon name="linkedin" size={16} /> LinkedIn</a>
+    </div>
+    <p class="caption-2 mt-6 max-w-[440px] text-muted">{profile.study}, {profile.location}. {profile.status}.</p>
+  </div>
+  <GuideSlot name="hero" class="mr-4 mt-8 w-[220px] justify-self-end sm:w-[280px] lg:mr-0 lg:mt-0 lg:w-[min(460px,60dvh)]" />
+</section>
+
+<style>
+  .intro > * { animation: settle 900ms var(--ease-weighted) both; }
+  .intro > :nth-child(2) { animation-delay: 60ms; }
+  .intro > :nth-child(3) { animation-delay: 120ms; }
+  .intro > :nth-child(n + 4) { animation-delay: 180ms; }
+  @keyframes settle { from { opacity: 0; transform: translateY(20px); } }
+  @media (prefers-reduced-motion: reduce) { .intro > * { animation: none; } }
+</style>

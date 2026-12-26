@@ -1,6 +1,6 @@
-// Page wide motion: reveals, scroll progress, parallax, word by word reading,
-// magnetic controls and tilting prints. Everything writes CSS variables, and the
-// easing lives in CSS. Scroll work runs once per frame at most.
+// Page wide motion: reveals, the progress line, word by word reading, the
+// current nav link, magnetic buttons and tilting pictures. Scripts write CSS
+// variables and the easing lives in CSS. Scroll work runs once a frame at most.
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -13,16 +13,22 @@ function reveals() {
   all("[data-reveal]").forEach((el) => io.observe(el));
 }
 
+function currentLink() {
+  const links = all("[data-nav]");
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) links.forEach((a) => (a.dataset.nav === e.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+  }), { rootMargin: "-50% 0px -49% 0px" });
+  all("[data-guide-section]").forEach((s) => io.observe(s));
+}
+
 function onScroll() {
   const progress = document.querySelector<HTMLElement>("[data-progress]");
-  const drift = calm ? [] : all("[data-parallax]");
   let words = calm ? [] : all("[data-word]");
   let queued = false;
   const update = () => {
     queued = false;
-    const y = scrollY, room = document.documentElement.scrollHeight - innerHeight;
-    progress?.style.setProperty("--p", String(room > 0 ? Math.min(1, y / room) : 0));
-    if (y < innerHeight * 1.5) for (const el of drift) el.style.translate = `0 ${y * Number(el.dataset.parallax)}px`;
+    const room = document.documentElement.scrollHeight - innerHeight;
+    progress?.style.setProperty("--p", String(room > 0 ? Math.min(1, scrollY / room) : 0));
     // Words turn from pencil to ink as they pass a line 78% down the screen.
     const line = innerHeight * 0.78;
     const tops = words.map((w) => { const r = w.getBoundingClientRect(); return r.top + r.left * 0.12; });
@@ -34,31 +40,26 @@ function onScroll() {
   update();
 }
 
-/** Calls back with the cursor's place in the element, from -1 to 1. */
-function follow(el: HTMLElement, move: (x: number, y: number, r: DOMRect) => void, leave: () => void) {
+/** Writes the cursor's place in the element, from -1 to 1, into two variables. */
+function follow(el: HTMLElement, a: string, b: string, write: (x: number, y: number) => [string, string]) {
   let raf = 0;
   el.addEventListener("pointermove", (e) => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
+    raf ||= requestAnimationFrame(() => {
       raf = 0;
       const r = el.getBoundingClientRect();
-      move(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1, r);
+      const [u, v] = write(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+      el.style.setProperty(a, u);
+      el.style.setProperty(b, v);
     });
   });
-  el.addEventListener("pointerleave", () => { cancelAnimationFrame(raf); raf = 0; leave(); });
+  el.addEventListener("pointerleave", () => { cancelAnimationFrame(raf); raf = 0; el.style.removeProperty(a); el.style.removeProperty(b); });
 }
 
 export function initMotion() {
   reveals();
+  currentLink();
   onScroll();
   if (calm || !mouse) return;
-  const clear = (el: HTMLElement, ...names: string[]) => () => names.forEach((n) => el.style.removeProperty(n));
-  all("[data-magnetic]").forEach((el) => follow(el, (x, y) => {
-    el.style.setProperty("--mx", `${x * 6}px`);
-    el.style.setProperty("--my", `${y * 5}px`);
-  }, clear(el, "--mx", "--my")));
-  all("[data-tilt]").forEach((el) => follow(el, (x, y) => {
-    el.style.setProperty("--ry", `${x * 5}deg`);
-    el.style.setProperty("--rx", `${y * -5}deg`);
-  }, clear(el, "--rx", "--ry")));
+  all("[data-magnetic]").forEach((el) => follow(el, "--mx", "--my", (x, y) => [`${x * 5}px`, `${y * 4}px`]));
+  all("[data-tilt]").forEach((el) => follow(el, "--ry", "--rx", (x, y) => [`${x * 4}deg`, `${y * -4}deg`]));
 }

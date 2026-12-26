@@ -1,0 +1,35 @@
+---
+import Icon from "./Icon.astro";
+import { profile, verse } from "../data/site";
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+---
+<footer class="page pb-8 pt-16">
+  <figure class="text-center">
+    <blockquote lang="ar" dir="rtl" class="verse text-accent">{verse.arabic}</blockquote>
+    <figcaption class="caption-2 mt-2 text-muted">{verse.translation} {verse.source}</figcaption>
+  </figure>
+  <div class="caption-2 mt-16 flex flex-wrap items-center justify-between gap-4 text-muted">
+    <p>© 2026 {profile.name}</p>
+    <ul class="flex items-center gap-6">
+      <li><a class="link" href="/legal#privacy">Privacy</a></li>
+      <li><a class="link" href="/legal#terms">Terms</a></li>
+      <li><a class="link" href={home ? "#top" : "/"}>{home ? "Back to top" : "Back to home"}</a></li>
+      <li>
+        <button type="button" data-theme-toggle aria-label="Switch between light and dark" class="icon-btn -my-2">
+          <span class="dark:hidden"><Icon name="moon" size={18} /></span>
+          <span class="hidden dark:block"><Icon name="sun" size={18} /></span>
+        </button>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch {}
+  });
+</script>

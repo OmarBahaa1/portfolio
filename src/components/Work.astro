@@ -1,0 +1,55 @@
+---
+import { Image } from "astro:assets";
+import CaseStudies from "./CaseStudies.astro";
+import Icon from "./Icon.astro";
+import Motif from "./Motif.astro";
+import { figures } from "./figures";
+import { projects, work } from "../data/site";
+---
+<section id="work" data-guide-section aria-labelledby="work-title" class="page band">
+  <h2 id="work-title" data-reveal class="heading-3 md:heading-2">{work.title}</h2>
+  <ul class="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
+    {projects.map((p, i) => (
+      <li data-reveal class:list={[i === 0 && "md:col-span-2"]}>
+        <article data-project={p.id} class:list={["project", `mood-${p.id}`, i === 0 && "lead"]}>
+          <a href={p.live ?? p.repo} data-open={p.id} data-tilt tabindex="-1" aria-hidden="true" class="plate">
+            <Motif id={p.id} class="plate-motif" />
+            <Image src={figures[p.id]} alt="" widths={[480, 720, 1200]} sizes={i === 0 ? "(min-width: 768px) 680px, 92vw" : "(min-width: 768px) 500px, 92vw"} loading="lazy" class="plate-shot" />
+          </a>
+          <div class="words">
+            <p class="caption-1 text-accent">{p.context}</p>
+            <h3 class="heading-5 md:heading-4 mt-1">{p.title}</h3>
+            <p class="body-3 mt-2 text-muted">{p.line}.</p>
+            <p class="caption-2 mt-3 font-mono text-muted">{p.stack.slice(0, 4).join(", ")}</p>
+            <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a href={p.live ?? p.repo} data-open={p.id} aria-haspopup="dialog" aria-label={`${work.open}: ${p.title}`} class="btn btn-mood">{work.open} <Icon name="arrowRight" size={14} /></a>
+              {p.live && <a href={p.live} target="_blank" rel="noopener" class="link title-4">{p.liveLabel} <Icon name="arrowUpRight" size={14} /></a>}
+              <a href={p.repo} target="_blank" rel="noopener" class="link title-4" aria-label={`${p.title} code on GitHub`}>Code <Icon name="arrowUpRight" size={14} /></a>
+            </div>
+          </div>
+        </article>
+      </li>
+    ))}
+  </ul>
+</section>
+<CaseStudies />
+
+<style>
+  .project { display: grid; gap: 24px; }
+  .plate { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 16px; background: color-mix(in srgb, var(--tint) 90%, var(--accent)); color: var(--accent); }
+  .plate :global(.plate-motif) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.28; transition: scale 1200ms var(--ease-weighted), opacity 600ms var(--ease-weighted); }
+  .plate :global(.plate-shot) { position: absolute; inset: 11% 10%; width: 80%; height: 78%; object-fit: cover; object-position: top; border-radius: 8px; box-shadow: 0 24px 48px -24px rgb(var(--shade) / 0.55); transition: translate 700ms var(--ease-weighted); }
+  .project:hover :global(.plate-motif) { scale: 1.08; opacity: 0.5; }
+  .project:hover :global(.plate-shot) { translate: 0 -6px; }
+  .btn-mood { border-color: var(--accent); color: var(--accent); }
+  .btn-mood:hover { background: var(--accent); color: var(--accent-ink); }
+  @media (width >= 64rem) {
+    .lead { grid-template-columns: 1.7fr 1fr; align-items: center; gap: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .plate :global(*) { transition: none !important; } .project:hover :global(:is(.plate-motif, .plate-shot)) { scale: none; translate: none; } }
+</style>
+
+<script>
+  import { initWork } from "../scripts/work";
+  initWork();
+</script>
