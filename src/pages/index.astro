@@ -1,61 +1,31 @@
 ---
 import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
-import Progress from "../components/Progress.astro";
-import Folio from "../components/Folio.astro";
 import Hero from "../components/Hero.astro";
-import Trajectory from "../components/Trajectory.astro";
-import AmbientField from "../components/AmbientField.astro";
 import Work from "../components/Work.astro";
-import Tagline from "../components/Tagline.astro";
-import Stack from "../components/Stack.astro";
-import Method from "../components/Method.astro";
-import Recognition from "../components/Recognition.astro";
-import Faq from "../components/Faq.astro";
-import OffClock from "../components/OffClock.astro";
+import About from "../components/About.astro";
 import Contact from "../components/Contact.astro";
 import Footer from "../components/Footer.astro";
-import { faq, profile } from "../data/site";
+import { profile } from "../data/site";
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: profile.name,
-    jobTitle: profile.role,
-    email: `mailto:${profile.email}`,
-    address: { "@type": "PostalAddress", addressCountry: "EG" },
-    sameAs: [profile.github, profile.linkedin],
-    knowsAbout: ["Full stack web development", "Flask", "MySQL", "Computer vision", "YOLOv8", "Machine learning", "LaTeX"],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    // Only answered questions go into the schema; placeholders stay out.
-    mainEntity: faq.filter((f) => f.a).map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  },
-];
+const jsonLd = [{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.role,
+  email: `mailto:${profile.email}`,
+  address: { "@type": "PostalAddress", addressCountry: "EG" },
+  sameAs: [profile.github, profile.linkedin],
+  knowsAbout: ["Full stack web development", "Next.js", "Flask", "MySQL", "Computer vision", "YOLOv8", "Machine learning", "Three.js"],
+}];
 ---
 <Base jsonLd={jsonLd}>
-  <AmbientField />
   <Nav />
-  <Progress />
   <main id="main">
-    <Folio id="top" first open aside="Rev. 2026.11"><Hero /></Folio>
-    <Folio id="trajectory"><Trajectory /></Folio>
-    <Folio id="work"><Work /></Folio>
-    <!-- Interleaf: the tagline sits between sheets, printed on the desk -->
-    <Tagline />
-    <Folio id="stack"><Stack /></Folio>
-    <Folio id="method"><Method /></Folio>
-    <Folio id="recognition"><Recognition /></Folio>
-    <Folio id="faq"><Faq /></Folio>
-    <Folio id="off-clock"><OffClock /></Folio>
-    <Folio id="contact"><Contact /></Folio>
+    <Hero />
+    <Work />
+    <About />
+    <Contact />
   </main>
   <Footer />
 </Base>

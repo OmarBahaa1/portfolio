@@ -1,15 +1,10 @@
 ---
-import SectionHead from "./SectionHead.astro";
-import CaseStudy from "./CaseStudy.astro";
+import Project from "./Project.astro";
 import { projects } from "../data/site";
 ---
-<section id="work" aria-labelledby="work-title" class="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
-  <SectionHead n="2" id="work-title" kicker="Selected work" title="Four projects, each shipped from data to interface." noteN={2} note="Cases are numbered like paper sections, so Fig. 1 and the stack table can cite §2.2 directly.">
-    <p class="body-7 mt-6 max-w-[680px] text-muted">
-      Every case below lists the problem, the decision that solved it, and the numbers I can stand behind.
-    </p>
-  </SectionHead>
-  <div class="flex flex-col gap-20 md:gap-24">
-    {projects.map((p, i) => <CaseStudy project={p} fig={i + 2} eq={i + 2} index={i} />)}
+<section id="work" data-section aria-labelledby="work-title" class="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24">
+  <h2 id="work-title" class="heading-3 md:heading-2">Selected work</h2>
+  <div class="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2 md:gap-y-20">
+    {projects.map((p, i) => <Project project={p} featured={i === 0} />)}
   </div>
 </section>

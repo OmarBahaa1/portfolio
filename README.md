@@ -1,6 +1,6 @@
 # Omar Bahaa · Portfolio
 
-Personal portfolio built with Astro and Tailwind CSS v4. It's styled like a typeset technical paper: § numbered sections, Fig. captions, and metrics set as numbered equations.
+Personal portfolio built with Astro and Tailwind CSS v4. One page: selected work, a short about section and contact. The hero is a Three.js relief built from real NISAR radar data out of the SARlock project.
 
 ## Run
 
@@ -14,13 +14,9 @@ Add `?theme=dark` to any URL to preview the dark theme.
 
 ## Edit content
 
-All copy and project data lives in **`src/data/site.ts`**. Any value set to `null` shows up on the page as a red `{{placeholder}}`. Nothing is pending right now. The only optional item is the CV: drop the PDF in `public/` and set `profile.cv` (for example `"/omar-bahaa-cv.pdf"`) to show a "Download CV" button in Contact.
+All copy and project data lives in **`src/data/site.ts`**. Screenshots live in `src/assets/figs/` and are mapped to projects in `src/components/Project.astro`.
 
-### Figures
-
-- Photos and certificates live in `src/assets/figs/` as WebP files.
-- The blood bank and diabetes figures are inline SVG diagrams (`BloodBankDiagram.astro`, `DiabetesDiagram.astro`) drawn from each repo's code. Their colors follow the theme tokens, so they work in light and dark mode.
-- To switch a case study to a screenshot later, add the image and point `figure.key` at it in `CaseStudy.astro`.
+To show the résumé buttons, drop the PDF in `public/` and set `profile.cv` (for example `"/omar-bahaa-cv.pdf"`).
 
 ## Deploy
 

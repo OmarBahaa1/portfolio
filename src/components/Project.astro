@@ -1,0 +1,62 @@
+---
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import type { Project, ProjectId } from "../data/site";
+import sarlock from "../assets/figs/sarlock-map.webp";
+import asl from "../assets/figs/asl-app.webp";
+import bloodbank from "../assets/figs/ui-bloodbank.webp";
+import campus from "../assets/figs/campus-notes.webp";
+import diabetes from "../assets/figs/ui-diabetes.webp";
+
+interface Props { project: Project; featured?: boolean }
+const { project: p, featured = false } = Astro.props;
+const images: Record<ProjectId, ImageMetadata> = { sarlock, asl, bloodbank, campus, diabetes };
+---
+<article class:list={["reveal", featured ? "md:col-span-2" : "flex flex-col"]} aria-labelledby={`p-${p.id}`}>
+  <a href={p.live ?? p.repo} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" class="group block overflow-hidden rounded-xl border border-rule bg-sunken">
+    <Image
+      src={images[p.id]}
+      alt=""
+      widths={featured ? [640, 1088, 1600] : [480, 720, 1040]}
+      sizes={featured ? "(min-width: 1152px) 1088px, 100vw" : "(min-width: 1152px) 528px, (min-width: 768px) 50vw, 100vw"}
+      class="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 ease-weighted group-hover:scale-[1.015]"
+    />
+  </a>
+
+  <div class:list={["mt-6", featured ? "grid gap-8 lg:grid-cols-2" : "flex grow flex-col"]}>
+    <div>
+      <p class="caption-1 text-accent">{p.context}</p>
+      <h3 id={`p-${p.id}`} class:list={[featured ? "heading-4" : "heading-5", "mt-1"]}>{p.title}</h3>
+      <p class="body-3 mt-3 text-muted">{p.summary}</p>
+      {featured && <p class="body-6 mt-3 text-muted">{p.role}</p>}
+      {featured && (
+        <dl class="mt-6 grid max-w-[480px] grid-cols-3 gap-4">
+          {p.metrics.map((m) => (
+            <div class="flex flex-col-reverse justify-end"><dt class="caption-5 text-muted">{m.label}</dt><dd class="heading-5 num">{m.value}</dd></div>
+          ))}
+        </dl>
+      )}
+    </div>
+    <div class:list={[!featured && "mt-4 flex grow flex-col"]}>
+      <ul class="flex flex-col gap-4">
+        {p.highlights.map((h) => (
+          <li><span class="body-4 block">{h.title}</span><span class="body-6 mt-1 block text-muted">{h.detail}</span></li>
+        ))}
+      </ul>
+      {!featured && (
+        <dl class="mt-6 grid grid-cols-3 gap-4">
+          {p.metrics.map((m) => (
+            <div class="flex flex-col-reverse justify-end"><dt class="caption-5 text-muted">{m.label}</dt><dd class="heading-6 num">{m.value}</dd></div>
+          ))}
+        </dl>
+      )}
+      <p class:list={["caption-5 mt-6 font-mono text-muted", !featured && "grow"]}>{p.stack.join(", ")}</p>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        {p.live && <a href={p.live} target="_blank" rel="noopener" class="btn btn-solid btn-sm" aria-label={`${p.liveLabel}: ${p.title}`}>{p.liveLabel} <Icon name="arrowUpRight" size={14} /></a>}
+        <a href={p.repo} target="_blank" rel="noopener" class="btn btn-line btn-sm" aria-label={`Code: ${p.title}`}><Icon name="github" size={16} /> Code</a>
+        {!featured && <span class="caption-2 text-muted">{p.role}</span>}
+      </div>
+    </div>
+  </div>
+  <span class="sr-only">Screenshot: {p.imageAlt}</span>
+</article>
