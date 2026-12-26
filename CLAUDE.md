@@ -18,13 +18,12 @@ Astro + TypeScript personal portfolio (Tailwind v4 via `@tailwindcss/vite`).
 - **Type:** Geist for everything, Geist Mono for tech lists, Amiri for the verse only.
 - **The verse** (`verse` in `site.ts`) is Qur'an: never edit, move, animate or overlap the Arabic.
 - **Icons:** Phosphor regular through `Icon.astro`. Never a save or floppy disk icon.
-- **Budget:** three.js is allowed only for the guide and only as a lazy chunk. Animate transform and opacity. Never transition a variable on `<html>`. Every effect has a reduced motion state and works without JS or WebGL.
+- **Budget:** no WebGL and no animation libraries. Animate transform and opacity. Never transition a variable on `<html>`. Every effect has a reduced motion state and works without JS.
 
 ## Moving parts
 
-- `scripts/character.ts`: the 3D guide, built from primitives (no model file). Poses, props, wave, hop, blink. The canvas never resizes; the figure is drawn at its on screen size in the corner of it.
-- `scripts/guide.ts` + `Guide.astro` + `GuideSlot.astro`: where the guide stands and what it says. It fills the hero slot, docks in the corner while scrolling, and grows into the contact slot. Lines live in `guide` in `site.ts`; sections opt in with `data-guide-section`. Other scripts talk to it with a `guide` CustomEvent (`{ project }` or `{ cheer: true }`).
-- `src/assets/guide-still.webp`: a render of the figure, used before 3D loads, with reduced motion, data saver, or no WebGL. Render it again if the figure changes.
+- `public/images/omar-avatar.png`: Omar's portrait and the guide. `pages/images/omar-avatar-[width].webp.ts` makes the small copies at build time, `Avatar.astro` shows them with a faded lower edge.
+- `scripts/guide.ts` + `Guide.astro` + `GuideSlot.astro`: where the guide stands and what it says. It fills the hero slot, docks in the corner while scrolling, and grows into the contact slot. Lines live in `guide` in `site.ts`; sections opt in with `data-guide-section`. Floating, tilt and the counter moving shadow are CSS, driven by `--tx` and `--ty`. Other scripts talk to it with a `guide` CustomEvent (`{ project }` or `{ cheer: true }`).
 - `scripts/work.ts`: sets `html[data-mood]` on hover, focus, touch scroll or open, and runs the case study sheet. `/#sarlock` style links open a study directly.
 - `scripts/contact.ts`: the conversation. Send opens the visitor's email app through `mailto:`.
 - `scripts/motion.ts`: `[data-reveal]`, `[data-word]`, `[data-magnetic]`, `[data-tilt]`, current nav link, progress line.

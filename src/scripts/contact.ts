@@ -36,15 +36,17 @@ export function initContact() {
 
   const copy = document.querySelector<HTMLButtonElement>("[data-copy]");
   const label = copy?.querySelector<HTMLElement>("[data-copy-label]");
+  const toast = document.querySelector<HTMLElement>("[data-toast]");
   let timer = 0;
   copy?.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(copy.dataset.copy!);
       copy.classList.add("is-done");
       label!.textContent = "Copied";
+      if (toast) { toast.querySelector("span")!.textContent = copy.dataset.toastText!; toast.classList.add("is-on"); }
       cheer();
     } catch { label!.textContent = "Select the address instead"; }
     clearTimeout(timer);
-    timer = window.setTimeout(() => { copy.classList.remove("is-done"); label!.textContent = "Copy email"; }, 2400);
+    timer = window.setTimeout(() => { copy.classList.remove("is-done"); toast?.classList.remove("is-on"); label!.textContent = "Copy email"; }, 2400);
   });
 }

@@ -5,7 +5,7 @@ import { contact, profile } from "../data/site";
 ---
 <section id="contact" data-guide-section aria-labelledby="contact-title" class="page band">
   <div class="grid items-end gap-x-16 gap-y-4 lg:grid-cols-[320px_1fr]">
-    <GuideSlot name="contact" class="w-[180px] lg:w-full" />
+    <GuideSlot name="contact" class="w-[200px] lg:w-full" />
     <div>
       <h2 id="contact-title" data-reveal class="said heading-4 md:heading-3">{contact.title}</h2>
       <form data-composer={profile.email} data-sent={contact.sent} action={`mailto:${profile.email}`} method="post" enctype="text/plain" novalidate class="mt-3">
@@ -30,9 +30,9 @@ import { contact, profile } from "../data/site";
       </form>
       <div data-reveal class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
         <a href={`mailto:${profile.email}`} class="link body-2">{profile.email}</a>
-        <button type="button" data-copy={profile.email} data-magnetic class="btn copy">
+        <button type="button" data-copy={profile.email} data-toast-text={contact.copied} data-magnetic class="btn copy">
           <span class="swap" aria-hidden="true"><Icon name="clipboard" size={16} /><Icon name="check" size={16} /></span>
-          <span data-copy-label aria-live="polite">Copy email</span>
+          <span data-copy-label>Copy email</span>
         </button>
         <a href={profile.github} target="_blank" rel="noopener" class="link title-4"><Icon name="github" size={16} /> GitHub</a>
         <a href={profile.linkedin} target="_blank" rel="noopener" class="link title-4"><Icon name="linkedin" size={16} /> LinkedIn</a>
@@ -40,6 +40,7 @@ import { contact, profile } from "../data/site";
       <p data-reveal class="caption-2 mt-4 text-muted">Reply time: {profile.replyTime.toLowerCase()}.</p>
     </div>
   </div>
+  <p data-toast role="status" class="toast title-4"><Icon name="check" size={16} /> <span></span></p>
 </section>
 
 <style>
@@ -53,6 +54,9 @@ import { contact, profile } from "../data/site";
   .composer:focus-within { border-color: var(--accent); }
   .composer :is(input, textarea) { background: transparent; outline: none; }
   .composer ::placeholder { color: var(--faint); opacity: 1; }
+  .toast { position: fixed; left: 50%; top: 72px; width: max-content; z-index: 50; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); box-shadow: 0 16px 32px -16px rgb(var(--shade) / 0.6); opacity: 0; transform: translate(-50%, -16px); pointer-events: none; transition: opacity 300ms var(--ease-weighted), transform 500ms var(--ease-weighted); }
+  .toast:global(.is-on) { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { .toast, .toast:global(.is-on) { transform: translate(-50%, 0); } }
   .error { color: #a3262f; }
   :global([data-theme="dark"]) .error { color: #f2a1aa; }
   .swap { display: grid; }

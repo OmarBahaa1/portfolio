@@ -21,12 +21,12 @@ export const hero = {
 };
 
 /**
- * What the 3D guide says. One line per section, one per project (shown while
+ * What the guide says. One line per section, one per project (shown while
  * the project is pointed at), and a few for people who click on it.
  */
 export const guide = {
   sections: {
-    top: "Hi, I'm Omar. Well, the low polygon version.",
+    top: "Hi, I'm Omar. Scroll, I'll come along.",
     work: "Here's what I actually shipped.",
     experience: "The part of the job Git can't track.",
     about: "The longer story, kept short.",
@@ -38,7 +38,7 @@ export const guide = {
     campus: "No names, no IPs. I never know who wrote.",
     diabetes: "77.3% accurate, and still not a doctor.",
   } as Record<ProjectId, string>,
-  pokes: ["Careful, I'm mostly spheres.", "Yes, I blink too.", "Still here. Keep scrolling."],
+  pokes: ["Careful, that's my good side.", "Still here. Keep scrolling.", "Ask me about radar."],
   hide: "Hide the guide",
   show: "Show the guide",
 };
@@ -279,5 +279,6 @@ export const contact = {
     { id: "hello", label: "Just saying hello", reply: "Also welcome. What caught your eye?" },
   ],
   note: "Send opens your email app with the message ready. Nothing is stored here.",
+  copied: "Email copied. Talk soon.",
   sent: "It should be open in your email app now. If not, copy my address below.",
 };

@@ -7,7 +7,7 @@ const { home = false } = Astro.props;
 <footer class="page pb-8 pt-16">
   <figure class="text-center">
     <blockquote lang="ar" dir="rtl" class="verse text-accent">{verse.arabic}</blockquote>
-    <figcaption class="caption-2 mt-2 text-muted">{verse.translation} {verse.source}</figcaption>
+    <figcaption class="caption-2 mt-2 text-muted">{verse.translation} <span class="whitespace-nowrap">{verse.source}</span></figcaption>
   </figure>
   <div class="caption-2 mt-16 flex flex-wrap items-center justify-between gap-4 text-muted">
     <p>© 2026 {profile.name}</p>

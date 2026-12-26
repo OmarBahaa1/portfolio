@@ -1,6 +1,6 @@
 # Omar Bahaa · Portfolio
 
-Personal portfolio built with Astro, Tailwind CSS v4 and a small Three.js guide character. One page: hero, selected work with a colour mood per project, experience with an event gallery, about, and a contact section that works like a conversation. `/resume` is a printable resume.
+Personal portfolio built with Astro, Tailwind CSS v4 and a guide who follows the visitor down the page. One page: hero, selected work with a colour mood per project, experience with an event gallery, about, and a contact section that works like a conversation. `/resume` is a printable resume.
 
 ## Run
 
@@ -17,6 +17,10 @@ Add `?theme=dark` to any URL to preview the dark theme.
 All copy and project data lives in **`src/data/site.ts`**. Screenshots live in `src/assets/figs/` and are mapped to projects in `src/components/figures.ts`.
 
 The Resume button opens `/resume`, built from the same data. To use your own PDF, drop it in `public/` and set `profile.cv` (for example `"/omar-bahaa-cv.pdf"`).
+
+### Avatar
+
+The guide is `public/images/omar-avatar.png`, a transparent PNG. Replace the file and rebuild: the small WebP copies are made from it. If the proportions change, update `aspect-ratio` in `GuideSlot.astro`, the stage size in `Guide.astro` and `W`/`H` in `guide.ts`.
 
 ### Event photos
 
