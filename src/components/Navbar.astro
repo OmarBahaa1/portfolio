@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import Monogram from "./Monogram.astro";
 import { profile } from "../data/site";
 interface Props { home?: boolean }
 const { home = false } = Astro.props;
@@ -8,11 +9,8 @@ const links = [["work", "Work"], ["experience", "Experience"], ["about", "About"
 ---
 <header class="navbar fixed inset-x-0 top-0 z-40">
   <div class="page flex h-14 items-center justify-between">
-    <a href={home ? "#top" : "/"} class="flex items-center gap-2" aria-label={`${profile.name}, home`}>
-      <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
-        <rect width="64" height="64" rx="14" class="mark" />
-        <g fill="none" stroke="var(--accent-ink)" stroke-width="6.5"><circle cx="21" cy="32" r="10.75" /><path d="M41.25 18v28M41.25 21.25h5a5.375 5.375 0 0 1 0 10.75h-5M41.25 32h6a5.375 5.375 0 0 1 0 10.75h-6" /></g>
-      </svg>
+    <a href={home ? "#top" : "/"} class="flex items-center gap-3" aria-label={`${profile.name}, home`}>
+      <Monogram id="nav" class="h-5" />
       <span class="title-4 max-sm:hidden">{profile.name}</span>
     </a>
     <nav aria-label="Primary" class="title-4 flex items-center gap-3 sm:gap-8">
@@ -25,6 +23,5 @@ const links = [["work", "Work"], ["experience", "Experience"], ["about", "About"
 
 <style>
   .navbar { background: color-mix(in srgb, var(--paper) 72%, transparent); backdrop-filter: blur(12px); }
-  .mark { fill: var(--accent); transition: fill 600ms var(--ease-weighted); }
   .progress { height: 1px; background: var(--accent); transition: background-color 600ms var(--ease-weighted); transform: scaleX(var(--p, 0)); transform-origin: left; }
 </style>

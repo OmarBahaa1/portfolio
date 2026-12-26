@@ -32,6 +32,7 @@ Drop photos straight from your phone into the matching folder in `public/images/
 | `ieee-bub-mega/` | Technical Support, IEEE BUB Mega Event |
 | `ieee-robotics/` | Robotics Member, IEEE BUB |
 | `certifications/ieee-camp/` | IEEE AI & CV Camp |
+| `certifications/best-member/` | Best Member, IEEE BUB |
 | `certifications/space-apps/` | NASA Space Apps Challenge |
 | `certifications/nti-training/` | Machine Learning Summer Training |
 

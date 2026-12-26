@@ -1,0 +1,23 @@
+---
+// The OB monogram: an ink O in front of an accent B, with a fine gap between
+// them. Outlines of DM Serif Display, so no extra font is loaded. The same
+// drawing is in public/favicon.svg.
+// Without an id the gap is painted in the paper colour instead of cut out, which
+// is cheaper to animate.
+interface Props { id?: string; class?: string }
+const { id, class: className } = Astro.props;
+const o = "M315 696Q254 696 198 674Q141 652 97 609Q52 565 26 500Q0 435 0 348Q0 262 26 197Q52 132 97 89Q142 45 199 23Q255 0 315 0Q376 0 433 22Q489 43 534 87Q578 130 604 196Q630 261 630 348Q630 433 604 499Q578 564 534 608Q489 651 433 674Q376 696 315 696ZM315 675Q370 675 404 646Q438 616 454 545Q469 473 469 348Q469 222 454 151Q438 79 404 50Q370 20 315 20Q261 20 227 50Q193 79 178 151Q162 222 162 348Q162 473 178 545Q193 616 227 646Q261 675 315 675Z";
+const b = "M545 678L545 668L563 661Q583 653 591 641Q598 629 598 609L598 87Q598 66 591 54Q583 42 563 35L545 28L545 18L832 18Q954 18 1008 63Q1062 107 1062 175Q1062 226 1023 268Q983 309 887 326Q997 338 1048 384Q1099 429 1099 494Q1099 526 1085 559Q1071 591 1038 618Q1004 645 946 662Q888 678 799 678ZM746 325L789 325Q856 325 886 294Q915 263 915 186Q915 106 888 72Q861 38 800 38L746 38ZM746 658L796 658Q871 658 908 618Q944 578 944 493Q944 413 909 379Q874 345 794 345L746 345Z";
+---
+<svg viewBox="0 0 1099 696" aria-hidden="true" class:list={["monogram", className]}>
+  {id && <mask id={`ob-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="1099" height="696"><path fill="#fff" d="M0 0H1099V696H0z" /><path d={o} stroke="#000" stroke-width="60" /></mask>}
+  <path d={b} mask={id && `url(#ob-${id})`} class="b" />
+  <path d={o} fill="var(--ink)" stroke={id ? undefined : "var(--paper)"} stroke-width="60" paint-order="stroke" />
+</svg>
+
+<style>
+  .monogram { display: block; aspect-ratio: 1099 / 696; }
+  /* A lighter step of the accent, so the two letters stay apart */
+  .b { fill: color-mix(in oklab, var(--accent) 78%, var(--paper)); transition: fill 600ms var(--ease-weighted); }
+  :global([data-theme="dark"]) .b { fill: var(--accent); }
+</style>

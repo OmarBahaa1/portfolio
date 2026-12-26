@@ -186,7 +186,8 @@ export function initGuide() {
   // Take over from the still pictures only when the moving one is ready to paint.
   const pictures = [...stage.querySelectorAll("img")];
   pictures.forEach((img) => { img.loading = "eager"; });
-  Promise.all(pictures.map((img) => img.decode())).then(() => {
+  const opened = document.documentElement.classList.contains("opening") ? new Promise((r) => document.addEventListener("opened", r, { once: true })) : null;
+  Promise.all([opened, ...pictures.map((img) => img.decode())]).then(() => {
     live = true;
     place(0);
     // Rehearse once, too faint to see, while the still picture holds the place. The

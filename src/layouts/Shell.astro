@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Navbar from "../components/Navbar.astro";
+import Opening from "../components/Opening.astro";
 import Footer from "../components/Footer.astro";
 import { profile } from "../data/site";
 
@@ -37,9 +38,9 @@ const ogImage = new URL("/og.png?v=4", Astro.site);
     <meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
     <!-- The version makes browsers drop the icon they had cached -->
-    <link rel="icon" href="/favicon-48.png?v=3" sizes="48x48" type="image/png" />
-    <link rel="icon" href="/favicon.svg?v=3" sizes="any" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+    <link rel="icon" href="/favicon-48.png?v=4" sizes="48x48" type="image/png" />
+    <link rel="icon" href="/favicon.svg?v=4" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -57,7 +58,7 @@ const ogImage = new URL("/og.png?v=4", Astro.site);
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
 
     <!-- Theme and JS flags before first paint, so there is no flash -->
-    <script is:inline>
+    <script is:inline define:vars={{ home }}>
       (function () {
         var d = document.documentElement;
         d.classList.add("js");
@@ -66,10 +67,16 @@ const ogImage = new URL("/og.png?v=4", Astro.site);
         var q = new URLSearchParams(location.search).get("theme");
         if (q) t = q;
         if (t === "dark" || t === "light") d.setAttribute("data-theme", t);
+        // The opening plays once per session, and not over a link to one project
+        try {
+          if (home && !location.hash && !sessionStorage.getItem("opened") && !matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("opening");
+          sessionStorage.setItem("opened", "1");
+        } catch (e) {}
       })();
     </script>
   </head>
   <body>
+    {home && <Opening />}
     <a href="#main" class="btn btn-solid fixed left-4 top-4 z-[60] -translate-y-24 focus:translate-y-0">Skip to content</a>
     <Navbar home={home} />
     <main id="main"><slot /></main>

@@ -233,6 +233,7 @@ export type Moment = {
  * order. Everything else follows by file name, which also becomes its caption.
  */
 export const captions: Record<string, [file: string, caption: string][]> = {
+  "certifications/best-member": [["Best Member.jpg", "Best Member, Robotics & Arduino"]],
   "ieee-sight/humanova": [
     ["Humanova & IEEE Sight F-241.jpg", "Everyone at Humanova"],
     ["Humanova & IEEE Sight F-175.jpg", "Following the talks"],
@@ -342,6 +343,24 @@ export const awards: Moment[] = [
     album: "certifications/ieee-camp",
     certificate: "ieee-camp",
     project: "asl",
+  },
+  {
+    id: "best-member",
+    when: "Robotics & Arduino",
+    title: "Best Member",
+    org: "IEEE BUB",
+    line: "Recognized for consistency, technical contributions and teamwork.",
+    story: [
+      "IEEE BUB named me Best Member for my work in the Robotics & Arduino committee.",
+      "The recognition was for three things: showing up consistently, contributing on the technical side, and being someone the team could work with.",
+    ],
+    facts: [
+      { label: "Award", value: "Best Member" },
+      { label: "Committee", value: "Robotics & Arduino" },
+      { label: "Branch", value: "IEEE BUB" },
+    ],
+    album: "certifications/best-member",
+    related: "ieee-robotics",
   },
   {
     id: "space-apps",

@@ -1,0 +1,78 @@
+---
+// The opening: monogram, hairline, name, then the page. Shell.astro adds
+// html.opening once per session, never with reduced motion or without JS.
+// A first visit makes the browser pause whenever it paints something new, so each
+// part is painted before it moves: the monogram unseen, then it draws
+// (.is-drawing), then the page underneath while the monogram stands still
+// (.is-set), then the cover lifts (.is-leaving). Any input ends it early.
+import Monogram from "./Monogram.astro";
+import { profile } from "../data/site";
+---
+<div data-opening class="opening" aria-hidden="true">
+  <div class="stack">
+    <Monogram class="letters" />
+    <span class="line"><i class="glow"></i><i class="hair"></i></span>
+    <span class="name title-4">{profile.name}</span>
+  </div>
+</div>
+
+<style>
+  .opening { display: none; position: fixed; inset: 0; z-index: 100; place-items: center; background: var(--paper) var(--grain); pointer-events: none; }
+  :global(html.opening) .opening { display: grid; }
+  :global(html.is-leaving) .opening { animation: opening-out 320ms cubic-bezier(0.45, 0, 0.55, 1) 100ms both; }
+  :global(html.is-leaving) .stack { animation: opening-lift 240ms cubic-bezier(0.5, 0, 0.75, 0.4) both; }
+  :global(html.opening:not(.is-set) body > :not([data-opening])) { visibility: hidden; }
+  .stack { display: grid; justify-items: center; }
+  .opening :global(.letters) { width: 128px; }
+  .line { position: relative; width: 240px; height: 1px; margin-top: 28px; }
+  .line i { position: absolute; }
+  .hair { inset: 0; background: linear-gradient(90deg, transparent, var(--accent) 22% 78%, transparent); }
+  .glow { inset: -14px 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent); }
+  .name { margin-top: 24px; padding-left: 0.42em; letter-spacing: 0.42em; text-transform: uppercase; white-space: nowrap; }
+  .opening :global(.letters), .line i, .name { opacity: 0.004; will-change: transform, opacity; }
+  :global(html.is-drawing) .opening :global(.letters) { animation: opening-in 540ms var(--ease-weighted) both; }
+  :global(html.is-drawing) .hair { animation: opening-draw 560ms var(--ease-weighted) 80ms both; }
+  :global(html.is-drawing) .glow { animation: opening-draw 560ms var(--ease-weighted) 120ms both; }
+  :global(html.is-drawing) .name { animation: opening-in 500ms var(--ease-weighted) 180ms both; }
+  @keyframes opening-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes opening-draw { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+  @keyframes opening-lift { to { opacity: 0; transform: translateY(-20px); } }
+  @keyframes opening-out { to { opacity: 0; } }
+  @media (width >= 48rem) { .opening :global(.letters) { width: 152px; } .line { width: 300px; } }
+  @media print { :global(html.opening) .opening { display: none; } }
+</style>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement, cover = document.querySelector("[data-opening]");
+    if (!root.classList.contains("opening")) { cover.remove(); return; }
+    var inputs = ["pointerdown", "wheel", "keydown", "touchmove"];
+    function done() {
+      inputs.forEach(function (t) { removeEventListener(t, done); });
+      if (!root.classList.contains("opening")) return;
+      root.classList.remove("opening", "is-drawing", "is-set", "is-leaving");
+      cover.remove();
+      document.dispatchEvent(new Event("opened"));
+    }
+    inputs.forEach(function (t) { addEventListener(t, done, { passive: true }); });
+    setTimeout(done, 2400); // whatever happens, the page shows
+    function finished() { return Promise.all(cover.getAnimations({ subtree: true }).map(function (a) { return a.finished; })); }
+    // Resolves once frames come steadily again, or when the time is up.
+    function steady(most) {
+      return new Promise(function (go) {
+        var from = performance.now(), last = from, calm = 0;
+        requestAnimationFrame(function wait(now) {
+          calm = now - last < 34 ? calm + 1 : 0;
+          last = now;
+          if (calm < 5 && now - from < most) requestAnimationFrame(wait);
+          else go();
+        });
+      });
+    }
+    steady(400)
+      .then(function () { root.classList.add("is-drawing"); return finished(); })
+      .then(function () { root.classList.add("is-set"); return steady(300); })
+      .then(function () { root.classList.add("is-leaving"); return finished(); })
+      .then(done, done);
+  })();
+</script>
