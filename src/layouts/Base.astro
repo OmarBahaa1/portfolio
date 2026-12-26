@@ -29,8 +29,8 @@ const ogImage = new URL("/og.png", Astro.site);
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="author" content={profile.name} />
-    <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#131209" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
@@ -70,6 +70,9 @@ const ogImage = new URL("/og.png", Astro.site);
     <slot />
 
     <script>
+      import { initTilt } from "../scripts/tilt";
+      initTilt();
+
       // Scroll reveals: each element rises once, never replays.
       const els = document.querySelectorAll<HTMLElement>(".reveal");
       if ("IntersectionObserver" in window) {

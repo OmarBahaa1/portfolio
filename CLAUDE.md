@@ -11,19 +11,17 @@ Astro + TypeScript personal portfolio (Tailwind v4 via `@tailwindcss/vite`).
 
 ## Design direction
 
-- **Minimal, recruiter first.** One page: Hero, Selected work (5 projects), About (tools + recognition), Contact. No skill bars, long essays or extra sections.
-- **One 3D centerpiece that shows real work.** Every 3D element must express an actual project, not decorate. No new 3D/animation libraries without approval.
-- **Aesthetic: ink on paper.** `--ink`, `--muted`, `--rule` on `--paper`; `--accent` red is reserved for what matters (the scan line, changed ground, results). No glow, no neon, no gradient backgrounds. Colours are always read from the CSS tokens so both themes work.
-- **Budget:** one WebGL context, no new npm packages, transform/opacity-only animation, every effect has a reduced-motion state and degrades cleanly without JS.
+- **Warm Arabic editorial paper.** Calm, personal, recruiter first. One page: Hero (with verse), Selected work (5 case studies: Problem, Solution, Tech stack, Links), Experience (IEEE) with the event gallery, About, Contact. No skill bars, long essays or extra sections.
+- **Palette:** warm paper `#f7f4ee` with a barely visible grain, charcoal ink `#1c1917`, stone `#57534e`, one accent `#2f4f4f`. Dark theme is the same paper by lamplight. Colours are always read from the CSS tokens.
+- **Type:** Newsreader for headings, Geist for text, Geist Mono for tech tags, Amiri for the verse only.
+- **Depth:** `.sheet` cards rest on a second sheet with soft shadows; `[data-tilt]` adds a 2° lean on hover. No glow, no neon, no gradient backgrounds.
+- **The verse** (`verse` in `site.ts`) is Qur'an: never edit, animate, decorate or overlap the Arabic, and keep generous space around it.
+- **Budget:** no WebGL and no 3D/animation libraries, transform/opacity-only animation, every effect has a reduced-motion state and degrades cleanly without JS.
 
-## 3D centerpiece
+## Moving parts
 
-`Relief.astro` + `src/scripts/relief.ts`: two real NISAR radar passes from SARlock case 01, drawn as a line relief by one shader on one mesh.
-
-- `src/assets/relief-chokwe.png` packs the data: R = HH brightness on 5 Jan 2026, G = 17 Jan 2026, B = the measured change zone. Don't recompress it lossily.
-- Three.js is used directly and imported lazily, when the figure is on screen and the browser is idle.
-- Frames are drawn only while something moves. DPR is capped, and drawing pauses off screen or in a hidden tab.
-- The slider compares the two passes; dragging turns the sheet. Reduced motion skips the opening sweep. Without WebGL or JS, the radar image is shown instead.
+- `src/scripts/girih.ts`: the hero's eight fold star pattern, computed with Hankin's method on an octagon and square grid and projected on a 2D canvas. Pauses off screen and in hidden tabs; reduced motion draws one still frame.
+- `Gallery.astro` + `src/scripts/photos.ts`: at build time, lists `public/images/events/<album>/`. Empty albums show a placeholder card; photos open in a `<dialog>` lightbox.
 
 ## Commands
 

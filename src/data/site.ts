@@ -22,14 +22,11 @@ export const hero = {
   proof: ["1st place, IEEE AI & CV Camp", "2× NASA Space Apps"],
 };
 
-/** The hero relief. Data: SARlock case 01, web/data/case-01-chokwe. */
-export const relief = {
-  before: { short: "5 Jan", label: "5 January 2026, before the flood" },
-  after: { short: "17 Jan", label: "17 January 2026, after the flood" },
-  control: "Compare radar passes",
-  caption: "Real NISAR radar of the Limpopo valley, Mozambique, from my SARlock project. Height is radar brightness. Red is ground that went dark after the flood.",
-  credit: "Data: NASA/ISRO, ASF DAAC",
-  alt: "3D relief of a river valley built from two satellite radar passes, with the changed ground marked in red",
+/** Qur'an, Taha 20:114. Keep the Arabic exactly as written, diacritics included. */
+export const verse = {
+  arabic: "﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾",
+  translation: "And say: My Lord, increase me in knowledge.",
+  source: "Taha 20:114",
 };
 
 export type ProjectId = "sarlock" | "asl" | "bloodbank" | "campus" | "diabetes";
@@ -39,9 +36,9 @@ export type Project = {
   title: string;
   context: string;
   role: string;
-  summary: string;
-  /** What was hard and how it was solved. The first project shows all, the rest show one. */
-  highlights: { title: string; detail: string }[];
+  problem: string;
+  /** Architecture and solution, one idea per entry. */
+  solution: string[];
   metrics: { value: string; label: string }[];
   stack: string[];
   imageAlt: string;
@@ -56,12 +53,11 @@ export const projects: Project[] = [
     title: "SARlock",
     context: "NASA Space Apps 2026",
     role: "Team project. I built the radar data pipeline at the hackathon, then rebuilt the app into the current game.",
-    summary:
-      "A browser game where you investigate real disasters from orbit. Compare two NASA and ISRO radar passes, mark what changed, name the cause, then see what the radar can and cannot prove.",
-    highlights: [
-      { title: "One pipeline, any place on Earth", detail: "A settings file and one Python tool search, fetch, build, check and publish a case, streaming only the area it needs." },
-      { title: "Scored against measured data", detail: "Your marker is graded against a change zone computed from the radar, and every area is shown with its uncertainty range." },
-      { title: "3D without a framework", detail: "Plain ES modules with a MapLibre globe, and a Three.js relief that loads only when a 3D scene opens." },
+    problem: "Floods arrive under cloud and wildfires hide under smoke, so ordinary satellite cameras often see nothing. Radar sees through both, but its images are easy to misread.",
+    solution: [
+      "A browser game that hands you the evidence first. Compare two NASA and ISRO radar passes, mark what changed, name the cause, then see what the radar can and cannot prove.",
+      "One Python tool searches, fetches, builds, checks and publishes a case, streaming only the area it needs. Your marker is scored against a change zone measured from the data.",
+      "The app is plain ES modules with a MapLibre globe. Three.js loads only when a 3D scene opens.",
     ],
     metrics: [
       { value: "5", label: "real cases, plus a bonus" },
@@ -79,9 +75,9 @@ export const projects: Project[] = [
     title: "ASL real time translator",
     context: "1st place, IEEE AI & CV Camp",
     role: "Solo build",
-    summary: "Turns American Sign Language fingerspelling into text from a webcam, using a YOLOv8 model I trained on a custom dataset.",
-    highlights: [
-      { title: "No flicker, no double typing", detail: "A letter locks only after 15 consecutive frames above 0.65 confidence." },
+    problem: "Webcams blur while a hand moves between signs, so a plain detector flickers and types the same letter twice.",
+    solution: [
+      "A YOLOv8 model I trained on a custom dataset reads the alphabet live. A letter locks only after 15 consecutive frames above 0.65 confidence.",
     ],
     metrics: [
       { value: "96.2%", label: "mAP50" },
@@ -98,9 +94,9 @@ export const projects: Project[] = [
     title: "Blood bank management system",
     context: "Full stack and database design",
     role: "Team lead",
-    summary: "Tracks every blood bag from donation to hospital, and blocks any bag that is unscreened, expired or incompatible.",
-    highlights: [
-      { title: "Rules that survive the host", detail: "The MySQL triggers and procedures are mirrored in Python transactions, so the same rules hold on TiDB Cloud, which supports neither." },
+    problem: "A blood bank serving several hospitals cannot let an unscreened, expired or incompatible bag reach a patient.",
+    solution: [
+      "Every bag starts in quarantine and is released only after four screening tests. The MySQL rules are mirrored in Python transactions, so they also hold on TiDB Cloud, which has no triggers.",
     ],
     metrics: [
       { value: "10", label: "tables" },
@@ -118,9 +114,9 @@ export const projects: Project[] = [
     title: "Campus Notes",
     context: "Product and full stack",
     role: "Solo build",
-    summary: "An anonymous Arabic check in that collects the real problems students face at university, with a private dashboard for the results.",
-    highlights: [
-      { title: "Private by design", detail: "The server validates every answer, stores no names or IPs, and signs each dashboard read with a key that expires in 5 minutes." },
+    problem: "Students rarely report what makes university hard, because forms are long and ask who they are.",
+    solution: [
+      "An anonymous four step check in, in Arabic. The server validates every answer, stores no names or IPs, and signs each dashboard read with a key that expires in 5 minutes.",
     ],
     metrics: [
       { value: "4", label: "steps to answer" },
@@ -138,9 +134,9 @@ export const projects: Project[] = [
     title: "Diabetes prediction app",
     context: "Machine learning",
     role: "Solo build",
-    summary: "Takes eight clinical measurements and returns an instant prediction from a linear SVM. A learning project, not medical advice.",
-    highlights: [
-      { title: "Honest evaluation", detail: "Accuracy is measured on 154 held out records from a stratified split, next to 78.7% in training." },
+    problem: "A trained model sitting in a notebook helps nobody.",
+    solution: [
+      "A Streamlit app that turns eight clinical measurements into an instant prediction from a linear SVM, evaluated on 154 held out records. A learning project, not medical advice.",
     ],
     metrics: [
       { value: "77.3%", label: "test accuracy" },
@@ -154,6 +150,57 @@ export const projects: Project[] = [
     liveLabel: "Open the app",
   },
 ];
+
+/** Newest first. "album" links a role to its photos in the gallery below. */
+export const experience = {
+  title: "Experience and leadership",
+  intro: "My second year in IEEE, moving from building robots to leading a humanitarian technology group.",
+  roles: [
+    {
+      status: "Incoming",
+      role: "Chair",
+      org: "IEEE SIGHT",
+      orgNote: "Special Interest Group on Humanitarian Technology",
+      detail: "Preparing to lead the group, which applies engineering to the needs of local communities.",
+      tags: ["Leadership", "Humanitarian tech"],
+      album: "sight",
+    },
+    {
+      status: "Events",
+      role: "Technical Support and Organizer",
+      org: "IEEE Mega Events",
+      orgNote: null,
+      detail: "Helping organize large IEEE events and supporting the technical side.",
+      tags: ["Event operations", "Technical support"],
+      album: "mega-events",
+    },
+    {
+      status: "Member",
+      role: "Robotics Member",
+      org: "IEEE Benha Student Branch",
+      orgNote: null,
+      detail: "Hardware prototyping and embedded Arduino builds, with workshops and team sprints.",
+      tags: ["Arduino", "Prototyping"],
+      album: "robotics",
+    },
+  ],
+};
+
+/**
+ * Photo archive. Drop images into public/images/events/<album>/ and rebuild:
+ * they appear by themselves, sorted by file name, and the name becomes the
+ * caption ("01-opening-day.jpg" shows "Opening day"). Empty albums show a
+ * placeholder card.
+ */
+export const gallery = {
+  title: "From the events",
+  empty: "Photos coming soon",
+  albums: [
+    { id: "mega-events", title: "IEEE Mega Events" },
+    { id: "sight", title: "IEEE SIGHT" },
+    { id: "robotics", title: "Robotics, IEEE Benha" },
+  ],
+};
 
 export const about = {
   title: "Rules in the right place, and numbers you can check.",

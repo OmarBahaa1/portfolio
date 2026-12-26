@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource/amiri/arabic-400.css";
 
 /* Dark mode is driven by html[data-theme="dark"], set before first paint in Base.astro */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -9,36 +11,36 @@
 /* Color tokens: paper (default) and ink on dark                       */
 /* ------------------------------------------------------------------ */
 :root {
-  --paper: #f7f5ef;
-  --surface: #fcfbf8;
-  --sunken: #efece3;
-  --ink: #111111;
-  --muted: #55534d;
-  --faint: #8a877f;
-  --rule: #d8d4c9;
-  --rule-strong: #111111;
-  --accent: #c8102e;
-  --accent-ink: #ffffff;
-  --hero-from: #000000;
-  --hero-to: #666666;
-  --nav-bg: rgb(247 245 239 / 0.72);
+  --paper: #f7f4ee;
+  --surface: #fdfbf7;
+  --sunken: #eee9df;
+  --ink: #1c1917;
+  --muted: #57534e;
+  --faint: #78716c;
+  --rule: #ddd6c9;
+  --rule-strong: #1c1917;
+  --accent: #2f4f4f;
+  --accent-ink: #f7f4ee;
+  --nav-bg: rgb(247 244 238 / 0.8);
+  --shade: 60 48 30;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.19 0 0 0 0 0.12 0 0 0 0.32 -0.13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 
+/* Evening paper: the same sheet by lamplight */
 :root[data-theme="dark"] {
-  --paper: #131209;
-  --surface: #181818;
-  --sunken: #1f1f1f;
-  --ink: #f2f0ea;
-  --muted: #a8a59d;
-  --faint: #7d7a72;
-  --rule: #313131;
-  --rule-strong: #f2f0ea;
-  --accent: #ff5a4a;
-  --accent-ink: #131209;
-  --hero-from: #ffffff;
-  --hero-to: #9b9b9b;
-  --nav-bg: rgb(19 18 9 / 0.72);
+  --paper: #1c1917;
+  --surface: #262220;
+  --sunken: #2e2a27;
+  --ink: #f3eee4;
+  --muted: #b8b0a4;
+  --faint: #978f84;
+  --rule: #3d3834;
+  --rule-strong: #f3eee4;
+  --accent: #a3c2b6;
+  --accent-ink: #1c1917;
+  --nav-bg: rgb(28 25 23 / 0.8);
+  --shade: 0 0 0;
   color-scheme: dark;
 }
 
@@ -55,6 +57,8 @@
   --color-accent-ink: var(--accent-ink);
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", Georgia, serif;
+  --font-arabic: "Amiri", "Noto Naskh Arabic", serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
 
   --ease-weighted: cubic-bezier(0.22, 1, 0.36, 1);
@@ -63,12 +67,12 @@
 /* ------------------------------------------------------------------ */
 /* Text styles (B1). Every text element uses one of these.             */
 /* ------------------------------------------------------------------ */
-@utility heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; letter-spacing: -0.035em; }
-@utility heading-2 { font-size: 3rem; line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
-@utility heading-3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.025em; }
-@utility heading-4 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; }
-@utility heading-5 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.015em; }
-@utility heading-6 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.01em; }
+@utility heading-1 { font-family: var(--font-serif); font-size: 3.75rem; line-height: 1; font-weight: 500; letter-spacing: -0.02em; }
+@utility heading-2 { font-family: var(--font-serif); font-size: 3rem; line-height: 1; font-weight: 500; letter-spacing: -0.02em; }
+@utility heading-3 { font-family: var(--font-serif); font-size: 2.25rem; line-height: 2.5rem; font-weight: 500; letter-spacing: -0.02em; }
+@utility heading-4 { font-family: var(--font-serif); font-size: 1.875rem; line-height: 2.25rem; font-weight: 500; letter-spacing: -0.01em; }
+@utility heading-5 { font-family: var(--font-serif); font-size: 1.5rem; line-height: 2rem; font-weight: 500; letter-spacing: -0.01em; }
+@utility heading-6 { font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; letter-spacing: -0.01em; }
 
 @utility title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
 @utility title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
@@ -96,20 +100,12 @@
 @utility caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
 @utility caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
 
-/* Hero heading gradient (B5): text only, never background */
-@utility hero-ink {
-  background-image: linear-gradient(90deg, var(--hero-from), var(--hero-to));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 /* ------------------------------------------------------------------ */
 /* Base                                                                 */
 /* ------------------------------------------------------------------ */
 @layer base {
   html {
-    background: var(--paper);
+    background: var(--paper) var(--grain);
     color: var(--ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
@@ -153,6 +149,7 @@
 /* Buttons                                                              */
 /* ------------------------------------------------------------------ */
 @layer components {
+  .label { font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--accent); }
   .btn {
     display: inline-flex;
     align-items: center;
@@ -171,4 +168,45 @@
   .btn-solid:hover { transform: translateY(-2px); }
   .btn-line { border-color: var(--rule); }
   .btn-line:hover { background: var(--sunken); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Paper sheets: a card resting on a second sheet, with soft shadows    */
+/* ------------------------------------------------------------------ */
+.sheet {
+  position: relative;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(var(--shade) / 0.06), 0 12px 28px -16px rgb(var(--shade) / 0.28);
+  transform-style: preserve-3d;
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 500ms var(--ease-weighted);
+}
+/* The sheet underneath. Tilting reveals it, because it sits further back. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--rule);
+  border-radius: inherit;
+  background: var(--sunken);
+  transform: translate3d(5px, 6px, -18px) rotate(0.35deg);
+}
+/* An opaque face, so the lower sheet only shows past the edges. */
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  background: var(--surface);
+}
+.sheet > * { position: relative; z-index: 1; }
+
+.verse {
+  font-family: var(--font-arabic);
+  font-size: 1.875rem;
+  line-height: 2;
+  font-weight: 400;
+  letter-spacing: 0;
 }

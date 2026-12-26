@@ -8,7 +8,7 @@ const certs = import.meta.glob<{ default: ImageMetadata }>("../assets/figs/*cert
 const cert = (name: string) => certs[`../assets/figs/${name}.webp`]?.default.src;
 ---
 <section id="about" data-section aria-labelledby="about-title" class="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24">
-  <div class="grid gap-12 border-t border-rule-strong pt-12 lg:grid-cols-2">
+  <div class="grid gap-12 border-t border-rule pt-12 lg:grid-cols-2">
     <div class="reveal">
       <Image src={portrait} alt={`Portrait of ${profile.name}`} width={160} height={160} class="size-20 rounded-full" />
       <h2 id="about-title" class="heading-4 mt-6 max-w-[480px]">{about.title}</h2>

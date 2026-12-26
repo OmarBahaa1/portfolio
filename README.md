@@ -1,6 +1,6 @@
 # Omar Bahaa · Portfolio
 
-Personal portfolio built with Astro and Tailwind CSS v4. One page: selected work, a short about section and contact. The hero is a Three.js relief built from real NISAR radar data out of the SARlock project.
+Personal portfolio built with Astro and Tailwind CSS v4. One page: selected work, IEEE experience with an event gallery, a short about section and contact.
 
 ## Run
 
@@ -17,6 +17,10 @@ Add `?theme=dark` to any URL to preview the dark theme.
 All copy and project data lives in **`src/data/site.ts`**. Screenshots live in `src/assets/figs/` and are mapped to projects in `src/components/Project.astro`.
 
 To show the résumé buttons, drop the PDF in `public/` and set `profile.cv` (for example `"/omar-bahaa-cv.pdf"`).
+
+### Event photos
+
+Drop images into `public/images/events/mega-events/`, `sight/` or `robotics/` and rebuild. They appear by themselves in file name order, and the name becomes the caption: `01-opening-day.jpg` shows "Opening day". Resize photos to about 1600 px wide first; the build warns about files over 700 KB. Add or rename albums in `gallery` in `site.ts`.
 
 ## Deploy
 

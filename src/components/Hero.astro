@@ -1,27 +1,36 @@
 ---
 import Icon from "./Icon.astro";
-import Relief from "./Relief.astro";
+import Verse from "./Verse.astro";
 import { hero, profile } from "../data/site";
 ---
-<section id="top" aria-labelledby="hero-title" class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-24 md:px-8 lg:min-h-dvh lg:grid-cols-2 lg:gap-8 lg:pb-12">
-  <div>
-    <p class="caption-1 flex items-center gap-2 text-muted">
-      <span class="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-      {profile.status}
-    </p>
-    <h1 id="hero-title" class="heading-3 sm:heading-2 xl:heading-1 hero-ink mt-6 max-w-[680px] pb-2">
-      {hero.lines.map((l, i) => <>{i > 0 && <br />}{l}{" "}</>)}
-    </h1>
-    <p class="body-7 mt-6 max-w-[480px] text-muted">{hero.lead}</p>
-    <div class="mt-8 flex flex-wrap items-center gap-3">
-      <a href="#work" class="btn btn-solid">See the work <Icon name="arrowRight" size={16} /></a>
-      {profile.cv && <a href={profile.cv} class="btn btn-line">Résumé (PDF)</a>}
-      <a href={profile.github} target="_blank" rel="noopener" class="btn btn-line"><Icon name="github" size={18} /> GitHub</a>
-      <a href={profile.linkedin} target="_blank" rel="noopener" class="btn btn-line"><Icon name="linkedin" size={18} /> LinkedIn</a>
+<section id="top" aria-labelledby="hero-title" class="flex flex-col lg:min-h-dvh">
+  <div class="mx-auto grid w-full max-w-6xl grow items-center gap-8 px-4 pt-24 md:px-8 lg:grid-cols-2">
+    <div>
+      <p class="caption-1 flex items-center gap-2 text-muted">
+        <span class="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+        {profile.status}
+      </p>
+      <h1 id="hero-title" class="heading-3 sm:heading-2 xl:heading-1 mt-6 max-w-[680px] pb-2">
+        {hero.lines.map((l, i) => <>{i > 0 && <br />}{l}{" "}</>)}
+      </h1>
+      <p class="body-7 mt-6 max-w-[480px] text-muted">{hero.lead}</p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="#work" class="btn btn-solid">See the work <Icon name="arrowRight" size={16} /></a>
+        {profile.cv && <a href={profile.cv} class="btn btn-line">Résumé (PDF)</a>}
+        <a href={profile.github} target="_blank" rel="noopener" class="btn btn-line"><Icon name="github" size={18} /> GitHub</a>
+        <a href={profile.linkedin} target="_blank" rel="noopener" class="btn btn-line"><Icon name="linkedin" size={18} /> LinkedIn</a>
+      </div>
+      <ul class="caption-1 mt-8 flex flex-wrap gap-x-6 gap-y-2">
+        {hero.proof.map((p) => <li>{p}</li>)}
+      </ul>
     </div>
-    <ul class="caption-1 mt-8 flex flex-wrap gap-x-6 gap-y-2 text-ink">
-      {hero.proof.map((p) => <li>{p}</li>)}
-    </ul>
+    <canvas data-girih aria-hidden="true" class="aspect-[5/4] w-full"></canvas>
   </div>
-  <Relief />
+  <Verse />
 </section>
+
+<script>
+  import { mountGirih } from "../scripts/girih";
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-girih]");
+  if (canvas) mountGirih(canvas);
+</script>
