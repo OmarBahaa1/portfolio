@@ -13,11 +13,12 @@ import check from "@phosphor-icons/core/regular/check.svg?raw";
 import send from "@phosphor-icons/core/regular/paper-plane-tilt.svg?raw";
 import images from "@phosphor-icons/core/regular/images.svg?raw";
 import smiley from "@phosphor-icons/core/regular/smiley.svg?raw";
+import zoom from "@phosphor-icons/core/regular/magnifying-glass-plus.svg?raw";
 import minus from "@phosphor-icons/core/regular/minus.svg?raw";
 import sun from "@phosphor-icons/core/regular/sun.svg?raw";
 import moon from "@phosphor-icons/core/regular/moon.svg?raw";
 
-const icons = { arrowUpRight, arrowRight, arrowLeft, close, github, linkedin, clipboard, download, fileText, check, send, images, smiley, minus, sun, moon };
+const icons = { arrowUpRight, arrowRight, arrowLeft, close, github, linkedin, clipboard, download, fileText, check, send, images, zoom, smiley, minus, sun, moon };
 export type IconName = keyof typeof icons;
 
 interface Props { name: IconName; size?: number; class?: string }

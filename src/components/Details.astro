@@ -1,0 +1,101 @@
+---
+// The detail drawer: one short story at a time with its own photos, and the
+// lightbox for them. Without JS the entries simply follow the list.
+import Icon from "./Icon.astro";
+import { experience, projects, work, type Moment } from "../data/site";
+import type { Photo } from "../scripts/photos";
+interface Props { items: (Moment & { photos: Photo[] })[] }
+const { items } = Astro.props;
+const project = (id?: string) => projects.find((p) => p.id === id);
+const related = (id?: string) => items.find((m) => m.id === id);
+---
+<dialog data-drawer class="drawer">
+  <button type="button" data-sheet-act="close" class="icon-btn no-js-hide absolute right-4 top-4 z-10 bg-surface" aria-label="Close"><Icon name="close" size={18} /></button>
+  <div data-sheet-scroll tabindex="-1" autofocus class="h-full overflow-y-auto overscroll-contain outline-none">
+    {items.map((m, i) => {
+      const p = project(m.project), r = related(m.related);
+      return (
+        <article id={m.id} data-moment data-entry={m.id} class="px-6 pb-8 pt-12 md:px-12">
+          <p class="caption-1 text-accent">{m.when}</p>
+          <h2 id={`${m.id}-title`} class="heading-4 mt-2 pr-8">{m.title}</h2>
+          <p class="body-2 mt-1">{m.org}</p>
+          <div class="mt-6 flex flex-col gap-3">{m.story.map((s) => <p class="body-3 text-muted">{s}</p>)}</div>
+          {m.facts.length > 0 && <dl class="mt-8 grid grid-cols-3 gap-4 border-y border-rule py-4">
+            {m.facts.map((f) => <div><dt class="caption-5 text-muted">{f.label}</dt><dd class="title-4 mt-1">{f.value}</dd></div>)}
+          </dl>}
+          {p && <a href={p.live ?? p.repo} data-open={p.id} class="btn mt-6">{work.open}: {p.title} <Icon name="arrowRight" size={14} /></a>}
+          {r && <a href={`#${r.id}`} data-detail={r.id} class="btn mt-6">{r.title} <Icon name="arrowRight" size={14} /></a>}
+          <h3 class="heading-6 mt-8">{experience.photos}</h3>
+          {m.photos.length > 0
+            ? <ul data-photo-set class="wall mt-4">
+                {m.photos.map((ph) => (
+                  <li style={`--r:${ph.ratio.toFixed(3)}`}>
+                    <a href={ph.full} data-photo data-caption={ph.caption} data-album={m.title} class="print">
+                      <img src={ph.thumb} alt={ph.caption ? `${ph.caption}, ${m.title}` : m.title} loading="lazy" decoding="async" />
+                      {ph.caption && <span class="caption-5 mt-2 block text-muted">{ph.caption}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            : <p class="none body-6 mt-4 text-muted"><Icon name="images" size={24} /> {experience.empty}</p>}
+          <button type="button" data-sheet-act="1" class="no-js-hide mt-12 flex w-full items-center justify-between gap-4 border-t border-rule pt-6 text-left">
+            <span><span class="caption-2 block text-muted">{experience.next}</span><span class="heading-6 block">{items[(i + 1) % items.length].title}</span></span>
+            <Icon name="arrowRight" size={20} class="text-accent" />
+          </button>
+        </article>
+      );
+    })}
+  </div>
+</dialog>
+
+<dialog data-lightbox aria-label="Photo" class="lightbox">
+  <div data-lb-frame class="frame"><img alt="" /></div>
+  <div class="mt-3 flex items-center justify-between gap-4">
+    <p aria-live="polite" class="min-w-0"><span data-lb-caption class="title-4 block truncate"></span><span data-lb-count class="caption-5 num block text-muted"></span></p>
+    <div class="flex gap-1">
+      <button type="button" data-lb="zoom" class="icon-btn" aria-label="Zoom" aria-pressed="false"><Icon name="zoom" size={18} /></button>
+      <button type="button" data-lb="-1" class="icon-btn" aria-label="Previous photo"><Icon name="arrowLeft" size={18} /></button>
+      <button type="button" data-lb="1" class="icon-btn" aria-label="Next photo"><Icon name="arrowRight" size={18} /></button>
+      <button type="button" data-lb="close" class="icon-btn" aria-label="Close"><Icon name="close" size={18} /></button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .drawer { position: fixed; inset: auto 0 0; margin: 0; width: 100vw; height: 90dvh; max-width: none; max-height: none; overflow: hidden; border-radius: 20px 20px 0 0; background: var(--surface); box-shadow: 0 0 0 1px rgb(var(--shade) / 0.1), -24px 0 64px -24px rgb(var(--shade) / 0.35); color: var(--ink); transform: translateY(100%); transition: transform 400ms var(--ease-weighted); }
+  @media (width >= 48rem) { .drawer { inset: 0 0 0 auto; width: 560px; height: 100dvh; border-radius: 20px 0 0 20px; transform: translateX(100%); } }
+  .drawer:global(.is-open) { transform: none; transition-duration: 700ms; }
+  .drawer::backdrop { background: rgb(28 25 23 / 0.36); opacity: 0; transition: opacity 400ms var(--ease-weighted); }
+  .drawer:global(.is-open)::backdrop { opacity: 1; }
+
+  /* Prints keep their own shape and fill each line in reading order */
+  .wall { display: flex; flex-wrap: wrap; gap: 16px; }
+  .wall > li { flex: var(--r) 1 calc(var(--r) * 140px); max-width: calc(var(--r) * 360px); rotate: -0.6deg; transition: rotate 600ms var(--ease-weighted), translate 600ms var(--ease-weighted); }
+  .wall > li:nth-child(even) { rotate: 0.8deg; }
+  .wall > li:first-child { flex-basis: 100%; }
+  .wall > li:is(:hover, :focus-within) { rotate: 0deg; translate: 0 -4px; }
+  .print { display: block; padding: 8px; border-radius: 4px; background: var(--paper); box-shadow: 0 1px 2px rgb(var(--shade) / 0.14), 0 16px 28px -20px rgb(var(--shade) / 0.45); cursor: zoom-in; }
+  .print img { display: block; width: 100%; aspect-ratio: var(--r); border-radius: 2px; background: var(--sunken); object-fit: cover; }
+  .none { display: flex; align-items: center; gap: 12px; padding: 24px; border: 1px dashed var(--rule); border-radius: 12px; }
+
+  .lightbox { margin: auto; width: min(1080px, calc(100vw - 24px)); max-height: none; padding: 12px; border-radius: 12px; background: var(--surface); color: var(--ink); }
+  .lightbox[open] { animation: arrive 500ms var(--ease-weighted); }
+  @keyframes arrive { from { opacity: 0; transform: scale(0.94); } }
+  .lightbox::backdrop { background: rgb(28 25 23 / 0.8); }
+  .frame { overflow: hidden; border-radius: 4px; background: var(--sunken); cursor: zoom-in; }
+  .frame img { width: 100%; height: 76dvh; object-fit: contain; transition: transform 500ms var(--ease-weighted); user-select: none; -webkit-user-drag: none; }
+  .frame:global(.is-zoomed) { cursor: zoom-out; touch-action: none; }
+  .frame:global(.is-zoomed) img { transform: scale(2.4); }
+
+  :global(html:not(.js)) .drawer { position: static; display: block; width: min(100% - 2rem, 45rem); height: auto; margin-inline: auto; border-radius: 20px; box-shadow: none; transform: none; }
+  :global(html:not(.js)) .no-js-hide { display: none; }
+  @media (prefers-reduced-motion: reduce) { .drawer, .drawer:global(.is-open), .drawer::backdrop, .wall > li, .frame img { transition: none; } .lightbox[open] { animation: none; } }
+</style>
+
+<script>
+  import { initSheet } from "../scripts/sheet";
+  import { initPhotos } from "../scripts/photo-viewer";
+  const drawer = document.querySelector<HTMLDialogElement>("[data-drawer]");
+  if (drawer) initSheet(drawer, { entries: "[data-moment]", opener: "data-detail" });
+  initPhotos();
+</script>

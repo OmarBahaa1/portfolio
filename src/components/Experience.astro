@@ -1,55 +1,66 @@
 ---
+// Roles and recognition. Every row opens its own view in Details.astro.
 import Icon from "./Icon.astro";
-import PhotoStrip from "./PhotoStrip.astro";
-import ieee from "../assets/figs/cert-ieee-camp.webp";
-import space from "../assets/figs/cert-space-apps.webp";
-import nti from "../assets/figs/nti-ml-cert.webp";
-import { awards, experience } from "../data/site";
-import { albumPhotos } from "../scripts/photos";
-const certs: Record<string, ImageMetadata> = { "cert-ieee-camp": ieee, "cert-space-apps": space, "nti-ml-cert": nti };
+import Details from "./Details.astro";
+import { awards, experience, roles } from "../data/site";
+import { momentPhotos } from "../scripts/photos";
+
+const withPhotos = (list: typeof roles) => Promise.all(list.map(async (m) => ({ ...m, photos: await momentPhotos(m) })));
+const groups = [
+  { title: experience.ieee, note: experience.ieeeNote, items: await withPhotos(roles) },
+  { title: experience.recognition, note: experience.recognitionNote, items: await withPhotos(awards) },
+];
 ---
-<section id="experience" data-guide-section aria-labelledby="experience-title" class="band">
-  <div class="page">
-    <h2 id="experience-title" data-reveal class="heading-3 md:heading-2">{experience.title}</h2>
-    <div class="mt-12 grid gap-8 md:grid-cols-[1fr_2fr] md:gap-16">
+<section id="experience" data-guide-section aria-labelledby="experience-title" class="page band">
+  <h2 id="experience-title" data-reveal class="heading-3 md:heading-2">{experience.title}</h2>
+  {groups.map((g, i) => (
+    <div class:list={["grid gap-6 md:grid-cols-[1fr_2fr] md:gap-16", i ? "mt-16" : "mt-12"]}>
       <div data-reveal>
-        <h3 class="heading-5">{experience.ieee}</h3>
-        <p class="body-3 mt-2 text-muted">{experience.ieeeNote}</p>
+        <h3 class="heading-5">{g.title}</h3>
+        <p class="body-3 mt-2 text-muted">{g.note}</p>
       </div>
-      <ol class="timeline">
-        {experience.roles.map((r) => (
+      <ul class="rows">
+        {g.items.map((m) => (
           <li data-reveal>
-            <p class="caption-1 text-accent">{r.status}</p>
-            <h4 class="heading-6 mt-1">{r.role}, {r.org}</h4>
-            {r.orgNote && <p class="body-6 text-muted">{r.orgNote}</p>}
-            <p class="body-3 mt-2 text-muted">{r.detail}</p>
-            <p class="caption-2 mt-2 font-mono text-muted">{r.tags.join(", ")}</p>
-            {albumPhotos(r.album).length > 0 && <a href={`#photos-${r.album}`} class="link title-4 mt-3">View photos <Icon name="arrowRight" size={14} /></a>}
+            <a href={`#${m.id}`} data-detail={m.id} aria-haspopup="dialog" class="row">
+              <span class="min-w-0">
+                <span class="caption-1 block text-accent">{m.when}</span>
+                <span class="heading-6 mt-1 block">{m.title}</span>
+                <span class="title-4 block">{m.org}</span>
+                <span class="body-3 mt-2 block text-muted">{m.line}</span>
+              </span>
+              {m.photos.length > 0 && (
+                <span class="peek" aria-hidden="true">
+                  {m.photos.slice(0, 3).reverse().map((p) => <img src={p.thumb} alt="" loading="lazy" decoding="async" />)}
+                </span>
+              )}
+              <span class="go"><Icon name="arrowRight" size={16} /></span>
+            </a>
           </li>
         ))}
-      </ol>
+      </ul>
     </div>
-    <div class="mt-16 grid gap-8 md:grid-cols-[1fr_2fr] md:gap-16">
-      <h3 data-reveal class="heading-5">{experience.recognition}</h3>
-      <ol class="timeline">
-        {awards.map((a) => (
-          <li data-reveal>
-            <p class="caption-1 text-accent">{a.result}, {a.year}</p>
-            <h4 class="heading-6 mt-1">{a.title}</h4>
-            <p class="body-3 text-muted">{a.issuer}</p>
-            <a href={certs[a.image].src} target="_blank" rel="noopener" aria-label={`Certificate: ${a.title}`} class="link title-4 mt-2">Certificate <Icon name="arrowUpRight" size={14} /></a>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </div>
-  <PhotoStrip />
+  ))}
 </section>
+<Details items={groups.flatMap((g) => g.items)} />
 
 <style>
-  .timeline { position: relative; display: flex; flex-direction: column; gap: 40px; padding-left: 32px; }
-  .timeline::before { content: ""; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 1px; background: var(--rule); }
-  .timeline > li { position: relative; }
-  .timeline > li::before { content: ""; position: absolute; left: -32px; top: 6px; width: 9px; height: 9px; border-radius: 3px; border: 2px solid var(--accent); background: var(--paper); transition: rotate 600ms var(--ease-weighted), background-color 300ms var(--ease-weighted); }
-  .timeline > li:hover::before { rotate: 45deg; background: var(--accent); }
+  .rows > li + li { border-top: 1px solid var(--rule); }
+  .row { position: relative; display: flex; align-items: center; gap: 24px; padding-block: 24px; }
+  .rows > li:first-child .row { padding-top: 0; }
+  .row > :first-child { flex: 1; transition: translate 600ms var(--ease-weighted); }
+  .row:hover > :first-child { translate: 8px 0; }
+  .go { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid var(--rule); border-radius: 999px; transition: background-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted), translate 600ms var(--ease-weighted); }
+  .row:hover .go { translate: 4px 0; background: var(--accent); color: var(--accent-ink); }
+  .row:active .go { scale: 0.94; }
+  /* A small stack of prints that fans out */
+  .peek { display: none; position: relative; flex: none; width: 96px; height: 72px; }
+  @media (width >= 40rem) { .peek { display: block; } }
+  .peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 4px solid var(--surface); border-radius: 4px; box-shadow: 0 1px 2px rgb(var(--shade) / 0.15), 0 12px 20px -12px rgb(var(--shade) / 0.5); rotate: -2deg; transition: rotate 600ms var(--ease-weighted), translate 600ms var(--ease-weighted); }
+  .peek img:nth-last-child(2) { rotate: 4deg; }
+  .peek img:nth-last-child(3) { rotate: -7deg; }
+  .row:hover .peek img { rotate: 0deg; translate: 0 -4px; }
+  .row:hover .peek img:nth-last-child(2) { rotate: 8deg; translate: 12px 2px; }
+  .row:hover .peek img:nth-last-child(3) { rotate: -10deg; translate: -14px 2px; }
+  @media (prefers-reduced-motion: reduce) { .row :global(*) { transition: none !important; } .row:hover > :first-child, .row:hover .go, .row:hover .peek img { translate: none; } }
 </style>

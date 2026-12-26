@@ -1,15 +1,13 @@
 ---
-// The portrait. The lower edge fades out so the cut of the photo never shows.
+// The portrait, from the small copies made at build time.
 interface Props { sizes: string; eager?: boolean; class?: string }
 const { sizes, eager = false, class: className } = Astro.props;
 const srcset = [320, 640, 1040].map((w) => `/images/omar-avatar-${w}.webp ${w}w`).join(", ");
 ---
-<picture class:list={["avatar", className]}>
-  <source type="image/webp" srcset={srcset} sizes={sizes} />
-  <img src="/images/omar-avatar.png" alt="" width="1199" height="1312" loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} draggable="false" />
-</picture>
+<div class:list={["avatar", className]}>
+  <img src="/images/omar-avatar-640.webp" srcset={srcset} sizes={sizes} alt="" width="1199" height="1312" loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} draggable="false" />
+</div>
 
 <style>
   .avatar, .avatar img { display: block; width: 100%; height: 100%; }
-  .avatar img { mask-image: linear-gradient(#000 74%, transparent 99%); }
 </style>

@@ -1,14 +1,22 @@
 ---
 import Avatar from "./Avatar.astro";
 import Icon from "./Icon.astro";
-import { guide } from "../data/site";
+import { guide, roles } from "../data/site";
+import { photoFiles } from "../scripts/photos";
+const hasPhotos = photoFiles().some((p) => roles.some((r) => r.album === p.album));
+const { pokePhotos, ...words } = guide;
+const lines = { ...words, pokes: hasPhotos ? [...guide.pokes, pokePhotos] : guide.pokes };
 ---
-<div data-guide={JSON.stringify(guide)} class="guide">
+<div data-guide={JSON.stringify(lines)} class="guide">
   <div data-guide-stage class="stage">
-    <div data-guide-hop class="fill">
+    <span data-guide-ring class="ring"></span><span data-guide-ring class="ring"></span>
+    <div data-guide-hop class="fill hop">
       <div class="fill float">
         <img src="/images/omar-avatar-shadow.webp" alt="" class="cast" />
-        <Avatar sizes="(min-width: 1024px) 520px, 260px" class="face" />
+        <div class="face">
+          <Avatar sizes="(min-width: 1024px) 520px, 260px" />
+          {["left", "right", "top"].map((side) => <img src={`/images/omar-avatar-light-${side}.webp`} alt="" class={`light ${side}`} />)}
+        </div>
       </div>
     </div>
     <button type="button" data-guide-poke tabindex="-1" aria-hidden="true" class="poke"></button>
@@ -30,14 +38,23 @@ import { guide } from "../data/site";
   .is-docked.is-off .stage, .is-docked.is-doubled .stage { opacity: 0; visibility: hidden; }
   .fill { position: absolute; inset: 0; transform-origin: 50% 100%; }
 
-  /* 2.5D: the portrait turns toward the cursor while its shadow slides the other way */
-  .stage :global(.face), .cast { position: absolute; transition: transform 700ms var(--ease-weighted); }
-  .stage :global(.face) { inset: 0; transform: perspective(1100px) rotateX(calc(var(--ty, 0) * -5deg)) rotateY(calc(var(--tx, 0) * 9deg)) translate(calc(var(--tx, 0) * 8px), calc(var(--ty, 0) * 5px)); transform-origin: 50% 70%; }
-  .cast { left: -12.5%; top: -12.5%; width: 125%; max-width: none; height: 125%; opacity: 0.3; transform: translate(calc(var(--tx, 0) * -20px), calc(26px + var(--ty, 0) * -10px)) scale(0.97); }
+  /* 2.5D: the portrait turns toward the cursor, its shadow slides the other way
+     and light falls on the side nearest the cursor. guide.ts eases --tx, --ty. */
+  .face, .cast { position: absolute; }
+  .face { inset: 0; transform: perspective(820px) rotateX(calc(var(--ty, 0) * -8deg)) rotateY(calc(var(--tx, 0) * 15deg)) translate(calc(var(--tx, 0) * 14px), calc(var(--ty, 0) * 8px)); transform-origin: 50% 62%; }
+  .cast { left: -12.5%; top: -12.5%; width: 125%; max-width: none; height: 125%; opacity: 0.3; transform: translate(calc(var(--tx, 0) * -38px), calc(28px + var(--ty, 0) * -20px)) scale(0.97); }
+  .light { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; --power: 0.6; }
+  :global([data-theme="dark"]) .light { --power: 0.9; }
+  .left { opacity: calc(var(--tx, 0) * -1 * var(--power)); }
+  .right { opacity: calc(var(--tx, 0) * var(--power)); }
+  .top { opacity: calc((0.25 - var(--ty, 0) * 0.75) * var(--power)); }
+  .hop { transition: scale 260ms var(--ease-weighted); }
+  .stage:has(.poke:active) .hop { scale: 1.03 0.96; }
+  .ring { position: absolute; left: 14%; top: 8%; width: 72%; aspect-ratio: 1; border: 3px solid var(--accent); border-radius: 999px; opacity: 0; }
   :global([data-theme="dark"]) .cast { opacity: 0.55; }
   :global(.guide-live) .float { animation: float 7s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
   @keyframes float { from { transform: translateY(3px) scale(1); } to { transform: translateY(-7px) scale(1.008, 1.014); } }
-  .poke { position: absolute; inset: 4% 24% 10%; pointer-events: auto; }
+  .poke { position: absolute; inset: 4% 24% 10%; pointer-events: auto; border-radius: 40%; }
 
   .bubble { position: absolute; left: 0; top: 0; width: max-content; max-width: min(240px, 44vw); padding: 8px 12px; border: 1px solid var(--rule); border-radius: 14px 14px 2px 14px; background: var(--surface); color: var(--ink); box-shadow: 0 12px 24px -16px rgb(var(--shade) / 0.5); opacity: 0; scale: 0.96; transform-origin: 100% 100%; transition: opacity 300ms var(--ease-weighted), scale 400ms var(--ease-weighted); }
   .bubble:global(.is-on) { opacity: 1; scale: 1; }
@@ -49,7 +66,7 @@ import { guide } from "../data/site";
   .is-off .toggle { width: 44px; height: 44px; right: 16px; bottom: 16px; color: var(--accent); }
   .when-off, .is-off .when-on { display: none; }
   .is-off .when-off { display: block; }
-  @media (prefers-reduced-motion: reduce) { .is-docked .stage, .bubble, .toggle { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .is-docked .stage, .bubble, .toggle, .hop { transition: none; } }
   @media print { .guide { display: none; } }
 </style>
 

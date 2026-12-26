@@ -3,7 +3,7 @@
 // as a PDF. Setting profile.cv points the Resume button at your own PDF instead.
 import Shell from "../layouts/Shell.astro";
 import Icon from "../components/Icon.astro";
-import { awards, experience, hero, profile, projects, toolkit } from "../data/site";
+import { awards, hero, profile, projects, roles, toolkit, tools } from "../data/site";
 const bare = (u: string) => u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
 ---
 <Shell title={`${profile.name} · Resume`} description={`Resume of ${profile.name}, ${profile.role.toLowerCase()}.`}>
@@ -27,15 +27,16 @@ const bare = (u: string) => u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, 
     </section>
     <section>
       <h2 class="heading-6">Experience</h2>
-      {experience.roles.map((r) => <div class="entry"><h3 class="body-2">{r.role}, {r.org}</h3><p class="body-6">{r.detail}</p></div>)}
+      {roles.map((r) => <div class="entry"><h3 class="body-2">{r.title}, {r.org}</h3><p class="body-6">{r.line}</p></div>)}
     </section>
     <section>
-      <h2 class="heading-6">Recognition and training</h2>
-      {awards.map((a) => <p class="body-6 entry"><strong class="font-medium">{a.title}</strong>, {a.issuer}, {a.year}. {a.result}.</p>)}
+      <h2 class="heading-6">Recognition and certifications</h2>
+      {awards.map((a) => <p class="body-6 entry"><strong class="font-medium">{a.title}</strong>, {a.org}. {a.when}.</p>)}
     </section>
     <section>
       <h2 class="heading-6">Tools</h2>
-      {toolkit.map((t) => <p class="body-6"><strong class="font-medium">{t.layer}:</strong> {t.tools}</p>)}
+      {toolkit.map((t) => <p class="body-6"><strong class="font-medium">{t.layer}:</strong> {t.tools.map((x) => x.name).join(", ")}</p>)}
+      <p class="body-6">{tools.also}</p>
     </section>
   </article>
 </Shell>

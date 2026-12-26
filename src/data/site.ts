@@ -35,10 +35,19 @@ export const guide = {
     sarlock: "Radar sees through cloud. Reading it is the hard part.",
     asl: "Fifteen steady frames before I commit to a letter.",
     bloodbank: "No bag moves until four tests pass.",
-    campus: "No names, no IPs. I never know who wrote.",
+    campus: "I ran out of ideas, so I asked my campus.",
     diabetes: "77.3% accurate, and still not a doctor.",
   } as Record<ProjectId, string>,
-  pokes: ["Careful, that's my good side.", "Still here. Keep scrolling.", "Ask me about radar."],
+  pokes: [
+    "Ask me about Campus Notes or SARlock.",
+    "Careful, that's my good side.",
+    "Pick a tool in About. Its projects light up.",
+    "I do my own stunts. Small ones.",
+    "Click a certificate. It zooms.",
+    "Do that again. I have more moves.",
+  ],
+  /** Joins the lines above once a role has photos to show. */
+  pokePhotos: "Click any experience to see the photos.",
   hide: "Hide the guide",
   show: "Show the guide",
 };
@@ -142,13 +151,14 @@ export const projects: Project[] = [
   },
   {
     id: "campus",
-    line: "Anonymous student check in with a live dashboard",
+    line: "Real student problems, collected to find ideas worth building",
     title: "Campus Notes",
     context: "Product and full stack",
     role: "Solo build",
-    problem: "Students rarely report what makes university hard, because forms are long and ask who they are.",
+    problem: "I kept struggling to find a project idea worth building. Guessing gave me projects nobody had asked for, and I wanted a real need to start from.",
     solution: [
-      "An anonymous four step check in, in Arabic. The server validates every answer, stores no names or IPs, and signs each dashboard read with a key that expires in 5 minutes.",
+      "So I stopped guessing and asked my university community. Campus Notes is an anonymous four step check in, in Arabic, where students say what gets in their way and how much it affects their day.",
+      "The server validates every answer, stores no names or IPs, and signs each dashboard read with a key that expires in 5 minutes.",
     ],
     flow: ["Four step form", "Server validation", "Stored without names", "Signed dashboard"],
     metrics: [
@@ -192,82 +202,191 @@ export const work = {
   next: "Next project",
 };
 
-/** Newest first. "album" links a role to its photos. */
+/**
+ * One thing that opens in the detail drawer. "album" is a folder in
+ * public/images/events/. Photos dropped there appear after a rebuild, sorted by
+ * file name, and the name becomes the caption: "01-opening-day.jpg" shows
+ * "Opening day". The certificate, if there is one, comes first.
+ */
+export type Moment = {
+  id: string;
+  when: string;
+  title: string;
+  org: string;
+  line: string;
+  story: string[];
+  facts: { label: string; value: string }[];
+  album: string;
+  certificate?: "ieee-camp" | "space-apps" | "nti-training";
+  /** Something to open next: a project, or another moment by id. */
+  project?: ProjectId;
+  related?: string;
+};
+
 export const experience = {
   title: "Experience",
   ieee: "IEEE journey",
-  ieeeNote: "My second year in IEEE, moving from building robots to leading a humanitarian technology group.",
-  recognition: "Recognition and training",
-  roles: [
-    {
-      id: "sight",
-      status: "Incoming",
-      role: "Chair elect",
-      org: "IEEE SIGHT",
-      orgNote: "Special Interest Group on Humanitarian Technology",
-      detail: "Preparing to lead the group, which applies engineering to the needs of local communities.",
-      tags: ["Leadership", "Humanitarian tech"],
-      album: "sight",
-    },
-    {
-      id: "mega",
-      status: "Events",
-      role: "Technical Support and Organizer",
-      org: "IEEE Mega Events",
-      orgNote: null,
-      detail: "Helping organize large IEEE events and supporting the technical side.",
-      tags: ["Event operations", "Technical support"],
-      album: "mega-events",
-    },
-    {
-      id: "robotics",
-      status: "Member",
-      role: "Robotics Member",
-      org: "IEEE Benha Student Branch",
-      orgNote: null,
-      detail: "Hardware prototyping and embedded Arduino builds, with workshops and team sprints.",
-      tags: ["Arduino", "Prototyping"],
-      album: "robotics",
-    },
-  ],
+  ieeeNote: "My second year with IEEE BUB, the Benha University Student Branch. I started with robots and now chair a humanitarian technology group.",
+  recognition: "Recognition and certifications",
+  recognitionNote: "What came out of the camps, hackathons and courses.",
+  photos: "Photos",
+  empty: "Photos are on their way.",
+  next: "Next",
 };
 
-/**
- * Photo archive. Drop images into public/images/events/<album>/ and rebuild:
- * they appear by themselves, sorted by file name, and the name becomes the
- * caption ("01-opening-day.jpg" shows "Opening day"). Empty albums show a
- * placeholder card.
- */
-export const gallery = {
-  title: "From the events",
-  empty: "Photos coming soon",
-  albums: [
-    { id: "mega-events", title: "IEEE Mega Events" },
-    { id: "sight", title: "IEEE SIGHT" },
-    { id: "robotics", title: "Robotics, IEEE Benha" },
-  ],
-};
+export const roles: Moment[] = [
+  {
+    id: "ieee-sight",
+    when: "Current role",
+    title: "Chair",
+    org: "IEEE SIGHT",
+    line: "Leading a group that puts engineering to work for local communities.",
+    story: [
+      "SIGHT is the IEEE program for humanitarian technology. Volunteers work with local communities and use engineering on problems those communities actually have.",
+      "I chair the group. The order matters to me: understand the need first, prototype something small, then decide whether it deserves to grow.",
+    ],
+    facts: [
+      { label: "Focus", value: "Humanitarian technology" },
+      { label: "Works with", value: "Local communities" },
+    ],
+    album: "ieee-sight",
+  },
+  {
+    id: "ieee-bub-mega",
+    when: "Latest season",
+    title: "Technical Support",
+    org: "IEEE BUB Mega Event",
+    line: "Keeping the technical side running while the room is full.",
+    story: [
+      "The Mega Event is the big date in the IEEE BUB calendar. In the latest season I was on technical support.",
+      "It is the job nobody notices when it goes well. You prepare early, stay close, and fix things quietly while everyone else watches the stage.",
+    ],
+    facts: [],
+    album: "ieee-bub-mega",
+  },
+  {
+    id: "ieee-robotics",
+    when: "Where it started",
+    title: "Robotics Member",
+    org: "IEEE BUB",
+    line: "Hardware prototypes and Arduino builds, in workshops and team sprints.",
+    story: [
+      "Hardware prototyping and embedded builds on Arduino, through workshops and team sprints.",
+      "Hardware is honest. It works on the table or it doesn't, so you learn to build a rough version early and improve it from there.",
+    ],
+    facts: [
+      { label: "Tools", value: "Arduino" },
+      { label: "Format", value: "Workshops and sprints" },
+    ],
+    album: "ieee-robotics",
+    related: "ieee-camp",
+  },
+];
+
+/** Dates, hours and scores are copied from the certificates. */
+export const awards: Moment[] = [
+  {
+    id: "ieee-camp",
+    when: "1st place, 2026",
+    title: "IEEE AI & CV Camp",
+    org: "IEEE BUB",
+    line: "Won the final project with a live sign language translator.",
+    story: [
+      "Three weeks of artificial intelligence and computer vision during Ramadan, run by the branch's Robotics & Arduino Committee and closed by a final project. Mine took 1st place.",
+      "I built a translator that reads the signed alphabet from a webcam. The blur between two signs was harder than the model, so a letter only counts after 15 steady frames.",
+    ],
+    facts: [
+      { label: "Result", value: "1st place" },
+      { label: "Dates", value: "24 Feb to 17 Mar 2026" },
+      { label: "Branch", value: "IEEE BUB" },
+    ],
+    album: "certifications/ieee-camp",
+    certificate: "ieee-camp",
+    project: "asl",
+  },
+  {
+    id: "space-apps",
+    when: "2× participant, 2026",
+    title: "NASA Space Apps Challenge",
+    org: "Galactic Problem Solver",
+    line: "Built the radar pipeline that later became SARlock.",
+    story: [
+      "A weekend hackathon on open space data. My team worked with satellite radar, and I built the pipeline that turns raw passes into something you can look at.",
+      "The weekend ended but the idea stayed. I rebuilt the app afterwards into SARlock, a game where you read real radar like a detective.",
+    ],
+    facts: [
+      { label: "Title", value: "Galactic Problem Solver" },
+      { label: "Dates", value: "14 to 15 Nov 2026" },
+      { label: "Took part", value: "Twice" },
+    ],
+    album: "certifications/space-apps",
+    certificate: "space-apps",
+    project: "sarlock",
+  },
+  {
+    id: "nti-training",
+    when: "90% score, 2026",
+    title: "Machine Learning Summer Training",
+    org: "NTI and ITIDA",
+    line: "120 hours of machine learning, finished with a score of 90%.",
+    story: [
+      "A summer course in machine learning at the National Telecommunication Institute, with ITIDA.",
+      "90 of the 120 hours were technical. The other 30 covered freelancing.",
+    ],
+    facts: [
+      { label: "Score", value: "90%" },
+      { label: "Dates", value: "19 Jul to 13 Aug 2026" },
+      { label: "Length", value: "120 hours" },
+    ],
+    album: "certifications/nti-training",
+    certificate: "nti-training",
+  },
+];
 
 export const about = {
-  tools: "Tools",
   title: "Rules in the right place, and numbers you can check.",
-  body: "I started on a premedical track at a STEM high school, then moved to software for the same reason: to build things that help people. I use AI tooling to move fast, and I review what it writes.",
+  body: "I'm a computer science student who likes leading teams, prototyping quickly and building real projects from the first sketch to the live version. I use AI tooling to move fast, and I review what it writes.",
 };
 
-/** Grouped from what the repositories above actually use. */
-export const toolkit = [
-  { layer: "Frontend", tools: "TypeScript, React, Next.js, JavaScript, Three.js, Tailwind CSS, Astro" },
-  { layer: "Backend and data", tools: "Python, Flask, MySQL, NumPy, SciPy" },
-  { layer: "AI and vision", tools: "PyTorch, YOLOv8, OpenCV, scikit-learn" },
-  { layer: "Workflow", tools: "Git, Vercel, AI assisted development, LaTeX" },
+/** What each tool was used for, checked against the repositories. "site" is this portfolio. */
+export type ToolUse = ProjectId | "site";
+const everywhere: ToolUse[] = ["sarlock", "asl", "bloodbank", "campus", "diabetes", "site"];
+export const toolkit: { layer: string; tools: { name: string; in: ToolUse[] }[] }[] = [
+  { layer: "Frontend", tools: [
+    { name: "TypeScript", in: ["campus", "site"] },
+    { name: "JavaScript", in: ["sarlock"] },
+    { name: "React", in: ["campus"] },
+    { name: "Next.js", in: ["campus"] },
+    { name: "Three.js", in: ["sarlock"] },
+    { name: "Tailwind CSS", in: ["campus", "site"] },
+    { name: "Astro", in: ["site"] },
+  ] },
+  { layer: "Backend and data", tools: [
+    { name: "Python", in: ["sarlock", "asl", "bloodbank", "diabetes"] },
+    { name: "Flask", in: ["bloodbank"] },
+    { name: "MySQL", in: ["bloodbank"] },
+    { name: "NumPy", in: ["sarlock", "diabetes"] },
+    { name: "SciPy", in: ["sarlock"] },
+  ] },
+  { layer: "AI and vision", tools: [
+    { name: "PyTorch", in: ["asl"] },
+    { name: "YOLOv8", in: ["asl"] },
+    { name: "OpenCV", in: ["asl"] },
+    { name: "scikit-learn", in: ["diabetes"] },
+  ] },
+  { layer: "Workflow", tools: [
+    { name: "Git", in: everywhere },
+    { name: "Vercel", in: ["sarlock", "bloodbank", "campus", "site"] },
+  ] },
 ];
 
-/** "image" is the key of a certificate imported in Experience.astro. */
-export const awards = [
-  { result: "1st place", title: "IEEE AI & CV Camp", issuer: "IEEE Benha University Student Branch", year: "2026", image: "cert-ieee-camp" },
-  { result: "2× participant", title: "NASA Space Apps Challenge", issuer: "Galactic Problem Solver", year: "2026", image: "cert-space-apps" },
-  { result: "90% score", title: "Machine Learning Summer Training, 120 hours", issuer: "NTI and ITIDA", year: "2026", image: "nti-ml-cert" },
-];
+export const tools = {
+  title: "Tools, and where I used them",
+  hint: "Pick a tool to see where I used it, or a project to see what it's made of.",
+  site: "this site",
+  all: "all of them",
+  also: "Also in daily use: AI assisted development and LaTeX.",
+};
 
 export const contact = {
   title: "Let's build something meaningful.",

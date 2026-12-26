@@ -9,7 +9,7 @@ import { projects, work } from "../data/site";
   <button type="button" data-sheet-act="close" class="icon-btn absolute right-4 top-4 z-10 bg-surface" aria-label="Close"><Icon name="close" size={18} /></button>
   <div data-sheet-scroll tabindex="-1" autofocus class="h-full outline-none overflow-y-auto overscroll-contain">
     {projects.map((p, i) => (
-      <article data-case={p.id} class={`mood-${p.id}`} hidden>
+      <article data-case data-entry={p.id} class={`mood-${p.id}`}>
         <header class="case-head relative overflow-hidden px-6 pb-8 pt-12 md:px-16 md:pt-16">
           <Motif id={p.id} class="case-motif" />
           <div class="relative max-w-[680px]">

@@ -1,17 +1,14 @@
 // Projects: the page takes on the mood of the one being looked at, and case
 // studies open in a sheet. Links such as /#sarlock open one directly.
 
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { initSheet } from "./sheet";
+
 const root = document.documentElement;
 
 export function initWork() {
   const sheet = document.querySelector<HTMLDialogElement>("[data-sheet]");
   const cards = [...document.querySelectorAll<HTMLElement>("[data-project]")];
   if (!sheet || !cards.length) return;
-  const cases = [...sheet.querySelectorAll<HTMLElement>("[data-case]")];
-  const scroller = sheet.querySelector<HTMLElement>("[data-sheet-scroll]")!;
-  const ids = cases.map((c) => c.dataset.case!);
-  let current = "";
 
   const mood = (id: string) => {
     if (id) root.dataset.mood = id;
@@ -40,46 +37,5 @@ export function initWork() {
     card.addEventListener("focusout", () => { if (!sheet.open) mood(""); });
   }
 
-  const show = (id: string) => {
-    const next = cases.find((c) => c.dataset.case === id);
-    if (!next) return false;
-    const swap = sheet.open && id !== current;
-    current = id;
-    cases.forEach((c) => { c.hidden = c !== next; });
-    sheet.setAttribute("aria-labelledby", `case-${id}`);
-    scroller.scrollTop = 0;
-    mood(id);
-    history.replaceState(null, "", `#${id}`);
-    if (swap && !calm) next.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-    if (!sheet.open) {
-      sheet.showModal();
-      void sheet.offsetWidth;
-      sheet.classList.add("is-open");
-    }
-    return true;
-  };
-  const close = () => {
-    if (!sheet.classList.contains("is-open")) return;
-    sheet.classList.remove("is-open");
-    history.replaceState(null, "", location.pathname + location.search);
-    setTimeout(() => { sheet.close(); mood(""); }, calm ? 0 : 400);
-  };
-  const step = (by: number) => show(ids[(ids.indexOf(current) + by + ids.length) % ids.length]);
-
-  document.addEventListener("click", (e) => {
-    const a = (e.target as Element).closest<HTMLElement>("[data-open]");
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (show(a.dataset.open!)) e.preventDefault();
-  });
-  sheet.addEventListener("click", (e) => {
-    const act = (e.target as Element).closest<HTMLElement>("[data-sheet-act]")?.dataset.sheetAct;
-    if (e.target === sheet || act === "close") close();
-    else if (act) step(Number(act));
-  });
-  sheet.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
-  sheet.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") step(1);
-    if (e.key === "ArrowLeft") step(-1);
-  });
-  if (location.hash) show(location.hash.slice(1));
+  initSheet(sheet, { entries: "[data-case]", opener: "data-open", onShow: mood, onHide: () => mood("") });
 }

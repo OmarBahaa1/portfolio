@@ -1,7 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import portrait from "../assets/figs/omar-avatar.webp";
-import { about, profile, toolkit } from "../data/site";
+import Toolkit from "./Toolkit.astro";
+import { about, profile } from "../data/site";
 ---
 <section id="about" data-guide-section aria-labelledby="about-title" class="page band">
   <h2 id="about-title" class="statement heading-3 md:heading-1 max-w-[880px]">
@@ -9,19 +10,14 @@ import { about, profile, toolkit } from "../data/site";
   </h2>
   <div class="mt-16 grid gap-12 md:grid-cols-[1fr_2fr] md:gap-16">
     <Image data-reveal src={portrait} alt={`Portrait of ${profile.name}`} width={480} height={480} class="w-40 rounded-2xl md:w-full md:max-w-[280px]" />
-    <div class="flex max-w-[620px] flex-col gap-12">
+    <div class="max-w-[620px]">
       <div data-reveal>
         <p class="body-7">{about.body}</p>
         <p class="body-3 mt-3 text-muted">{profile.study}, {profile.location}. {profile.workMode}.</p>
       </div>
-      <div data-reveal>
-        <h3 class="heading-6">{about.tools}</h3>
-        <dl class="mt-4 flex flex-col gap-4">
-          {toolkit.map((t) => <div class="grid gap-1 sm:grid-cols-[160px_1fr]"><dt class="body-2">{t.layer}</dt><dd class="body-3 text-muted">{t.tools}</dd></div>)}
-        </dl>
-      </div>
     </div>
   </div>
+  <Toolkit />
 </section>
 
 <style>

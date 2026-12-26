@@ -12,7 +12,7 @@ Astro + TypeScript personal portfolio (Tailwind v4 via `@tailwindcss/vite`).
 ## Design direction
 
 - **Audience:** academic opportunities, research internships, junior software and AI roles. Plain professional English everywhere.
-- **Page order:** Hero → Work → Experience (IEEE journey, recognition, event photos) → About → Contact → Footer (verse). Navbar is Work, Experience, About, Contact, Resume. IEEE is not a nav item.
+- **Page order:** Hero → Work → Experience (IEEE journey, recognition) → About → Contact → Footer (verse). Navbar is Work, Experience, About, Contact, Resume. IEEE is not a nav item.
 - **Palette:** soft matte paper `#faf7f1` with a very faint grain, ink `#1c1917`, default accent `#2f4f4f`. Colours are always read from the CSS tokens. The dark theme toggle is in the footer.
 - **Project moods:** each project has one accent and one tint (`--mood`, `--tint` in `global.css`, light and dark) and one drawing in `Motif.astro` taken from how it works. Layout and type never change per project.
 - **Type:** Geist for everything, Geist Mono for tech lists, Amiri for the verse only.
@@ -23,11 +23,13 @@ Astro + TypeScript personal portfolio (Tailwind v4 via `@tailwindcss/vite`).
 ## Moving parts
 
 - `public/images/omar-avatar.png`: Omar's portrait and the guide. `pages/images/omar-avatar-[width].webp.ts` makes the small copies at build time, `Avatar.astro` shows them with a faded lower edge.
-- `scripts/guide.ts` + `Guide.astro` + `GuideSlot.astro`: where the guide stands and what it says. It fills the hero slot, docks in the corner while scrolling, and grows into the contact slot. Lines live in `guide` in `site.ts`; sections opt in with `data-guide-section`. Floating, tilt and the counter moving shadow are CSS, driven by `--tx` and `--ty`. Other scripts talk to it with a `guide` CustomEvent (`{ project }` or `{ cheer: true }`).
-- `scripts/work.ts`: sets `html[data-mood]` on hover, focus, touch scroll or open, and runs the case study sheet. `/#sarlock` style links open a study directly.
+- `scripts/guide.ts` + `Guide.astro` + `GuideSlot.astro`: where the guide stands and what it says. It fills the hero slot, docks in the corner while scrolling, and grows into the contact slot. Lines live in `guide` in `site.ts`; sections opt in with `data-guide-section`. The light on the portrait is three images baked at build time (live CSS masks made first visits stutter). Tilt, shadow and light are CSS, driven by `--tx` and `--ty`, which the script eases. A click plays a random reaction with a pulse and a line from `pokes`. Other scripts talk to it with a `guide` CustomEvent (`{ project }` or `{ cheer: true }`).
+- `scripts/work.ts`: sets `html[data-mood]` on hover, focus, touch scroll or open. `scripts/sheet.ts` runs both sheets: case studies (`CaseStudies.astro`) and the detail drawer (`Details.astro`). `/#sarlock` and `/#ieee-sight` style links open one directly.
+- `Toolkit.astro` + `scripts/tools.ts`: tools light up their projects and the other way round. The links live in `toolkit` in `site.ts`; check them against the repositories.
 - `scripts/contact.ts`: the conversation. Send opens the visitor's email app through `mailto:`.
 - `scripts/motion.ts`: `[data-reveal]`, `[data-word]`, `[data-magnetic]`, `[data-tilt]`, current nav link, progress line.
-- `PhotoStrip.astro` + `scripts/photo-viewer.ts` + `scripts/photos.ts`: photos are read from `public/images/events/<album>/` at build time.
+- `scripts/photos.ts` + `pages/images/photos/`: photos are read from `public/images/events/<album>/` at build time and served as small WebP copies. `scripts/photo-viewer.ts` is the lightbox with zoom.
+- The branch is **IEEE BUB** (Benha University Student Branch). Never write POB or PUB.
 - `pages/resume.astro`: printable resume built from `site.ts`. Setting `profile.cv` points the Resume button at a PDF instead.
 
 ## Commands

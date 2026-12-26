@@ -1,6 +1,6 @@
 # Omar Bahaa · Portfolio
 
-Personal portfolio built with Astro, Tailwind CSS v4 and a guide who follows the visitor down the page. One page: hero, selected work with a colour mood per project, experience with an event gallery, about, and a contact section that works like a conversation. `/resume` is a printable resume.
+Personal portfolio built with Astro, Tailwind CSS v4 and a guide who follows the visitor down the page. One page: hero, selected work with a colour mood per project, experience with a detail view and photos per item, about, and a contact section that works like a conversation. `/resume` is a printable resume.
 
 ## Run
 
@@ -24,7 +24,20 @@ The guide is `public/images/omar-avatar.png`, a transparent PNG. Replace the fil
 
 ### Event photos
 
-Drop images into `public/images/events/mega-events/`, `sight/` or `robotics/` and rebuild. They appear by themselves in file name order, and the name becomes the caption: `01-opening-day.jpg` shows "Opening day". Resize photos to about 1600 px wide first; the build warns about files over 700 KB. Add or rename albums in `gallery` in `site.ts`.
+Drop photos straight from your phone into the matching folder in `public/images/events/` and rebuild:
+
+| Folder | Shows in |
+|---|---|
+| `ieee-sight/` | Chair, IEEE SIGHT |
+| `ieee-bub-mega/` | Technical Support, IEEE BUB Mega Event |
+| `ieee-robotics/` | Robotics Member, IEEE BUB |
+| `certifications/ieee-camp/` | IEEE AI & CV Camp |
+| `certifications/space-apps/` | NASA Space Apps Challenge |
+| `certifications/nti-training/` | Machine Learning Summer Training |
+
+They show in file name order. The first one is large, so start with an official group photo and let the candid ones follow. The name becomes the caption: `01-opening-day.jpg` shows "Opening day". JPG, PNG, WebP and AVIF work; HEIC from an iPhone has to be exported as JPG first.
+
+Visitors see small copies without location data, but the original files are still public in this repo and on the site. Remove the location from a photo first if it matters.
 
 ## Deploy
 
