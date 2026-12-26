@@ -2,9 +2,10 @@
 // The detail drawer: one short story at a time with its own photos, and the
 // lightbox for them. Without JS the entries simply follow the list.
 import Icon from "./Icon.astro";
+import Wall from "./Wall.astro";
 import { experience, projects, work, type Moment } from "../data/site";
-import type { Photo } from "../scripts/photos";
-interface Props { items: (Moment & { photos: Photo[] })[] }
+import type { Album } from "../scripts/photos";
+interface Props { items: (Omit<Moment, "events"> & Album)[] }
 const { items } = Astro.props;
 const project = (id?: string) => projects.find((p) => p.id === id);
 const related = (id?: string) => items.find((m) => m.id === id);
@@ -25,19 +26,29 @@ const related = (id?: string) => items.find((m) => m.id === id);
           </dl>}
           {p && <a href={p.live ?? p.repo} data-open={p.id} class="btn mt-6">{work.open}: {p.title} <Icon name="arrowRight" size={14} /></a>}
           {r && <a href={`#${r.id}`} data-detail={r.id} class="btn mt-6">{r.title} <Icon name="arrowRight" size={14} /></a>}
-          <h3 class="heading-6 mt-8">{experience.photos}</h3>
-          {m.photos.length > 0
-            ? <ul data-photo-set class="wall mt-4">
-                {m.photos.map((ph) => (
-                  <li style={`--r:${ph.ratio.toFixed(3)}`}>
-                    <a href={ph.full} data-photo data-caption={ph.caption} data-album={m.title} class="print">
-                      <img src={ph.thumb} alt={ph.caption ? `${ph.caption}, ${m.title}` : m.title} loading="lazy" decoding="async" />
-                      {ph.caption && <span class="caption-5 mt-2 block text-muted">{ph.caption}</span>}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            : <p class="none body-6 mt-4 text-muted"><Icon name="images" size={24} /> {experience.empty}</p>}
+          {m.events.length > 0 && (
+            <section class="mt-10">
+              <h3 class="heading-6">{experience.events}</h3>
+              {m.events.map((e) => (
+                <div class="event">
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <h4 class="body-2">{e.title}</h4>
+                    {e.when && <p class="caption-2 text-muted">{e.when}</p>}
+                  </div>
+                  {e.line && <p class="body-6 mt-1 text-muted">{e.line}</p>}
+                  <Wall photos={e.photos} album={e.title} />
+                </div>
+              ))}
+            </section>
+          )}
+          {(m.photos.length > 0 || m.events.length === 0) && (
+            <section class="mt-10">
+              <h3 class="heading-6">{experience.photos}</h3>
+              {m.photos.length > 0
+                ? <Wall photos={m.photos} album={m.title} />
+                : <p class="none body-6 mt-4 text-muted"><Icon name="images" size={24} /> {experience.empty}</p>}
+            </section>
+          )}
           <button type="button" data-sheet-act="1" class="no-js-hide mt-12 flex w-full items-center justify-between gap-4 border-t border-rule pt-6 text-left">
             <span><span class="caption-2 block text-muted">{experience.next}</span><span class="heading-6 block">{items[(i + 1) % items.length].title}</span></span>
             <Icon name="arrowRight" size={20} class="text-accent" />
@@ -68,14 +79,8 @@ const related = (id?: string) => items.find((m) => m.id === id);
   .drawer::backdrop { background: rgb(28 25 23 / 0.36); opacity: 0; transition: opacity 400ms var(--ease-weighted); }
   .drawer:global(.is-open)::backdrop { opacity: 1; }
 
-  /* Prints keep their own shape and fill each line in reading order */
-  .wall { display: flex; flex-wrap: wrap; gap: 16px; }
-  .wall > li { flex: var(--r) 1 calc(var(--r) * 140px); max-width: calc(var(--r) * 360px); rotate: -0.6deg; transition: rotate 600ms var(--ease-weighted), translate 600ms var(--ease-weighted); }
-  .wall > li:nth-child(even) { rotate: 0.8deg; }
-  .wall > li:first-child { flex-basis: 100%; }
-  .wall > li:is(:hover, :focus-within) { rotate: 0deg; translate: 0 -4px; }
-  .print { display: block; padding: 8px; border-radius: 4px; background: var(--paper); box-shadow: 0 1px 2px rgb(var(--shade) / 0.14), 0 16px 28px -20px rgb(var(--shade) / 0.45); cursor: zoom-in; }
-  .print img { display: block; width: 100%; aspect-ratio: var(--r); border-radius: 2px; background: var(--sunken); object-fit: cover; }
+  .event + .event { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  .event { margin-top: 16px; }
   .none { display: flex; align-items: center; gap: 12px; padding: 24px; border: 1px dashed var(--rule); border-radius: 12px; }
 
   .lightbox { margin: auto; width: min(1080px, calc(100vw - 24px)); max-height: none; padding: 12px; border-radius: 12px; background: var(--surface); color: var(--ink); }
@@ -89,7 +94,7 @@ const related = (id?: string) => items.find((m) => m.id === id);
 
   :global(html:not(.js)) .drawer { position: static; display: block; width: min(100% - 2rem, 45rem); height: auto; margin-inline: auto; border-radius: 20px; box-shadow: none; transform: none; }
   :global(html:not(.js)) .no-js-hide { display: none; }
-  @media (prefers-reduced-motion: reduce) { .drawer, .drawer:global(.is-open), .drawer::backdrop, .wall > li, .frame img { transition: none; } .lightbox[open] { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .drawer, .drawer:global(.is-open), .drawer::backdrop, .frame img { transition: none; } .lightbox[open] { animation: none; } }
 </style>
 
 <script>

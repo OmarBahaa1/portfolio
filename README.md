@@ -35,9 +35,11 @@ Drop photos straight from your phone into the matching folder in `public/images/
 | `certifications/space-apps/` | NASA Space Apps Challenge |
 | `certifications/nti-training/` | Machine Learning Summer Training |
 
-They show in file name order. The first one is large, so start with an official group photo and let the candid ones follow. The name becomes the caption: `01-opening-day.jpg` shows "Opening day". JPG, PNG, WebP and AVIF work; HEIC from an iPhone has to be exported as JPG first.
+A folder **inside** any of these becomes an event with its own title and photos, for example `ieee-sight/humanova/`. Make a new folder, drop the photos in and it appears by itself, titled after the folder. To add a date and a sentence, list it under `events` for that role in `src/data/site.ts`.
 
-Visitors see small copies without location data, but the original files are still public in this repo and on the site. Remove the location from a photo first if it matters.
+Photos show in file name order, the first one large. The name becomes the caption: `01-opening-day.jpg` shows "Opening day", and camera names such as `IMG_2041` show none. To choose the order and captions yourself, list the files in `captions` in `site.ts`. JPG, PNG, WebP and AVIF work; HEIC from an iPhone has to be exported as JPG first.
+
+The site only serves small copies without camera or location data. The originals are left out of the build but stay public in this repo.
 
 ## Deploy
 

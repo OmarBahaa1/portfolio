@@ -1,70 +1,56 @@
 ---
-// Tools on one side, projects on the other. Point at either to see how they
-// connect, click a tool to keep it. Without JS both lists still read fine.
-import { Image } from "astro:assets";
+// Projects on one side, tools on the other. Point at either to see how they
+// connect, click to keep it. Without JS both lists still read fine.
 import Icon from "./Icon.astro";
-import { figures } from "./figures";
 import { profile, projects, toolkit, tools, work } from "../data/site";
 ---
-<div data-tools data-hint={tools.hint} data-all={tools.all} class="mt-16 md:mt-24">
+<div data-tools data-hint={tools.hint} data-all={tools.all} class="mt-20 md:mt-28">
   <h3 data-reveal class="heading-5">{tools.title}</h3>
-  <p data-tools-status role="status" class="status body-3 mt-2 text-muted">{tools.hint}</p>
-  <div class="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-16">
+  <p data-tools-status role="status" class="status body-3 mt-2 max-w-[620px] text-muted">{tools.hint}</p>
+  <div class="mt-8 grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.6fr]">
+    <ul data-reveal>
+      {projects.map((p) => (
+        <li class={`user mood-${p.id}`} data-user={p.id} data-name={p.title}>
+          <button type="button" data-pick aria-pressed="false" class="name body-2">{p.title}</button>
+          <a href={p.live ?? p.repo} data-open={p.id} aria-haspopup="dialog" aria-label={`${work.open}: ${p.title}`} class="icon-btn go"><Icon name="arrowRight" size={16} /></a>
+        </li>
+      ))}
+      <li class="user" data-user="site" data-name={tools.site}>
+        <button type="button" data-pick aria-pressed="false" class="name body-2 first-letter:uppercase">{tools.site}</button>
+        <a href={`${profile.github}/portfolio`} target="_blank" rel="noopener" aria-label="Code of this site on GitHub" class="icon-btn go"><Icon name="arrowUpRight" size={16} /></a>
+      </li>
+    </ul>
     <div data-reveal class="flex flex-col gap-6">
       {toolkit.map((group) => (
-        <div role="group" aria-label={group.layer}>
-          <p class="caption-2 text-muted">{group.layer}</p>
-          <div class="mt-2 flex flex-wrap gap-2">
-            {group.tools.map((t) => <button type="button" data-tool={t.name} data-in={t.in.join(" ")} aria-pressed="false" class="pill title-4">{t.name}</button>)}
+        <div role="group" aria-label={group.layer} class="grid gap-3 sm:grid-cols-[136px_1fr]">
+          <p class="caption-2 text-muted sm:pt-2">{group.layer}</p>
+          <div class="flex flex-wrap gap-2">
+            {group.tools.map((t) => <button type="button" data-pick data-magnetic data-tool={t.name} data-in={t.in.join(" ")} aria-pressed="false" class="pill title-4">{t.name}</button>)}
           </div>
         </div>
       ))}
-      <p class="caption-2 text-muted">{tools.also}</p>
+      <p class="caption-2 text-muted sm:pl-[148px]">{tools.also}</p>
     </div>
-    <ul data-reveal class="used max-lg:order-first">
-      {projects.map((p) => (
-        <li>
-          <a href={p.live ?? p.repo} data-open={p.id} data-user={p.id} data-name={p.title} aria-haspopup="dialog" aria-label={`${work.open}: ${p.title}`} class={`user mood-${p.id}`}>
-            <Image src={figures[p.id]} alt="" width={160} height={112} loading="lazy" class="shot" />
-            <span class="title-4 min-w-0 flex-1">{p.title}</span>
-            <span class="go"><Icon name="arrowRight" size={16} /></span>
-          </a>
-        </li>
-      ))}
-      <li>
-        <a href={`${profile.github}/portfolio`} target="_blank" rel="noopener" data-user="site" data-name={tools.site} class="user">
-          <span class="shot mark" aria-hidden="true">OB</span>
-          <span class="title-4 min-w-0 flex-1 first-letter:uppercase">{tools.site}</span>
-          <span class="go"><Icon name="arrowUpRight" size={16} /></span>
-        </a>
-      </li>
-    </ul>
   </div>
 </div>
 
 <style>
-  .status { min-height: 48px; }
-  /* Keys you can press: a hard lower edge that gives way */
-  .pill { padding: 8px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); box-shadow: 0 2px 0 var(--rule); transition: translate 300ms var(--ease-weighted), opacity 300ms var(--ease-weighted), background-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted); }
-  :global(html:not(.js)) .pill { cursor: default; }
-  .pill:hover { translate: 0 -1px; }
-  .pill:active, .pill[aria-pressed="true"] { translate: 0 2px; box-shadow: none; }
-  .pill:global(.is-lit) { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  .status { min-height: 72px; }
+  @media (width >= 48rem) { .status { min-height: 48px; } }
+  .user { display: flex; align-items: center; justify-content: space-between; color: var(--ink); transition: opacity 500ms var(--ease-weighted); }
+  .name { flex: 1; padding-block: 8px; text-align: left; transition: translate 600ms var(--ease-weighted), color 300ms var(--ease-weighted); }
+  .go { color: var(--faint); transition: color 300ms var(--ease-weighted), background-color 300ms var(--ease-weighted), translate 600ms var(--ease-weighted); }
+  .user:global(.is-lit) :is(.name, .go) { color: var(--accent); }
+  .user:global(.is-lit) .name { translate: 8px 0; }
 
-  .used { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
-  @media (width >= 64rem) { .used { grid-template-columns: 1fr; gap: 4px; } }
-  .user { display: flex; align-items: center; gap: 12px; height: 100%; padding: 8px; border-radius: 12px; transition: opacity 400ms var(--ease-weighted), translate 600ms var(--ease-weighted), background-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted); }
-  .shot { flex: none; width: 48px; height: 40px; border-radius: 6px; object-fit: cover; object-position: top; }
-  @media (width >= 64rem) { .user { gap: 16px; } .shot { width: 72px; height: 48px; } }
-  .mark { display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .go { color: var(--accent); opacity: 0; translate: -8px 0; transition: opacity 300ms var(--ease-weighted), translate 600ms var(--ease-weighted); }
-  @media (width < 64rem) { .go { display: none; } }
-  .user:is(:hover, :focus-visible, :global(.is-lit)) .go { opacity: 1; translate: none; }
-  .user:global(.is-lit) { background: var(--tint); color: var(--accent); }
-  :global(.has-pick [data-user]:not(.is-lit)) { opacity: 0.32; }
-  :global(.has-pick [data-tool]:not(.is-lit)) { opacity: 0.55; }
-  @media (width >= 64rem) { .user:global(.is-lit) { translate: 8px 0; } }
-  @media (prefers-reduced-motion: reduce) { .pill, .user, .go { transition: none; } .pill:hover, .user:global(.is-lit) { translate: none; } }
+  .pill { padding: 8px 12px; border: 1px solid var(--rule); border-radius: 999px; transition: translate 500ms var(--ease-weighted), opacity 500ms var(--ease-weighted), background-color 300ms var(--ease-weighted), border-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted); }
+  .pill:active { scale: 0.96; }
+  .pill:global(.is-lit) { border-color: var(--accent); color: var(--accent); }
+  .pill:global(.is-on) { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  /* What isn't part of the answer steps back */
+  :global(.has-pick :is([data-user], [data-tool]):not(.is-lit)) { opacity: 0.34; }
+  :global(.has-pick :is([data-user], [data-tool]):not(.is-lit):is(:hover, :focus-within)) { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .user, .name, .go, .pill { transition: none; } .user:global(.is-lit) .name { translate: none; } }
 </style>
 
 <script>

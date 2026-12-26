@@ -217,10 +217,40 @@ export type Moment = {
   story: string[];
   facts: { label: string; value: string }[];
   album: string;
+  /**
+   * Each folder inside the album is an event with its own block and photos. It
+   * shows up by itself, titled after the folder. List it here to add words.
+   */
+  events?: { folder: string; title: string; when?: string; line?: string }[];
   certificate?: "ieee-camp" | "space-apps" | "nti-training";
   /** Something to open next: a project, or another moment by id. */
   project?: ProjectId;
   related?: string;
+};
+
+/**
+ * Optional captions, by album and file name. Listed photos come first, in this
+ * order. Everything else follows by file name, which also becomes its caption.
+ */
+export const captions: Record<string, [file: string, caption: string][]> = {
+  "ieee-sight/humanova": [
+    ["Humanova & IEEE Sight F-241.jpg", "Everyone at Humanova"],
+    ["Humanova & IEEE Sight F-175.jpg", "Following the talks"],
+    ["Humanova & IEEE Sight F-336.jpg", "After the last session"],
+  ],
+  "ieee-bub-mega": [
+    ["Family.jpg", "The whole crowd at Turbo Cup"],
+    ["Mega.jpg", "The team with the IEEE BUB flag"],
+    ["7Y0A0651.JPG", "Thumbs up, all of us"],
+    ["Team 7.jpeg", "Team 7"],
+    ["cerrrrrrr.png", "Certificate of appreciation from IEEE BUB"],
+  ],
+  "ieee-robotics": [
+    ["1st place!.jpg", "Receiving 1st place"],
+    ["Sensors Session.jpeg", "Explaining how a flame sensor works"],
+    ["PCB session.jpeg", "PCB session"],
+    ["IEEE Flag.jpeg", "Wearing the IEEE flag"],
+  ],
 };
 
 export const experience = {
@@ -230,6 +260,7 @@ export const experience = {
   recognition: "Recognition and certifications",
   recognitionNote: "What came out of the camps, hackathons and courses.",
   photos: "Photos",
+  events: "Events",
   empty: "Photos are on their way.",
   next: "Next",
 };
@@ -250,6 +281,14 @@ export const roles: Moment[] = [
       { label: "Works with", value: "Local communities" },
     ],
     album: "ieee-sight",
+    events: [
+      {
+        folder: "humanova",
+        title: "Humanova",
+        when: "December 2026",
+        line: "An IEEE SIGHT event on technology in humanity, at the British University in Egypt. Our new season hasn't started yet, so this is where the story begins.",
+      },
+    ],
   },
   {
     id: "ieee-bub-mega",
@@ -382,7 +421,7 @@ export const toolkit: { layer: string; tools: { name: string; in: ToolUse[] }[] 
 
 export const tools = {
   title: "Tools, and where I used them",
-  hint: "Pick a tool to see where I used it, or a project to see what it's made of.",
+  hint: "Pick a project to see what it's made of, or a tool to see where I used it.",
   site: "this site",
   all: "all of them",
   also: "Also in daily use: AI assisted development and LaTeX.",

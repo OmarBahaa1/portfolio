@@ -26,9 +26,10 @@ Astro + TypeScript personal portfolio (Tailwind v4 via `@tailwindcss/vite`).
 - `scripts/guide.ts` + `Guide.astro` + `GuideSlot.astro`: where the guide stands and what it says. It fills the hero slot, docks in the corner while scrolling, and grows into the contact slot. Lines live in `guide` in `site.ts`; sections opt in with `data-guide-section`. The light on the portrait is three images baked at build time (live CSS masks made first visits stutter). Tilt, shadow and light are CSS, driven by `--tx` and `--ty`, which the script eases. A click plays a random reaction with a pulse and a line from `pokes`. Other scripts talk to it with a `guide` CustomEvent (`{ project }` or `{ cheer: true }`).
 - `scripts/work.ts`: sets `html[data-mood]` on hover, focus, touch scroll or open. `scripts/sheet.ts` runs both sheets: case studies (`CaseStudies.astro`) and the detail drawer (`Details.astro`). `/#sarlock` and `/#ieee-sight` style links open one directly.
 - `Toolkit.astro` + `scripts/tools.ts`: tools light up their projects and the other way round. The links live in `toolkit` in `site.ts`; check them against the repositories.
+- `Ambient.astro` + `scripts/ambient.ts`: project tints, three drifting warm glows and a dot grid around the cursor. Keep it barely visible.
 - `scripts/contact.ts`: the conversation. Send opens the visitor's email app through `mailto:`.
 - `scripts/motion.ts`: `[data-reveal]`, `[data-word]`, `[data-magnetic]`, `[data-tilt]`, current nav link, progress line.
-- `scripts/photos.ts` + `pages/images/photos/`: photos are read from `public/images/events/<album>/` at build time and served as small WebP copies. `scripts/photo-viewer.ts` is the lightbox with zoom.
+- `scripts/photos.ts` + `pages/images/photos/`: photos are read from `public/images/events/<album>/` at build time and served as small WebP copies; `astro.config.mjs` drops the originals from the build. A folder inside an album is an event (`events` in `site.ts` adds its words, `captions` sets order and captions). `Wall.astro` lays them out. `scripts/photo-viewer.ts` is the lightbox with zoom.
 - The branch is **IEEE BUB** (Benha University Student Branch). Never write POB or PUB.
 - `pages/resume.astro`: printable resume built from `site.ts`. Setting `profile.cv` points the Resume button at a PDF instead.
 

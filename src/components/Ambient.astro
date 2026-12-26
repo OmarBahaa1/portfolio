@@ -1,17 +1,40 @@
 ---
-// Behind the page: one tinted sheet per project. work.ts sets html[data-mood]
-// and the matching sheet fades in, so only opacity is animated.
+// Behind the page. One tinted sheet per project fades in with html[data-mood].
+// Over it, warm light drifts slowly and leans with the cursor, and a drafting
+// grid shows faintly around the pointer.
 import Motif from "./Motif.astro";
 import { projects } from "../data/site";
 ---
 <div class="ambient" aria-hidden="true">
-  {projects.map((p) => <div data-sheet-of={p.id} class={`mood-${p.id}`}><Motif id={p.id} class="size-full" /></div>)}
+  {projects.map((p) => <div data-sheet-of={p.id} class={`sheet mood-${p.id}`}><Motif id={p.id} class="size-full" /></div>)}
+  <div data-glow="1" class="lean"><span class="glow honey"></span></div>
+  <div data-glow="-0.7" class="lean"><span class="glow clay"></span></div>
+  <div data-glow="0.45" class="lean"><span class="glow sage"></span></div>
+  <canvas data-grid class="grid-dots"></canvas>
 </div>
 
 <style>
-  .ambient, .ambient > div { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-  .ambient > div { background: var(--tint) var(--grain); color: var(--accent); opacity: 0; transition: opacity 700ms var(--ease-weighted); }
-  .ambient :global(svg) { opacity: 0.05; }
-  @media (prefers-reduced-motion: reduce) { .ambient > div { transition-duration: 0ms; } }
+  .ambient, .sheet, .lean { position: fixed; inset: 0; pointer-events: none; }
+  .ambient { z-index: -1; overflow: hidden; }
+  .sheet { background: var(--tint) var(--grain); color: var(--accent); opacity: 0; transition: opacity 700ms var(--ease-weighted); }
+  .sheet :global(svg) { opacity: 0.05; }
+
+  .glow { position: absolute; width: 60vmax; aspect-ratio: 1; border-radius: 999px; background: radial-gradient(closest-side, rgb(var(--hue) / var(--glow)), rgb(var(--hue) / 0)); will-change: transform; }
+  .honey { --hue: 226 170 92; --glow: 0.15; right: -14vmax; top: -22vmax; animation: drift 46s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+  .clay { --hue: 205 122 92; --glow: 0.07; left: -24vmax; top: 18vh; animation: drift 58s cubic-bezier(0.45, 0, 0.55, 1) -20s infinite alternate-reverse; }
+  .sage { --hue: 118 152 132; --glow: 0.1; right: 8vw; bottom: -34vmax; animation: drift 64s cubic-bezier(0.45, 0, 0.55, 1) -34s infinite alternate; }
+  :global([data-theme="dark"]) .honey { --glow: 0.09; }
+  :global([data-theme="dark"]) .clay { --glow: 0.07; }
+  :global([data-theme="dark"]) .sage { --glow: 0.07; }
+  @keyframes drift { from { transform: translate(-5vmax, -3vmax) scale(0.94); } to { transform: translate(6vmax, 5vmax) scale(1.08); } }
+
+  .grid-dots { position: absolute; left: 0; top: 0; width: 480px; height: 480px; color: var(--accent); opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .sheet { transition-duration: 0ms; } .glow { animation: none; } .grid-dots { display: none; } }
+  @media print { .ambient { display: none; } }
 </style>
 <style is:global set:html={projects.map((p) => `[data-mood="${p.id}"] [data-sheet-of="${p.id}"]`).join(",") + "{opacity:1!important}"}></style>
+
+<script>
+  import { initAmbient } from "../scripts/ambient";
+  initAmbient();
+</script>

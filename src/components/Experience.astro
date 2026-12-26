@@ -3,9 +3,12 @@
 import Icon from "./Icon.astro";
 import Details from "./Details.astro";
 import { awards, experience, roles } from "../data/site";
-import { momentPhotos } from "../scripts/photos";
+import { momentAlbum } from "../scripts/photos";
 
-const withPhotos = (list: typeof roles) => Promise.all(list.map(async (m) => ({ ...m, photos: await momentPhotos(m) })));
+const withPhotos = (list: typeof roles) => Promise.all(list.map(async (m) => {
+  const album = await momentAlbum(m);
+  return { ...m, ...album, peek: [...album.events.flatMap((e) => e.photos), ...album.photos].slice(0, 3).reverse() };
+}));
 const groups = [
   { title: experience.ieee, note: experience.ieeeNote, items: await withPhotos(roles) },
   { title: experience.recognition, note: experience.recognitionNote, items: await withPhotos(awards) },
@@ -29,9 +32,9 @@ const groups = [
                 <span class="title-4 block">{m.org}</span>
                 <span class="body-3 mt-2 block text-muted">{m.line}</span>
               </span>
-              {m.photos.length > 0 && (
+              {m.peek.length > 0 && (
                 <span class="peek" aria-hidden="true">
-                  {m.photos.slice(0, 3).reverse().map((p) => <img src={p.thumb} alt="" loading="lazy" decoding="async" />)}
+                  {m.peek.map((p) => <img src={p.thumb} alt="" loading="lazy" decoding="async" />)}
                 </span>
               )}
               <span class="go"><Icon name="arrowRight" size={16} /></span>

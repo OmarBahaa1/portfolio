@@ -1,0 +1,31 @@
+---
+// A wall of prints. The first is large, the rest keep their own shape and fill
+// each line in reading order. One wall is one set in the lightbox.
+import type { Photo } from "../scripts/photos";
+interface Props { photos: Photo[]; album: string }
+const { photos, album } = Astro.props;
+---
+{photos.length > 0 && (
+  <ul data-photo-set class="wall mt-4">
+    {photos.map((p) => (
+      <li style={`--r:${p.ratio.toFixed(3)}`}>
+        <a href={p.full} data-photo data-caption={p.caption} data-album={album} class="print">
+          <img src={p.thumb} alt={p.caption ? `${p.caption}, ${album}` : album} loading="lazy" decoding="async" />
+          {p.caption && <span class="caption-5 mt-2 block text-muted">{p.caption}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  @media (width >= 48rem) { .wall { --line: 120px; } }
+  .wall { display: flex; flex-wrap: wrap; gap: 16px; }
+  .wall > li { flex: var(--r) 1 calc(var(--r) * var(--line, 92px)); max-width: calc(var(--r) * 360px); rotate: -0.6deg; transition: rotate 600ms var(--ease-weighted), translate 600ms var(--ease-weighted); }
+  .wall > li:nth-child(even) { rotate: 0.8deg; }
+  .wall > li:first-child { flex-basis: 100%; }
+  .wall > li:is(:hover, :focus-within) { rotate: 0deg; translate: 0 -4px; }
+  .print { display: block; padding: 8px; border-radius: 4px; background: var(--paper); box-shadow: 0 1px 2px rgb(var(--shade) / 0.14), 0 16px 28px -20px rgb(var(--shade) / 0.45); cursor: zoom-in; }
+  .print img { display: block; width: 100%; aspect-ratio: var(--r); border-radius: 2px; background: var(--sunken); object-fit: cover; }
+  @media (prefers-reduced-motion: reduce) { .wall > li { transition: none; } }
+</style>

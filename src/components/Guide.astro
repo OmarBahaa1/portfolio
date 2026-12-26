@@ -3,7 +3,7 @@ import Avatar from "./Avatar.astro";
 import Icon from "./Icon.astro";
 import { guide, roles } from "../data/site";
 import { photoFiles } from "../scripts/photos";
-const hasPhotos = photoFiles().some((p) => roles.some((r) => r.album === p.album));
+const hasPhotos = photoFiles().some((p) => roles.some((r) => p.folder.startsWith(r.album)));
 const { pokePhotos, ...words } = guide;
 const lines = { ...words, pokes: hasPhotos ? [...guide.pokes, pokePhotos] : guide.pokes };
 ---
