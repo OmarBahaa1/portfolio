@@ -5,20 +5,23 @@ const [first, last] = profile.name.split(" ");
 ---
 <section id="top" class="cover page relative flex min-h-dvh flex-col justify-between pb-8 pt-24 md:pb-12">
   <canvas data-girih data-parallax="0.12" aria-hidden="true" class="cover-star"></canvas>
-  <h1 class="display md:display-lg relative">
+  <div class="relative">
+  <h1 class="display md:display-lg">
     <span class="line"><span>{first}</span></span>{" "}
     <span class="line"><span style="--d:90ms">{last}</span></span>
   </h1>
+  <p class="cover-foot body-7 mt-4">{profile.role}<span class="block text-muted">{profile.study}, {profile.location}</span></p>
+  </div>
   <div class="cover-foot relative grid items-end gap-8 lg:grid-cols-[1fr_auto] lg:gap-16">
     <p class="heading-5 md:heading-4 max-w-[680px]">
       {hero.sentence.map((s) => s.filter
-        ? <button type="button" data-set-filter={s.filter} class="link link-on inline! text-accent">{s.text}</button>
+        ? <button type="button" data-set-filter={s.filter} data-focus={s.filter} class="link link-on inline! text-accent">{s.text}</button>
         : <Fragment>{s.text}</Fragment>)}
     </p>
     <div class="flex flex-col gap-3 lg:items-end">
       <div class="flex flex-wrap gap-2 sm:gap-3">
         <a href="#index" data-magnetic class="btn btn-solid">See the work</a>
-        {profile.cv && <a href={profile.cv} data-magnetic class="btn">Résumé</a>}
+        {profile.cv && <a href={profile.cv} download data-magnetic class="btn"><Icon name="download" size={16} /> Résumé</a>}
         <a href={profile.github} target="_blank" rel="noopener" data-magnetic class="btn"><Icon name="github" size={16} class="max-sm:hidden" /> GitHub</a>
         <a href={profile.linkedin} target="_blank" rel="noopener" data-magnetic class="btn"><Icon name="linkedin" size={16} class="max-sm:hidden" /> LinkedIn</a>
       </div>
@@ -29,7 +32,12 @@ const [first, last] = profile.name.split(" ");
 
 <style>
   .cover-star { position: absolute; right: -4rem; top: 11vh; width: min(100%, 760px); aspect-ratio: 5 / 4; }
-  @media (width < 64rem) { .cover-star { right: 0; top: 30vh; width: 100%; } }
+  /* Small screens: the pattern takes its own place between the name and the sentence */
+  @media (width < 64rem) {
+    .cover > :first-child { order: 1; }
+    .cover > :last-child { order: 2; }
+    .cover-star { position: static; align-self: center; width: min(100%, 560px); translate: none !important; }
+  }
   .line { display: block; overflow: clip; overflow-clip-margin: 0.12em; }
   .line > span { display: inline-block; animation: rise 1100ms var(--ease-weighted) var(--d, 0ms) both; }
   .cover-foot { animation: settle 1000ms var(--ease-weighted) 260ms both; }
@@ -43,5 +51,12 @@ const [first, last] = profile.name.split(" ");
 <script>
   import { mountGirih } from "../scripts/girih";
   const canvas = document.querySelector<HTMLCanvasElement>("[data-girih]");
-  if (canvas) mountGirih(canvas);
+  if (canvas) {
+    const focus = mountGirih(canvas);
+    // Each live word lights its own part of the pattern while it is pointed at.
+    document.querySelectorAll<HTMLElement>("[data-focus]").forEach((word) => {
+      for (const on of ["pointerenter", "focus"]) word.addEventListener(on, () => focus?.(word.dataset.focus));
+      for (const off of ["pointerleave", "blur"]) word.addEventListener(off, () => focus?.());
+    });
+  }
 </script>

@@ -3,6 +3,7 @@
 export const profile = {
   name: "Omar Bahaa",
   role: "Full stack and AI engineer",
+  study: "Computer science student",
   status: "Open to internships, junior roles and freelance",
   location: "Egypt",
   workMode: "Remote or on site",
@@ -40,7 +41,9 @@ export type Filter = "all" | "ai" | "fullstack" | "ieee";
 
 /** The index: every project and IEEE role in one list. "note" is read out when a filter is chosen. */
 export const index = {
-  title: "Index",
+  title: "Work and leadership",
+  projects: "Projects",
+  ieee: "IEEE journey",
   filters: [
     { id: "all", label: "All", note: "Projects I built and the IEEE roles I hold. Open any line for the story." },
     { id: "ai", label: "AI", note: "Models I trained, measured and put in front of people." },
@@ -53,6 +56,8 @@ export type ProjectId = "sarlock" | "asl" | "bloodbank" | "campus" | "diabetes";
 
 export type Project = {
   id: ProjectId;
+  /** What a recruiter should remember, in one line */
+  line: string;
   tags: Filter[];
   title: string;
   context: string;
@@ -71,6 +76,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "sarlock",
+    line: "A radar detective game on real NASA and ISRO data",
     tags: ["fullstack"],
     title: "SARlock",
     context: "NASA Space Apps 2026",
@@ -94,6 +100,7 @@ export const projects: Project[] = [
   },
   {
     id: "asl",
+    line: "1st place at the IEEE AI & CV Camp, 96.2% mAP50",
     tags: ["ai"],
     title: "ASL real time translator",
     context: "1st place, IEEE AI & CV Camp",
@@ -114,6 +121,7 @@ export const projects: Project[] = [
   },
   {
     id: "bloodbank",
+    line: "Safety rules enforced from donation to hospital",
     tags: ["fullstack"],
     title: "Blood bank management system",
     context: "Full stack and database design",
@@ -135,6 +143,7 @@ export const projects: Project[] = [
   },
   {
     id: "campus",
+    line: "Anonymous student check in with a live dashboard",
     tags: ["fullstack"],
     title: "Campus Notes",
     context: "Product and full stack",
@@ -156,6 +165,7 @@ export const projects: Project[] = [
   },
   {
     id: "diabetes",
+    line: "A trained model, measured and online",
     tags: ["ai"],
     title: "Diabetes prediction app",
     context: "Machine learning",
@@ -185,6 +195,7 @@ export const experience = {
       status: "Incoming",
       role: "Chair elect",
       org: "IEEE SIGHT",
+      line: "IEEE SIGHT, humanitarian technology",
       orgNote: "Special Interest Group on Humanitarian Technology",
       detail: "Preparing to lead the group, which applies engineering to the needs of local communities.",
       tags: ["Leadership", "Humanitarian tech"],
@@ -195,6 +206,7 @@ export const experience = {
       status: "Events",
       role: "Technical Support and Organizer",
       org: "IEEE Mega Events",
+      line: "IEEE Mega Events",
       orgNote: null,
       detail: "Helping organize large IEEE events and supporting the technical side.",
       tags: ["Event operations", "Technical support"],
@@ -205,6 +217,7 @@ export const experience = {
       status: "Member",
       role: "Robotics Member",
       org: "IEEE Benha Student Branch",
+      line: "IEEE Benha Student Branch",
       orgNote: null,
       detail: "Hardware prototyping and embedded Arduino builds, with workshops and team sprints.",
       tags: ["Arduino", "Prototyping"],
@@ -230,6 +243,8 @@ export const gallery = {
 };
 
 export const about = {
+  tools: "Tools",
+  recognition: "Recognition",
   title: "Rules in the right place, and numbers you can check.",
   body: "I started on a premedical track at a STEM high school, then moved to software for the same reason: to build things that help people. I use AI tooling to move fast, and I review what it writes.",
 };
@@ -242,7 +257,7 @@ export const toolkit = [
   { layer: "Workflow", tools: "Git, Vercel, AI assisted development, LaTeX" },
 ];
 
-/** "image" names a file in src/assets/figs, without .webp. */
+/** "image" is the key of a certificate imported in About.astro. */
 export const awards = [
   { result: "1st place", title: "IEEE AI & CV Camp", issuer: "IEEE Benha University Student Branch", year: "2026", image: "cert-ieee-camp" },
   { result: "2× participant", title: "NASA Space Apps Challenge", issuer: "Galactic Problem Solver", year: "2026", image: "cert-space-apps" },

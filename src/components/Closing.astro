@@ -7,8 +7,8 @@ import { contact, mailto, profile } from "../data/site";
   <p data-reveal class="body-7 mt-6 max-w-[560px] text-muted">{contact.body}</p>
   <div data-reveal class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-4">
     <a href={mailto} class="link link-on heading-6 sm:heading-4 text-accent">{profile.email}</a>
-    <button type="button" data-copy={profile.email} data-magnetic class="btn"><Icon name="copy" size={16} /> <span data-copy-label aria-live="polite">Copy</span></button>
-    {profile.cv && <a href={profile.cv} data-magnetic class="btn">Résumé</a>}
+    <button type="button" data-copy={profile.email} data-magnetic class="btn"><Icon name="clipboard" size={16} /> <span data-copy-label aria-live="polite">Copy</span></button>
+    {profile.cv && <a href={profile.cv} download data-magnetic class="btn"><Icon name="download" size={16} /> Résumé</a>}
   </div>
   <p data-reveal class="caption-2 mt-6 text-muted">Reply time: {profile.replyTime.toLowerCase()}.</p>
 </section>

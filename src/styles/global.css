@@ -18,7 +18,6 @@
   --muted: #57534e;
   --faint: #78716c;
   --rule: #ddd6c9;
-  --rule-strong: #1c1917;
   --accent: #2f4f4f;
   --accent-ink: #f7f4ee;
   --shade: 60 48 30;
@@ -35,7 +34,6 @@
   --muted: #b8b0a4;
   --faint: #978f84;
   --rule: #3d3834;
-  --rule-strong: #f3eee4;
   --accent: #a3c2b6;
   --accent-ink: #1c1917;
   --shade: 0 0 0;
@@ -50,7 +48,6 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
 
@@ -75,30 +72,16 @@
 @utility heading-5 { font-family: var(--font-serif); font-size: 1.5rem; line-height: 2rem; font-weight: 500; letter-spacing: -0.01em; }
 @utility heading-6 { font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; letter-spacing: -0.01em; }
 
-@utility title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
-@utility title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
-@utility title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
 @utility title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
-@utility title-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
 
-@utility body-1 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
 @utility body-2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
 @utility body-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
-@utility body-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
-@utility body-5 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
 @utility body-6 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
 /* Body 7: lead paragraph, built from text-lg */
 @utility body-7 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 400; }
 
-@utility button-lg { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
-@utility button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
-@utility button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
-@utility button-xsm { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
-
 @utility caption-1 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
 @utility caption-2 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
-@utility caption-3 { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
-@utility caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
 @utility caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
 
 @layer base {

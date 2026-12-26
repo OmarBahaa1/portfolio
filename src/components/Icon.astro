@@ -6,11 +6,12 @@ import github from "@phosphor-icons/core/regular/github-logo.svg?raw";
 import linkedin from "@phosphor-icons/core/regular/linkedin-logo.svg?raw";
 import arrowLeft from "@phosphor-icons/core/regular/arrow-left.svg?raw";
 import close from "@phosphor-icons/core/regular/x.svg?raw";
-import copy from "@phosphor-icons/core/regular/copy.svg?raw";
+import clipboard from "@phosphor-icons/core/regular/clipboard-text.svg?raw";
+import download from "@phosphor-icons/core/regular/download-simple.svg?raw";
 import sun from "@phosphor-icons/core/regular/sun.svg?raw";
 import moon from "@phosphor-icons/core/regular/moon.svg?raw";
 
-const icons = { arrowUpRight, arrowRight, arrowLeft, close, github, linkedin, copy, sun, moon };
+const icons = { arrowUpRight, arrowRight, arrowLeft, close, github, linkedin, clipboard, download, sun, moon };
 export type IconName = keyof typeof icons;
 
 interface Props { name: IconName; size?: number; class?: string }

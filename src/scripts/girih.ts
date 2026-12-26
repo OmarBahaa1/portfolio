@@ -6,7 +6,9 @@
 // construction lines on a lower sheet, and the pattern floats above it.
 //
 // The cursor changes that angle, so the stars open and close as it crosses the
-// page. Plain 2D canvas with a small perspective projection: no 3D library.
+// page. The pattern is also a small map of the work: the construction grid stands
+// for full stack, the open stars for AI, and the ring around the centre for IEEE.
+// focus(name) lights one of them. Plain 2D canvas with a small perspective projection: no 3D library.
 
 type Seg = [x1: number, y1: number, x2: number, y2: number];
 const PITCH = 1, REACH = 2.75;
@@ -55,13 +57,17 @@ export function mountGirih(canvas: HTMLCanvasElement) {
   let ink = "", accent = "", w = 0, h = 0;
   let t = 0, last = 0, raf = 0, visible = true;
   let px = 0, py = 0, pxTo = 0, pyTo = 0;
+  const lit = { fullstack: 0, ai: 0, ieee: 0 };
+  let focused = "";
 
   const frame = (now: number) => {
     raf = 0;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (!reduced.matches) t += dt;
-    const k = 1 - Math.exp(-dt * 4);
+    const k = reduced.matches ? 1 : 1 - Math.exp(-dt * 4);
+    for (const n of ["fullstack", "ai", "ieee"] as const) lit[n] += (Number(focused === n) - lit[n]) * k;
+    const rest = 1 - 0.65 * Math.max(lit.fullstack, lit.ai, lit.ieee);
     px += (pxTo - px) * k;
     py += (pyTo - py) * k;
 
@@ -97,9 +103,13 @@ export function mountGirih(canvas: HTMLCanvasElement) {
 
     ctx.clearRect(0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
-    const pattern = stars((64 + 5 * Math.sin(t * 0.22) + px * 9) * DEG);
-    stroke(grid, -0.3, ink, 1, 0.2);
-    stroke(pattern, 0.1, ink, 1.35, 0.8, PITCH / 2);
+    const pattern = stars((64 + 5 * Math.sin(t * 0.22) + px * 9 - 10 * lit.ai) * DEG);
+    const rise = -0.3 + 0.35 * lit.fullstack; // the grid comes up to meet the pattern
+    stroke(grid, rise, ink, 1, 0.2);
+    stroke(pattern, 0.1, ink, 1.35, 0.8 * rest, PITCH / 2);
+    if (lit.fullstack > 0.01) stroke(grid, rise, accent, 1.8, lit.fullstack);
+    if (lit.ai > 0.01) stroke(pattern, 0.1, accent, 1.8, lit.ai);
+    if (lit.ieee > 0.01) stroke(pattern, 0.1, accent, 2.2, lit.ieee, PITCH / 2, 1.5);
     stroke(pattern, 0.1, accent, 2.2, 1, 0, PITCH / 2); // the star at the centre
 
     if (!reduced.matches) draw();
@@ -133,4 +143,5 @@ export function mountGirih(canvas: HTMLCanvasElement) {
     }, { passive: true });
   }
   readColors();
+  return (name = "") => { focused = name; draw(); };
 }

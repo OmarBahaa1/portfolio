@@ -16,19 +16,24 @@ export function initIndex() {
 
   // --- Filter: rows that stay glide to their new place (FLIP) -------------
   const after = $$("[data-after-index]");
-  const setFilter = (id: string) => {
+  const groups = $$("[data-group]", section);
+  const titles = $$("[data-group-title]", section);
+  const seen = (el: HTMLElement) => el.offsetParent !== null;
+  const setFilter = (id: string, glide = true) => {
     const pill = pills.find((p) => p.dataset.filter === id);
     if (!pill || pill.getAttribute("aria-pressed") === "true") return;
-    const moving = [...rows, ...after];
-    const was = new Map(moving.filter((r) => !r.hidden).map((r) => [r, r.getBoundingClientRect().top]));
+    const moving = [...titles, ...rows, ...after];
+    const was = new Map(moving.filter(seen).map((r) => [r, r.getBoundingClientRect().top]));
     pills.forEach((p) => p.setAttribute("aria-pressed", String(p === pill)));
     if (note) note.textContent = pill.dataset.note ?? "";
     rows.forEach((r) => { r.hidden = id !== "all" && !r.dataset.entry!.split(" ").includes(id); });
+    groups.forEach((g) => { g.hidden = !$$("[data-entry]", g).some((r) => !r.hidden); });
+    if (!glide) return;
     if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: "instant" });
     if (calm) return;
     let fresh = 0;
     for (const r of moving) {
-      if (r.hidden) continue;
+      if (!seen(r)) continue;
       const from = was.get(r), dy = from === undefined ? 0 : from - r.getBoundingClientRect().top;
       if (from === undefined) {
         r.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: fresh++ * 40, easing: EASE, fill: "backwards" });
@@ -43,6 +48,9 @@ export function initIndex() {
     setFilter(b.dataset.setFilter!);
     section.scrollIntoView();
   }));
+
+  // Header links must always find their section, whatever the filter hides.
+  $$("[data-show-all]").forEach((a) => a.addEventListener("click", () => setFilter("all", false)));
 
   // --- Preview: a print carried by the cursor -----------------------------
   const preview = $("[data-preview]");

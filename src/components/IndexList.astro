@@ -6,13 +6,16 @@ import { figures } from "./figures";
 import { experience, index, projects } from "../data/site";
 import { albumPhotos } from "../scripts/photos";
 
-const entries = [
-  ...projects.map((p) => ({ id: p.id, tags: p.tags.join(" "), title: p.title, side: p.context, href: p.live ?? p.repo, figure: figures[p.id], photo: null })),
-  ...experience.roles.map((r) => ({ id: r.id, tags: "ieee", title: r.role, side: r.org, href: "#photos", figure: null, photo: albumPhotos(r.album)[0]?.src ?? null })),
+const work = projects.map((p) => ({ id: p.id, tags: p.tags.join(" "), title: p.title, side: p.line, href: p.live ?? p.repo, figure: figures[p.id], photo: null as string | null }));
+const roles = experience.roles.map((r) => ({ id: r.id, tags: "ieee", title: r.role, side: r.line, href: "#photos", figure: null, photo: albumPhotos(r.album)[0]?.src ?? null }));
+const entries = [...work, ...roles];
+const groups = [
+  { id: "projects", title: index.projects, entries: work },
+  { id: "ieee", title: index.ieee, entries: roles },
 ];
 ---
 <section id="index" aria-labelledby="index-title" class="page pb-20 pt-8 md:pb-28">
-  <h2 id="index-title" class="sr-only">{index.title}</h2>
+  <h2 id="index-title" class="heading-3 md:heading-2 mb-8 text-center">{index.title}</h2>
   <div class="filter-bar sticky top-16 z-30 flex justify-center">
     <div role="group" aria-label="Filter the index" class="flex rounded-full border border-rule bg-surface p-1 shadow-sm">
       {index.filters.map((f, i) => (
@@ -22,18 +25,25 @@ const entries = [
   </div>
   <p data-filter-note role="status" class="body-3 mx-auto mt-6 min-h-12 max-w-[600px] text-balance text-center text-muted">{index.filters[0].note}</p>
 
-  <ul data-list class="list mt-8">
-    {entries.map((e, i) => (
+  <div data-list class="list">
+    {groups.map((g) => (
+    <div data-group class="mt-12">
+    <h3 id={g.id} data-group-title class="heading-6 pb-3">{g.title}</h3>
+    <ul>
+    {g.entries.map((e, i) => (
       <li data-entry={e.tags} data-id={e.id}>
         <a href={e.href} data-open={e.id} aria-haspopup="dialog" data-reveal style={`--i:${i % 4}`} class="row">
           {e.figure && <Image src={e.figure} alt="" width={160} height={120} class="row-thumb" />}
           <span class="row-title heading-5 md:heading-3">{e.title}</span>
-          <span class="row-side body-6 text-muted">{e.side}</span>
+          <span class="row-side body-6 md:body-3 text-muted">{e.side}</span>
           <span class="row-arrow text-accent"><Icon name="arrowRight" size={20} /></span>
         </a>
       </li>
     ))}
-  </ul>
+    </ul>
+    </div>
+    ))}
+  </div>
 </section>
 
 <div data-preview class="preview" aria-hidden="true" hidden>
@@ -48,8 +58,10 @@ const entries = [
   .pill:hover { color: var(--ink); }
   .pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
-  .list > li { border-top: 1px solid var(--rule); }
-  .list > li:last-child { border-bottom: 1px solid var(--rule); }
+  /* Clears the header and the filter pill */
+  [data-group-title] { scroll-margin-top: 48px; }
+  .list li { border-top: 1px solid var(--rule); }
+  .list li:last-child { border-bottom: 1px solid var(--rule); }
   .row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 16px; padding-block: 16px; }
   .row-thumb { grid-row: span 2; width: 72px; height: 56px; border-radius: 6px; object-fit: cover; object-position: top; }
   .row-title { grid-column: 2; }
@@ -59,7 +71,7 @@ const entries = [
   .row-title, .row-arrow { transition: transform 600ms var(--ease-weighted), opacity 300ms var(--ease-weighted); }
   .row-side { transition: opacity 300ms var(--ease-weighted); }
   @media (width >= 48rem) {
-    .row { grid-template-columns: 1fr 280px 24px; column-gap: 24px; padding-block: 24px; }
+    .row { grid-template-columns: 1fr 380px 24px; column-gap: 24px; padding-block: 24px; }
     .row-thumb { display: none; }
     .row-title { grid-column: 1; }
     .row-side { grid-column: 2; }

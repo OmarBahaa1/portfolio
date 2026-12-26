@@ -23,7 +23,7 @@ Astro + TypeScript personal portfolio (Tailwind v4 via `@tailwindcss/vite`).
 
 - `scripts/index-list.ts`: filter pills (FLIP), the preview print that follows the cursor, and the case study drawer. `[data-open=id]` opens an entry, `[data-set-filter]` sets the filter, and `/#sarlock` style links open a story directly. Elements after the list carry `data-after-index` so they glide too.
 - `scripts/motion.ts`: `[data-reveal]`, `[data-parallax]`, `[data-word]`, `[data-magnetic]`, `[data-tilt]` and the progress line.
-- `scripts/girih.ts`: the cover's eight fold star pattern (Hankin's method on a 2D canvas). The cursor opens and closes the stars.
+- `scripts/girih.ts`: the cover's eight fold star pattern (Hankin's method on a 2D canvas). The cursor opens and closes the stars, and `focus(name)` lights the part that stands for a live word in the cover sentence: grid = full stack, stars = AI, ring = IEEE.
 - `Prints.astro` + `scripts/photo-viewer.ts` + `scripts/photos.ts`: photos are read from `public/images/events/<album>/` at build time. Empty albums show a patterned print that opens the related role.
 
 ## Commands
