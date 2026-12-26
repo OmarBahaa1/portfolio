@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Masthead from "../components/Masthead.astro";
 import { profile } from "../data/site";
 
 interface Props {
@@ -7,6 +8,8 @@ interface Props {
   description?: string;
   noindex?: boolean;
   jsonLd?: object[];
+  /** The one page itself, as opposed to legal and 404 */
+  home?: boolean;
 }
 
 const {
@@ -14,6 +17,7 @@ const {
   description = "Full stack and AI engineer building Next.js, Flask and computer vision projects, from schema to deployed model. Open to internships, junior roles and freelance.",
   noindex = false,
   jsonLd = [],
+  home = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -62,35 +66,21 @@ const ogImage = new URL("/og.png", Astro.site);
       })();
     </script>
   </head>
-  <body class="min-h-dvh text-ink">
-    <a
-      href="#main"
-      class="button-sm fixed left-4 top-4 z-[60] -translate-y-24 rounded-md bg-ink px-3 py-2 text-paper transition-transform duration-300 ease-weighted focus:translate-y-0"
-    >Skip to content</a>
-    <slot />
-
+  <body>
+    <a href="#main" class="btn btn-solid fixed left-4 top-4 z-[60] -translate-y-24 focus:translate-y-0">Skip to content</a>
+    <Masthead home={home} />
+    <main id="main"><slot /></main>
+    <footer class="page caption-2 flex flex-wrap justify-between gap-4 pb-8 text-muted">
+      <p>© 2026 {profile.name}</p>
+      <ul class="flex gap-6">
+        <li><a class="link" href="/legal#privacy">Privacy</a></li>
+        <li><a class="link" href="/legal#terms">Terms</a></li>
+        <li><a class="link" href={home ? "#top" : "/"}>{home ? "Back to top" : "Back to home"}</a></li>
+      </ul>
+    </footer>
     <script>
-      import { initTilt } from "../scripts/tilt";
-      initTilt();
-
-      // Scroll reveals: each element rises once, never replays.
-      const els = document.querySelectorAll<HTMLElement>(".reveal");
-      if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver(
-          (entries) => {
-            for (const e of entries) {
-              if (e.isIntersecting) {
-                e.target.classList.add("is-in");
-                io.unobserve(e.target);
-              }
-            }
-          },
-          { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
-        );
-        els.forEach((el) => io.observe(el));
-      } else {
-        els.forEach((el) => el.classList.add("is-in"));
-      }
+      import { initMotion } from "../scripts/motion";
+      initMotion();
     </script>
   </body>
 </html>

@@ -2,17 +2,15 @@
 // Phosphor icons (regular weight), inlined as SVG.
 import arrowUpRight from "@phosphor-icons/core/regular/arrow-up-right.svg?raw";
 import arrowRight from "@phosphor-icons/core/regular/arrow-right.svg?raw";
-import envelope from "@phosphor-icons/core/regular/envelope-simple.svg?raw";
 import github from "@phosphor-icons/core/regular/github-logo.svg?raw";
 import linkedin from "@phosphor-icons/core/regular/linkedin-logo.svg?raw";
 import arrowLeft from "@phosphor-icons/core/regular/arrow-left.svg?raw";
 import close from "@phosphor-icons/core/regular/x.svg?raw";
-import images from "@phosphor-icons/core/regular/images.svg?raw";
 import copy from "@phosphor-icons/core/regular/copy.svg?raw";
 import sun from "@phosphor-icons/core/regular/sun.svg?raw";
 import moon from "@phosphor-icons/core/regular/moon.svg?raw";
 
-const icons = { arrowUpRight, arrowRight, arrowLeft, close, images, envelope, github, linkedin, copy, sun, moon };
+const icons = { arrowUpRight, arrowRight, arrowLeft, close, github, linkedin, copy, sun, moon };
 export type IconName = keyof typeof icons;
 
 interface Props { name: IconName; size?: number; class?: string }

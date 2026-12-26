@@ -3,43 +3,37 @@ import { Image } from "astro:assets";
 import Icon from "./Icon.astro";
 import portrait from "../assets/figs/omar-avatar.webp";
 import { about, awards, profile, toolkit } from "../data/site";
-
 const certs = import.meta.glob<{ default: ImageMetadata }>("../assets/figs/*cert*.webp", { eager: true });
 const cert = (name: string) => certs[`../assets/figs/${name}.webp`]?.default.src;
 ---
-<section id="about" data-section aria-labelledby="about-title" class="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24">
-  <div class="grid gap-12 border-t border-rule pt-12 lg:grid-cols-2">
-    <div class="reveal">
-      <Image src={portrait} alt={`Portrait of ${profile.name}`} width={160} height={160} class="size-20 rounded-full" />
-      <h2 id="about-title" class="heading-4 mt-6 max-w-[480px]">{about.title}</h2>
-      <p class="body-3 mt-4 max-w-[480px] text-muted">{about.body}</p>
-      <p class="body-5 mt-4">{profile.location}. {profile.workMode}.</p>
-    </div>
-    <div class="reveal flex flex-col gap-12">
-      <div>
-        <h3 class="title-2">Tools I ship with</h3>
-        <dl class="mt-4">
-          {toolkit.map((t) => (
-            <div class="grid gap-1 border-t border-rule py-3 sm:grid-cols-[160px_1fr] sm:gap-4">
-              <dt class="body-5">{t.layer}</dt><dd class="body-6 text-muted">{t.tools}</dd>
-            </div>
-          ))}
-        </dl>
+<section id="about" data-after-index aria-labelledby="about-title" class="page band">
+  <h2 id="about-title" class="statement heading-3 md:heading-1 max-w-[880px]">
+    {about.title.split(" ").map((w) => <><span data-word>{w}</span>{" "}</>)}
+  </h2>
+  <div class="mt-16 grid gap-12 md:grid-cols-[1fr_2fr] md:gap-16">
+    <Image data-reveal src={portrait} alt={`Portrait of ${profile.name}`} width={480} height={480} class="w-40 rounded-lg md:w-full md:max-w-[280px]" />
+    <div class="flex flex-col gap-12">
+      <div data-reveal>
+        <p class="body-7">{about.body}</p>
+        <p class="body-3 mt-3 text-muted">{profile.location}. {profile.workMode}.</p>
       </div>
-      <div>
-        <h3 class="title-2">Recognition</h3>
-        <ul class="mt-4">
-          {awards.map((a) => (
-            <li class="border-t border-rule">
-              <a href={cert(a.image)} target="_blank" rel="noopener" class="group grid gap-1 py-3 sm:grid-cols-[160px_1fr_auto] sm:gap-4">
-                <span class="body-5 text-accent">{a.result}</span>
-                <span><span class="body-5 block">{a.title}</span><span class="body-6 block text-muted">{a.issuer}, {a.year}</span></span>
-                <span class="caption-2 flex items-center gap-1 text-muted transition-colors duration-300 ease-weighted group-hover:text-ink">Certificate <Icon name="arrowUpRight" size={14} /></span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <dl data-reveal class="flex flex-col gap-4">
+        {toolkit.map((t) => <div class="grid gap-1 sm:grid-cols-[160px_1fr]"><dt class="body-2">{t.layer}</dt><dd class="body-3 text-muted">{t.tools}</dd></div>)}
+      </dl>
+      <ul data-reveal class="flex flex-col gap-4">
+        {awards.map((a) => (
+          <li class="grid gap-1 sm:grid-cols-[160px_1fr]">
+            <span class="body-2 text-accent">{a.result}</span>
+            <span><a href={cert(a.image)} target="_blank" rel="noopener" class="link body-2" aria-label={`${a.title}, open certificate`}>{a.title}<Icon name="arrowUpRight" size={14} class="shrink-0 max-sm:hidden" /></a><span class="body-6 block text-muted">{a.issuer}, {a.year}</span></span>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
+
+<style>
+  :global(.js) .statement span { opacity: 0.25; transition: opacity 600ms var(--ease-weighted); }
+  :global(.js) .statement span.is-read { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .statement span { opacity: 1; } }
+</style>

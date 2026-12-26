@@ -16,10 +16,17 @@ export const profile = {
 
 export const mailto = `mailto:${profile.email}?subject=${encodeURIComponent("Opportunity for Omar Bahaa")}`;
 
+/** The opening sentence. Parts with a "filter" are live: they filter the index. */
 export const hero = {
-  lines: ["I build web apps", "and AI systems", "that are correct", "by construction."],
-  lead: "I’m Omar Bahaa, a computer science student who takes software from schema to deployed interface, and from training data to a live model.",
-  proof: ["1st place, IEEE AI & CV Camp", "2× NASA Space Apps"],
+  sentence: [
+    { text: "I build " },
+    { text: "web apps", filter: "fullstack" },
+    { text: " and " },
+    { text: "AI systems", filter: "ai" },
+    { text: " that are correct by construction. Next, I chair " },
+    { text: "IEEE SIGHT", filter: "ieee" },
+    { text: "." },
+  ] as { text: string; filter?: Filter }[],
 };
 
 /** Qur'an, Taha 20:114. Keep the Arabic exactly as written, diacritics included. */
@@ -29,10 +36,24 @@ export const verse = {
   source: "Taha 20:114",
 };
 
+export type Filter = "all" | "ai" | "fullstack" | "ieee";
+
+/** The index: every project and IEEE role in one list. "note" is read out when a filter is chosen. */
+export const index = {
+  title: "Index",
+  filters: [
+    { id: "all", label: "All", note: "Projects I built and the IEEE roles I hold. Open any line for the story." },
+    { id: "ai", label: "AI", note: "Models I trained, measured and put in front of people." },
+    { id: "fullstack", label: "Full-Stack", note: "Working systems, from the data layer to the screen." },
+    { id: "ieee", label: "IEEE/Events", note: "My second year in IEEE, moving from building robots to leading a humanitarian technology group." },
+  ] as { id: Filter; label: string; note: string }[],
+};
+
 export type ProjectId = "sarlock" | "asl" | "bloodbank" | "campus" | "diabetes";
 
 export type Project = {
   id: ProjectId;
+  tags: Filter[];
   title: string;
   context: string;
   role: string;
@@ -50,6 +71,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "sarlock",
+    tags: ["fullstack"],
     title: "SARlock",
     context: "NASA Space Apps 2026",
     role: "Team project. I built the radar data pipeline at the hackathon, then rebuilt the app into the current game.",
@@ -72,6 +94,7 @@ export const projects: Project[] = [
   },
   {
     id: "asl",
+    tags: ["ai"],
     title: "ASL real time translator",
     context: "1st place, IEEE AI & CV Camp",
     role: "Solo build",
@@ -91,6 +114,7 @@ export const projects: Project[] = [
   },
   {
     id: "bloodbank",
+    tags: ["fullstack"],
     title: "Blood bank management system",
     context: "Full stack and database design",
     role: "Team lead",
@@ -111,6 +135,7 @@ export const projects: Project[] = [
   },
   {
     id: "campus",
+    tags: ["fullstack"],
     title: "Campus Notes",
     context: "Product and full stack",
     role: "Solo build",
@@ -131,6 +156,7 @@ export const projects: Project[] = [
   },
   {
     id: "diabetes",
+    tags: ["ai"],
     title: "Diabetes prediction app",
     context: "Machine learning",
     role: "Solo build",
@@ -151,14 +177,13 @@ export const projects: Project[] = [
   },
 ];
 
-/** Newest first. "album" links a role to its photos in the gallery below. */
+/** Newest first. "album" links a role to its photos. */
 export const experience = {
-  title: "Experience and leadership",
-  intro: "My second year in IEEE, moving from building robots to leading a humanitarian technology group.",
   roles: [
     {
+      id: "sight",
       status: "Incoming",
-      role: "Chair",
+      role: "Chair elect",
       org: "IEEE SIGHT",
       orgNote: "Special Interest Group on Humanitarian Technology",
       detail: "Preparing to lead the group, which applies engineering to the needs of local communities.",
@@ -166,6 +191,7 @@ export const experience = {
       album: "sight",
     },
     {
+      id: "mega",
       status: "Events",
       role: "Technical Support and Organizer",
       org: "IEEE Mega Events",
@@ -175,6 +201,7 @@ export const experience = {
       album: "mega-events",
     },
     {
+      id: "robotics",
       status: "Member",
       role: "Robotics Member",
       org: "IEEE Benha Student Branch",

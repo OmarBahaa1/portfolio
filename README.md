@@ -1,6 +1,6 @@
 # Omar Bahaa · Portfolio
 
-Personal portfolio built with Astro and Tailwind CSS v4. One page: selected work, IEEE experience with an event gallery, a short about section and contact.
+Personal portfolio built with Astro and Tailwind CSS v4. One page: a cover, a filterable index of projects and IEEE roles that opens case studies in a drawer, event photos, a short about section and contact.
 
 ## Run
 
@@ -14,7 +14,7 @@ Add `?theme=dark` to any URL to preview the dark theme.
 
 ## Edit content
 
-All copy and project data lives in **`src/data/site.ts`**. Screenshots live in `src/assets/figs/` and are mapped to projects in `src/components/Project.astro`.
+All copy and project data lives in **`src/data/site.ts`**. Screenshots live in `src/assets/figs/` and are mapped to projects in `src/components/figures.ts`.
 
 To show the résumé buttons, drop the PDF in `public/` and set `profile.cv` (for example `"/omar-bahaa-cv.pdf"`).
 

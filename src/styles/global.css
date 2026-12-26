@@ -21,7 +21,6 @@
   --rule-strong: #1c1917;
   --accent: #2f4f4f;
   --accent-ink: #f7f4ee;
-  --nav-bg: rgb(247 244 238 / 0.8);
   --shade: 60 48 30;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.19 0 0 0 0 0.12 0 0 0 0.32 -0.13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   color-scheme: light;
@@ -39,7 +38,6 @@
   --rule-strong: #f3eee4;
   --accent: #a3c2b6;
   --accent-ink: #1c1917;
-  --nav-bg: rgb(28 25 23 / 0.8);
   --shade: 0 0 0;
   color-scheme: dark;
 }
@@ -67,6 +65,9 @@
 /* ------------------------------------------------------------------ */
 /* Text styles (B1). Every text element uses one of these.             */
 /* ------------------------------------------------------------------ */
+/* Display: the name on the cover, and the closing line */
+@utility display { font-family: var(--font-serif); font-size: 4.5rem; line-height: 1; font-weight: 500; letter-spacing: -0.04em; }
+@utility display-lg { font-size: 8rem; }
 @utility heading-1 { font-family: var(--font-serif); font-size: 3.75rem; line-height: 1; font-weight: 500; letter-spacing: -0.02em; }
 @utility heading-2 { font-family: var(--font-serif); font-size: 3rem; line-height: 1; font-weight: 500; letter-spacing: -0.02em; }
 @utility heading-3 { font-family: var(--font-serif); font-size: 2.25rem; line-height: 2.5rem; font-weight: 500; letter-spacing: -0.02em; }
@@ -100,113 +101,90 @@
 @utility caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
 @utility caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
 
-/* ------------------------------------------------------------------ */
-/* Base                                                                 */
-/* ------------------------------------------------------------------ */
 @layer base {
   html {
     background: var(--paper) var(--grain);
     color: var(--ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 5rem;
+    scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     font-synthesis: none;
   }
-  body { background: transparent; overflow-x: clip; }
-  h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
-  p, li, dd, figcaption, blockquote { text-wrap: pretty; }
-  em, i { font-style: normal; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { overflow-x: clip; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+  button { cursor: pointer; }
   ::selection { background: var(--accent); color: var(--accent-ink); }
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
   .num { font-variant-numeric: tabular-nums; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
-
-/* ------------------------------------------------------------------ */
-/* Scroll reveal (B7). Only hides content once JS is confirmed.        */
-/* ------------------------------------------------------------------ */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 700ms var(--ease-weighted), transform 700ms var(--ease-weighted);
-}
-.js .reveal.is-in { opacity: 1; transform: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .js .reveal { transform: none; transition: opacity 700ms var(--ease-weighted); }
-}
-
-/* ------------------------------------------------------------------ */
-/* Buttons                                                              */
-/* ------------------------------------------------------------------ */
 @layer components {
-  .label { font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--accent); }
+  /* The one measure and the one rhythm of the page */
+  .page { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+  .band { padding-block: 5rem; }
+  @media (width >= 48rem) {
+    .page { width: min(100% - 6rem, 72rem); }
+    .band { padding-block: 7rem; }
+  }
+
+  /* Links: the underline draws itself in */
+  .link { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 500ms var(--ease-weighted);
+  }
+  .link:hover::after, .link:focus-visible::after, .link[aria-current="true"]::after { transform: scaleX(1); transform-origin: left; }
+  .link-on::after { transform: scaleX(1); }
+  .link-on:hover::after { animation: redraw 700ms var(--ease-weighted); }
+
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 12px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    font-size: 1rem;
-    line-height: 1.5rem;
+    padding: 8px 16px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     font-weight: 600;
-    transition: transform 300ms var(--ease-weighted), background-color 300ms var(--ease-weighted);
+    transition: transform 500ms var(--ease-weighted), background-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted);
   }
-  .btn:active { transform: translateY(1px); }
-  .btn-sm { font-size: 0.875rem; line-height: 1.25rem; }
-  .btn-solid { background: var(--ink); color: var(--paper); }
-  .btn-solid:hover { transform: translateY(-2px); }
-  .btn-line { border-color: var(--rule); }
-  .btn-line:hover { background: var(--sunken); }
+  .btn-solid, .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn-solid:hover { background: var(--accent); color: var(--accent-ink); }
+  .btn:active { scale: 0.98; }
+
+  /* Written by scripts/motion.ts */
+  [data-magnetic] { translate: var(--mx, 0) var(--my, 0); transition: translate 500ms var(--ease-weighted), background-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted); }
+  [data-tilt] { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 500ms var(--ease-weighted); }
+
+  .verse { font-family: var(--font-arabic); font-size: 2.25rem; line-height: 2; font-weight: 400; letter-spacing: 0; }
 }
 
-/* ------------------------------------------------------------------ */
-/* Paper sheets: a card resting on a second sheet, with soft shadows    */
-/* ------------------------------------------------------------------ */
-.sheet {
-  position: relative;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgb(var(--shade) / 0.06), 0 12px 28px -16px rgb(var(--shade) / 0.28);
-  transform-style: preserve-3d;
-  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 500ms var(--ease-weighted);
-}
-/* The sheet underneath. Tilting reveals it, because it sits further back. */
-.sheet::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--rule);
-  border-radius: inherit;
-  background: var(--sunken);
-  transform: translate3d(5px, 6px, -18px) rotate(0.35deg);
-}
-/* An opaque face, so the lower sheet only shows past the edges. */
-.sheet::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 11px;
-  background: var(--surface);
-}
-.sheet > * { position: relative; z-index: 1; }
+@keyframes redraw { 0% { transform: scaleX(0); transform-origin: left; } }
 
-.verse {
-  font-family: var(--font-arabic);
-  font-size: 1.875rem;
-  line-height: 2;
-  font-weight: 400;
-  letter-spacing: 0;
+/* Gentle fade and lift. Hidden only once JS is confirmed. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 800ms var(--ease-weighted), transform 800ms var(--ease-weighted);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js [data-reveal] { transform: none; transition-delay: 0ms; }
+  .link::after, .btn { transition: none; }
+  .link-on:hover::after { animation: none; }
 }

@@ -1,10 +1,20 @@
 ---
+// The Arabic never moves or changes. Only the translation beneath it appears.
 import { verse } from "../data/site";
 ---
-<figure class="mx-auto max-w-6xl px-4 py-12 text-center md:px-8 md:py-16">
-  <blockquote>
-    <p lang="ar" dir="rtl" class="verse text-accent">{verse.arabic}</p>
-    <p class="body-6 mt-2 text-muted">{verse.translation}</p>
-  </blockquote>
-  <figcaption class="caption-5 mt-1 text-faint">{verse.source}</figcaption>
-</figure>
+<section aria-label="Verse" class="page band text-center">
+  <button type="button" data-verse aria-expanded="false" aria-controls="verse-translation" class="verse-button px-6">
+    <span lang="ar" dir="rtl" class="verse block text-accent">{verse.arabic}</span>
+  </button>
+  <p id="verse-translation" class="verse-translation body-3 mt-2 text-muted">{verse.translation} <span class="text-faint">{verse.source}</span></p>
+</section>
+
+<style>
+  :global(.js) .verse-translation { opacity: 0; transition: opacity 600ms var(--ease-weighted); }
+  :global(.js) .verse-button:is(:hover, :focus-visible, [aria-expanded="true"]) + .verse-translation { opacity: 1; }
+</style>
+
+<script>
+  const b = document.querySelector("[data-verse]");
+  b?.addEventListener("click", () => b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true")));
+</script>

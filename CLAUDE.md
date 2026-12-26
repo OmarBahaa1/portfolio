@@ -6,22 +6,25 @@ Astro + TypeScript personal portfolio (Tailwind v4 via `@tailwindcss/vite`).
 
 - **Content / copy** — strictly in `src/data/` (e.g. `src/data/site.ts`) and `my-info.md`. Components read from here; don't hardcode copy in UI.
 - **Styling** — `src/styles/` (`global.css`).
-- **UI** — `src/components/` (`.astro` components); page shells in `src/layouts/` and `src/pages/`.
+- **UI** — `src/components/` (`.astro` components); the page shell is `src/layouts/Shell.astro`; behaviour lives in `src/scripts/`.
 - **Assets** — `src/assets/` (images/figures), `public/` for static files.
 
 ## Design direction
 
-- **Warm Arabic editorial paper.** Calm, personal, recruiter first. One page: Hero (with verse), Selected work (5 case studies: Problem, Solution, Tech stack, Links), Experience (IEEE) with the event gallery, About, Contact. No skill bars, long essays or extra sections.
+- **Simple, editorial, interactive.** An open canvas, not a boxed template: whitespace, hairlines and type carry the layout. Detail is revealed on demand, never dumped on the page. No cards around sections, no skill bars, no eyebrow labels.
+- **Page order:** Cover (name, one live sentence) → Verse → Index (projects and IEEE roles in one filterable list) → Photos → About → Contact.
 - **Palette:** warm paper `#f7f4ee` with a barely visible grain, charcoal ink `#1c1917`, stone `#57534e`, one accent `#2f4f4f`. Dark theme is the same paper by lamplight. Colours are always read from the CSS tokens.
-- **Type:** Newsreader for headings, Geist for text, Geist Mono for tech tags, Amiri for the verse only.
-- **Depth:** `.sheet` cards rest on a second sheet with soft shadows; `[data-tilt]` adds a 2° lean on hover. No glow, no neon, no gradient backgrounds.
-- **The verse** (`verse` in `site.ts`) is Qur'an: never edit, animate, decorate or overlap the Arabic, and keep generous space around it.
-- **Budget:** no WebGL and no 3D/animation libraries, transform/opacity-only animation, every effect has a reduced-motion state and degrades cleanly without JS.
+- **Type:** Newsreader for display and headings, Geist for text, Geist Mono for tech lists, Amiri for the verse only.
+- **Rhythm:** one measure (`.page`) and one vertical rhythm (`.band`).
+- **The verse** (`verse` in `site.ts`) is Qur'an: never edit, move, animate or overlap the Arabic. Only its translation fades in.
+- **Budget:** no WebGL, no animation libraries, transform/opacity-only animation, every effect has a reduced-motion state and degrades cleanly without JS (index rows are plain links).
 
 ## Moving parts
 
-- `src/scripts/girih.ts`: the hero's eight fold star pattern, computed with Hankin's method on an octagon and square grid and projected on a 2D canvas. Pauses off screen and in hidden tabs; reduced motion draws one still frame.
-- `Gallery.astro` + `src/scripts/photos.ts`: at build time, lists `public/images/events/<album>/`. Empty albums show a placeholder card; photos open in a `<dialog>` lightbox.
+- `scripts/index-list.ts`: filter pills (FLIP), the preview print that follows the cursor, and the case study drawer. `[data-open=id]` opens an entry, `[data-set-filter]` sets the filter, and `/#sarlock` style links open a story directly. Elements after the list carry `data-after-index` so they glide too.
+- `scripts/motion.ts`: `[data-reveal]`, `[data-parallax]`, `[data-word]`, `[data-magnetic]`, `[data-tilt]` and the progress line.
+- `scripts/girih.ts`: the cover's eight fold star pattern (Hankin's method on a 2D canvas). The cursor opens and closes the stars.
+- `Prints.astro` + `scripts/photo-viewer.ts` + `scripts/photos.ts`: photos are read from `public/images/events/<album>/` at build time. Empty albums show a patterned print that opens the related role.
 
 ## Commands
 

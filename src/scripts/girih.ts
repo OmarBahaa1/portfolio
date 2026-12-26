@@ -5,7 +5,8 @@
 // angle. Where neighbouring lines meet, stars appear. The grid is drawn as faint
 // construction lines on a lower sheet, and the pattern floats above it.
 //
-// Plain 2D canvas with a small perspective projection: no 3D library.
+// The cursor changes that angle, so the stars open and close as it crosses the
+// page. Plain 2D canvas with a small perspective projection: no 3D library.
 
 type Seg = [x1: number, y1: number, x2: number, y2: number];
 const PITCH = 1, REACH = 2.75;
@@ -96,7 +97,7 @@ export function mountGirih(canvas: HTMLCanvasElement) {
 
     ctx.clearRect(0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
-    const pattern = stars((64 + 6 * Math.sin(t * 0.22)) * DEG);
+    const pattern = stars((64 + 5 * Math.sin(t * 0.22) + px * 9) * DEG);
     stroke(grid, -0.3, ink, 1, 0.2);
     stroke(pattern, 0.1, ink, 1.35, 0.8, PITCH / 2);
     stroke(pattern, 0.1, accent, 2.2, 1, 0, PITCH / 2); // the star at the centre

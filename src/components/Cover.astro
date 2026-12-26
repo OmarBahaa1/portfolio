@@ -1,0 +1,47 @@
+---
+import Icon from "./Icon.astro";
+import { hero, profile } from "../data/site";
+const [first, last] = profile.name.split(" ");
+---
+<section id="top" class="cover page relative flex min-h-dvh flex-col justify-between pb-8 pt-24 md:pb-12">
+  <canvas data-girih data-parallax="0.12" aria-hidden="true" class="cover-star"></canvas>
+  <h1 class="display md:display-lg relative">
+    <span class="line"><span>{first}</span></span>{" "}
+    <span class="line"><span style="--d:90ms">{last}</span></span>
+  </h1>
+  <div class="cover-foot relative grid items-end gap-8 lg:grid-cols-[1fr_auto] lg:gap-16">
+    <p class="heading-5 md:heading-4 max-w-[680px]">
+      {hero.sentence.map((s) => s.filter
+        ? <button type="button" data-set-filter={s.filter} class="link link-on inline! text-accent">{s.text}</button>
+        : <Fragment>{s.text}</Fragment>)}
+    </p>
+    <div class="flex flex-col gap-3 lg:items-end">
+      <div class="flex flex-wrap gap-2 sm:gap-3">
+        <a href="#index" data-magnetic class="btn btn-solid">See the work</a>
+        {profile.cv && <a href={profile.cv} data-magnetic class="btn">Résumé</a>}
+        <a href={profile.github} target="_blank" rel="noopener" data-magnetic class="btn"><Icon name="github" size={16} class="max-sm:hidden" /> GitHub</a>
+        <a href={profile.linkedin} target="_blank" rel="noopener" data-magnetic class="btn"><Icon name="linkedin" size={16} class="max-sm:hidden" /> LinkedIn</a>
+      </div>
+      <p class="caption-2 text-muted">{profile.status}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cover-star { position: absolute; right: -4rem; top: 11vh; width: min(100%, 760px); aspect-ratio: 5 / 4; }
+  @media (width < 64rem) { .cover-star { right: 0; top: 30vh; width: 100%; } }
+  .line { display: block; overflow: clip; overflow-clip-margin: 0.12em; }
+  .line > span { display: inline-block; animation: rise 1100ms var(--ease-weighted) var(--d, 0ms) both; }
+  .cover-foot { animation: settle 1000ms var(--ease-weighted) 260ms both; }
+  .cover-star { animation: appear 1400ms var(--ease-weighted) 200ms both; }
+  @keyframes rise { from { transform: translateY(115%); } }
+  @keyframes settle { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes appear { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .line > span, .cover-foot, .cover-star { animation: none; } }
+</style>
+
+<script>
+  import { mountGirih } from "../scripts/girih";
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-girih]");
+  if (canvas) mountGirih(canvas);
+</script>
