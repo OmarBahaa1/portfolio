@@ -6,6 +6,7 @@ import Footer from "../components/Footer.astro";
 import { profile } from "../data/site";
 
 interface Props {
+  /** For link previews. The browser tab always shows just the name. */
   title?: string;
   description?: string;
   noindex?: boolean;
@@ -30,7 +31,7 @@ const ogImage = new URL("/og.png?v=4", Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{profile.name}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}

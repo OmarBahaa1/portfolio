@@ -264,6 +264,9 @@ export const experience = {
   events: "Events",
   empty: "Photos are on their way.",
   next: "Next",
+  /** Appears by itself once a group has more than six cards. */
+  more: "Show more",
+  less: "Show fewer",
 };
 
 export const roles: Moment[] = [

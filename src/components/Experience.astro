@@ -1,5 +1,7 @@
 ---
-// Roles and recognition. Every row opens its own view in Details.astro.
+// Roles and recognition, as cards. Every card opens its own view in Details.astro.
+// The grid stays full as it grows: an odd number of cards makes the first one
+// wide, and a long group keeps its later cards behind "Show more".
 import Icon from "./Icon.astro";
 import Details from "./Details.astro";
 import { awards, experience, roles } from "../data/site";
@@ -10,60 +12,97 @@ const withPhotos = (list: typeof roles) => Promise.all(list.map(async (m) => {
   return { ...m, ...album, peek: [...album.events.flatMap((e) => e.photos), ...album.photos].slice(0, 3).reverse() };
 }));
 const groups = [
-  { title: experience.ieee, note: experience.ieeeNote, items: await withPhotos(roles) },
-  { title: experience.recognition, note: experience.recognitionNote, items: await withPhotos(awards) },
-];
+  { id: "ieee-journey", title: experience.ieee, note: experience.ieeeNote, items: await withPhotos(roles) },
+  { id: "recognition", title: experience.recognition, note: experience.recognitionNote, items: await withPhotos(awards) },
+].map((g) => {
+  const odd = g.items.length % 2 === 1;
+  return { ...g, odd, shown: odd ? 5 : 6 }; // both fill three rows
+});
 ---
 <section id="experience" data-guide-section aria-labelledby="experience-title" class="page band">
   <h2 id="experience-title" data-reveal class="heading-3 md:heading-2">{experience.title}</h2>
   {groups.map((g, i) => (
-    <div class:list={["grid gap-6 md:grid-cols-[1fr_2fr] md:gap-16", i ? "mt-16" : "mt-12"]}>
-      <div data-reveal>
+    <div class:list={["grid gap-8 lg:grid-cols-[1fr_2.4fr] lg:gap-12", i ? "mt-20" : "mt-12"]}>
+      <div data-reveal class="intro">
         <h3 class="heading-5">{g.title}</h3>
         <p class="body-3 mt-2 text-muted">{g.note}</p>
       </div>
-      <ul class="rows">
-        {g.items.map((m) => (
-          <li data-reveal>
-            <a href={`#${m.id}`} data-detail={m.id} aria-haspopup="dialog" class="row">
-              <span class="min-w-0">
-                <span class="caption-1 block text-accent">{m.when}</span>
-                <span class="heading-6 mt-1 block">{m.title}</span>
-                <span class="title-4 block">{m.org}</span>
-                <span class="body-3 mt-2 block text-muted">{m.line}</span>
-              </span>
-              {m.peek.length > 0 && (
-                <span class="peek" aria-hidden="true">
-                  {m.peek.map((p) => <img src={p.thumb} alt="" loading="lazy" decoding="async" />)}
+      <div>
+        <ul id={`${g.id}-cards`} class:list={["cards", { odd: g.odd }]}>
+          {g.items.map((m, n) => (
+            <li data-reveal class:list={{ extra: n >= g.shown }} style={`--i: ${n % 2}`}>
+              <a href={`#${m.id}`} data-detail={m.id} aria-haspopup="dialog" class="card">
+                <span class="words">
+                  <span class="tag caption-1">{m.when}</span>
+                  <span class="heading-6 mt-4 block">{m.title}</span>
+                  <span class="title-4 mt-1 block">{m.org}</span>
+                  <span class="body-6 mt-2 block text-muted">{m.line}</span>
                 </span>
-              )}
-              <span class="go"><Icon name="arrowRight" size={16} /></span>
-            </a>
-          </li>
-        ))}
-      </ul>
+                <span class="foot">
+                  {m.peek.length > 0 && (
+                    <span class="peek" aria-hidden="true">
+                      {m.peek.map((p) => <img src={p.thumb} alt="" loading="lazy" decoding="async" />)}
+                    </span>
+                  )}
+                  <span class="go"><Icon name="arrowRight" size={16} /></span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        {g.items.length > g.shown && (
+          <button type="button" data-more={experience.more} data-less={experience.less} aria-expanded="false" aria-controls={`${g.id}-cards`} class="more btn mt-6">{experience.more}</button>
+        )}
+      </div>
     </div>
   ))}
 </section>
 <Details items={groups.flatMap((g) => g.items)} />
 
 <style>
-  .rows > li + li { border-top: 1px solid var(--rule); }
-  .row { position: relative; display: flex; align-items: center; gap: 24px; padding-block: 24px; }
-  .rows > li:first-child .row { padding-top: 0; }
-  .row > :first-child { flex: 1; transition: translate 600ms var(--ease-weighted); }
-  .row:hover > :first-child { translate: 8px 0; }
-  .go { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid var(--rule); border-radius: 999px; transition: background-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted), translate 600ms var(--ease-weighted); }
-  .row:hover .go { translate: 4px 0; background: var(--accent); color: var(--accent-ink); }
-  .row:active .go { scale: 0.94; }
+  @media (width >= 64rem) { .intro { position: sticky; top: 6rem; align-self: start; } }
+  .cards { display: grid; gap: 16px; }
+  .cards > li { min-width: 0; }
+  .card { display: flex; flex-direction: column; gap: 24px; height: 100%; padding: 20px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px rgb(var(--shade) / 0.05); transition: translate 600ms var(--ease-weighted); }
+  .card:hover { translate: 0 -4px; }
+  .card:focus-visible { border-radius: 12px; }
+  .words { flex: 1; min-width: 0; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--tint); color: var(--accent); }
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; }
+  .go { display: grid; flex: none; place-items: center; width: 40px; height: 40px; margin-left: auto; border: 1px solid var(--rule); border-radius: 999px; transition: background-color 300ms var(--ease-weighted), color 300ms var(--ease-weighted); }
+  .card:hover .go { background: var(--accent); color: var(--accent-ink); }
+  .card:active .go { scale: 0.94; }
+
   /* A small stack of prints that fans out */
-  .peek { display: none; position: relative; flex: none; width: 96px; height: 72px; }
-  @media (width >= 40rem) { .peek { display: block; } }
+  .peek { position: relative; flex: none; width: 96px; height: 72px; margin-left: 8px; }
   .peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 4px solid var(--surface); border-radius: 4px; box-shadow: 0 1px 2px rgb(var(--shade) / 0.15), 0 12px 20px -12px rgb(var(--shade) / 0.5); rotate: -2deg; transition: rotate 600ms var(--ease-weighted), translate 600ms var(--ease-weighted); }
   .peek img:nth-last-child(2) { rotate: 4deg; }
   .peek img:nth-last-child(3) { rotate: -7deg; }
-  .row:hover .peek img { rotate: 0deg; translate: 0 -4px; }
-  .row:hover .peek img:nth-last-child(2) { rotate: 8deg; translate: 12px 2px; }
-  .row:hover .peek img:nth-last-child(3) { rotate: -10deg; translate: -14px 2px; }
-  @media (prefers-reduced-motion: reduce) { .row :global(*) { transition: none !important; } .row:hover > :first-child, .row:hover .go, .row:hover .peek img { translate: none; } }
+  .card:hover .peek img { rotate: 0deg; translate: 0 -4px; }
+  .card:hover .peek img:nth-last-child(2) { rotate: 8deg; translate: 12px 2px; }
+  .card:hover .peek img:nth-last-child(3) { rotate: -10deg; translate: -10px 2px; }
+
+  @media (width >= 40rem) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .odd > li:first-child { grid-column: 1 / -1; }
+    .odd > li:first-child .card { flex-direction: row; }
+    .odd > li:first-child .foot { gap: 32px; }
+    .odd > li:first-child .peek { width: 160px; height: 120px; }
+  }
+
+  .more { display: none; }
+  :global(.js) .more { display: inline-flex; }
+  :global(.js .cards:not(.is-open) > .extra) { display: none; }
+  @media (prefers-reduced-motion: reduce) { .card, .card :global(*) { transition: none !important; } .card:hover, .card:hover .peek img { translate: none !important; } }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-more]").forEach((b) => b.addEventListener("click", () => {
+    const cards = document.getElementById(b.getAttribute("aria-controls")!)!;
+    const open = cards.classList.toggle("is-open");
+    b.setAttribute("aria-expanded", String(open));
+    b.textContent = open ? b.dataset.less! : b.dataset.more!;
+    // The keyboard continues at the first new card.
+    if (open) cards.querySelector<HTMLElement>(".extra a")?.focus({ preventScroll: true });
+  }));
+</script>
